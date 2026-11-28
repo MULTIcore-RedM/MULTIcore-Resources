@@ -320,6 +320,28 @@ function MS.SetPrice(name, itemName, price, buyPrice)
     return done
 end
 
+--- Adds one line to an existing store, in the products.lua item shape
+--- { name, price, amount, restock, buyPrice, maxStock, minQuality, category, info }.
+--- A store that already lists the item is left as it is. For other scripts that sell their own
+--- items in the config stores (the line is gone after a MULTIstores restart: add it again on
+--- the MULTIstores:ready event). → true | false, err ('no_store', 'exists', 'bad_item')
+function MS.AddProduct(name, it)
+    local store = MS.Stores[name]
+    if not store then return false, 'no_store' end
+    if type(it) ~= 'table' or type(it.name) ~= 'string' or it.name == '' then return false, 'bad_item' end
+    local lname = it.name:lower()
+    for _, e in ipairs(store.items) do
+        if e.name:lower() == lname then return false, 'exists' end
+    end
+    local e = makeEntry(name, it, #store.items + 1)
+    if not e then return false, 'bad_item' end
+    addEntry(store, e)
+    for src, open in pairs(MS.Sessions) do
+        if open == name then MS.PushState(src) end
+    end
+    return true
+end
+
 --- Puts stock back: `percent` of the start amount (default: each item's `restock`, else full).
 function MS.Restock(name, percent)
     local store = MS.Stores[name]
@@ -836,6 +858,7 @@ exports('CloseStore', MS.CloseStore)
 exports('DoesStoreExist', MS.DoesStoreExist)
 exports('AddStock', MS.AddStock)
 exports('SetPrice', MS.SetPrice)
+exports('AddProduct', MS.AddProduct)
 exports('RestockStore', MS.Restock)
 exports('Buy', MS.Buy)
 exports('Sell', MS.Sell)

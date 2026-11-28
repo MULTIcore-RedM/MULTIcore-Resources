@@ -82,6 +82,7 @@ the stores never buy anything back for more than half of its lowest sale price.
 | `DoesStoreExist(name)` | bool |
 | `AddStock(name, item, amount)` | bool (negative takes stock away) |
 | `SetPrice(name, item, price?, buyPrice?)` | bool |
+| `AddProduct(name, item)` | `true` / `false, err` (`no_store`, `exists`, `bad_item`). Adds one line to a store, `item` in the `config/products.lua` shape; a store that already lists the item is left alone. Lines added this way are gone after a MULTIstores restart: add them again on `MULTIstores:ready` |
 | `RestockStore(name, percent?)` | bool |
 | `Buy(src, name, index, amount)`, `Sell(src, name, slot, amount)` | `true, nil, { name, label, amount, total }` / `false, err` |
 | `GetStore(name)`, `GetStores()`, `IsReady()` | plain copies |

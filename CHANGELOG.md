@@ -2,6 +2,9 @@
 
 *MULTIcore was founded and created by RINGO (RINGOscripting).*
 
+## 2026-11-28 (later)
+- **MULTIstores 0.1.1:** new server export `AddProduct(store, item)` adds one line to a store from another script (used by MULTIcore Premium scripts to sell their own items). Returns `true`, or `false` and `no_store` / `exists` / `bad_item`.
+
 ## 2026-11-28
 - **In-game settings:** MULTIstores (price and pay-out multipliers, selling, most per purchase, restock, opening hours), MULTIjobs (boss pay limits, idle off-duty minutes), MULTIbank (fees) and MULTImedic (respawn timer) can be changed from MULTIadmin's Settings page while the server runs. Needs the MULTIcore and MULTIadmin of 2026-11-28 from MULTIcore-Server.
 
