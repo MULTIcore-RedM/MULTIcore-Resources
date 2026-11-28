@@ -143,6 +143,7 @@ Config.Target = {
 ---------------------------------
 -- admin commands (rsg-medic had these)
 ---------------------------------
+-- Only used when MULTIadmin is not installed (MULTIadmin has its own /heal, /revive and /kill).
 Config.Commands = {
     Revive = 'revive',              -- /revive [id]  revive yourself or a player ('' = off)
     Heal = 'heal',                  -- /heal [id]    heal yourself or a player ('' = off)

@@ -496,6 +496,9 @@ local function cmdTarget(src, arg)
 end
 
 CreateThread(function()
+    -- MULTIadmin has /heal, /revive and /kill too (logged, rank-checked, a heal revives a downed player):
+    -- when it is installed these are left to it, so no command name is registered twice
+    if GetResourceState('MULTIadmin') ~= 'missing' then return end
     local C = Config.Commands
     if C.Revive and C.Revive ~= '' then
         RSGCore.Commands.Add(C.Revive, _L('cmd_revive'), { { name = 'id', help = _L('cmd_id') } }, false, function(src, args)
