@@ -6,7 +6,7 @@ lua54 'yes'
 name 'MULTIstores'
 author 'RINGO (RINGOscripting)'    -- founder of MULTIcore
 description 'Stores for MULTIcore: general stores, gunsmiths, butchers, trappers, doctors, saloons. Answers as rsg-shops. GPL v3.'
-version '0.1.1'
+version '0.1.2'
 license 'GPL-3.0'
 
 -- answers to rsg-shops' name, so RSG scripts that open rsg-shops stores find it.

@@ -2,6 +2,9 @@
 
 *MULTIcore was founded and created by RINGO (RINGOscripting).*
 
+## 2026-11-28 (MULTIstores 0.1.2)
+- **MULTIstores 0.1.2:** new server export `RemoveProduct(store, itemName)` takes an item off a store (no longer sold, no longer bought back). Used by MULTIcore Premium scripts, for example to make moonshine illegal.
+
 ## 2026-11-28 (later)
 - **MULTIstores 0.1.1:** new server export `AddProduct(store, item)` adds one line to a store from another script (used by MULTIcore Premium scripts to sell their own items). Returns `true`, or `false` and `no_store` / `exists` / `bad_item`.
 

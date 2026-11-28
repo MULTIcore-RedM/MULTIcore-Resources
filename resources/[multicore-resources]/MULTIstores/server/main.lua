@@ -342,6 +342,41 @@ function MS.AddProduct(name, it)
     return true
 end
 
+--- Takes one item's line out of a store: it is no longer sold there and the store no longer
+--- buys it. For other scripts that stop an item being sold while they run (the line comes back
+--- after a MULTIstores restart: remove it again on the MULTIstores:ready event).
+--- → true | false, err ('no_store', 'bad_item', 'not_listed')
+function MS.RemoveProduct(name, itemName)
+    local store = MS.Stores[name]
+    if not store then return false, 'no_store' end
+    if type(itemName) ~= 'string' or itemName == '' then return false, 'bad_item' end
+    local lname = itemName:lower()
+    local found = false
+    for i = #store.items, 1, -1 do
+        if store.items[i].name:lower() == lname then
+            table.remove(store.items, i)
+            found = true
+        end
+    end
+    if not found then return false, 'not_listed' end
+    for i, e in ipairs(store.items) do e.index = i end
+    for k in pairs(store.buys) do
+        if k:lower() == lname then store.buys[k] = nil end
+    end
+    local cats, seen = {}, {}
+    for _, e in ipairs(store.items) do
+        if e.price and not seen[e.category] then
+            seen[e.category] = true
+            cats[#cats + 1] = e.category
+        end
+    end
+    store.categories = cats
+    for src, open in pairs(MS.Sessions) do
+        if open == name then MS.PushState(src) end
+    end
+    return true
+end
+
 --- Puts stock back: `percent` of the start amount (default: each item's `restock`, else full).
 function MS.Restock(name, percent)
     local store = MS.Stores[name]
@@ -859,6 +894,7 @@ exports('DoesStoreExist', MS.DoesStoreExist)
 exports('AddStock', MS.AddStock)
 exports('SetPrice', MS.SetPrice)
 exports('AddProduct', MS.AddProduct)
+exports('RemoveProduct', MS.RemoveProduct)
 exports('RestockStore', MS.Restock)
 exports('Buy', MS.Buy)
 exports('Sell', MS.Sell)
