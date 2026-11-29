@@ -9,4 +9,9 @@ Locales['zh'] = {
     ['need_tool'] = "你需要%s才能剥这只动物的皮。",
     ['already_skinned'] = "这只动物已经被剥过皮了。",
     ['too_far'] = "你离动物太远了。",
+    ['carcass_prompt'] = "出售猎物",
+    ['carcass_sold'] = "你以 $%s 卖掉了猎物",
+    ['carcass_skinned'] = "这只猎物已经剥过皮了，改卖皮和肉吧。",
+    ['carcass_worthless'] = "这里没人收购这只猎物。",
+    ['carcass_no_store'] = "把猎物带到屠夫或猎人那里。",
 }

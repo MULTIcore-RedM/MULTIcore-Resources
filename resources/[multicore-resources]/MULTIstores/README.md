@@ -71,8 +71,10 @@ the stores never buy anything back for more than half of its lowest sale price.
 - `config/stores.lua`: the stores (name, type, town, counter coords, clerk spot and model, optional hours / jobs).
 - `config/products.lua`: what each type sells and buys, in rsg-inventory's item shape
   (`name, price, amount, restock, buyPrice, maxStock, minQuality, category, info`).
+  `Config.ShareHuntingGoods` (default true): butchers and trappers buy each other's hunting goods (pelts, parts,
+  meat, hearts, small game; fish stay at the butcher), so a town with only one of the two still takes a whole hunt.
 - `config/gunsmith.lua`: weapon prices (by name, then by group), ammo box prices, extra items, stock.
-- Words: `locales/` (10 languages). Looks: `html/custom.css`.
+- Words: `locales/` (32 languages). Looks: `html/custom.css`.
 
 ## Exports (server)
 | Export | Returns |

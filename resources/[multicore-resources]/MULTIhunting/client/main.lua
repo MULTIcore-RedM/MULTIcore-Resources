@@ -87,3 +87,91 @@ CreateThread(function()
         end
     end
 end)
+
+-- ------------------------------------------------------------
+-- whole carcass sale (Config.CarcassSale): carrying an unskinned animal at a
+-- butcher or trapper shows a hold prompt; the server checks the carcass, pays,
+-- and the carcass leaves the player's shoulder
+-- ------------------------------------------------------------
+local salePrompt = nil
+local saleStores = nil   -- { { name, coords } } from the server, asked once
+
+local function saleKey()
+    local ok, core = pcall(function() return exports['rsg-core']:GetCoreObject() end)
+    local binds = ok and core and core.Shared and core.Shared.Keybinds or {}
+    return binds[Config.CarcassSale.PromptKey] or binds['G'] or 0x760A9C6F
+end
+
+local function hideSalePrompt()
+    if salePrompt then UiPromptDelete(salePrompt) salePrompt = nil end
+end
+
+--- Shows the hold prompt this frame. → true when the hold completed
+local function showSalePrompt()
+    if not salePrompt then
+        local p = UiPromptRegisterBegin()
+        UiPromptSetControlAction(p, saleKey())
+        UiPromptSetText(p, CreateVarString(10, 'LITERAL_STRING', _L('carcass_prompt')))
+        UiPromptSetEnabled(p, true)
+        UiPromptSetVisible(p, true)
+        UiPromptSetHoldMode(p, Config.CarcassSale.HoldMs or 1000)
+        UiPromptRegisterEnd(p)
+        salePrompt = p
+    end
+    if UiPromptHasHoldModeCompleted(salePrompt) then
+        hideSalePrompt()
+        return true
+    end
+    return false
+end
+
+--- The unskinned, configured animal the player carries, or nil.
+local function carriedAnimal()
+    local held = Citizen.InvokeNative(NATIVE_GET_FIRST_ENTITY_CARRIED, PlayerPedId(), Citizen.ResultAsInteger())
+    if not held or held == 0 or not DoesEntityExist(held) or not IsEntityAPed(held) then return nil end
+    if not MH.Animal(GetEntityModel(held)) then return nil end
+    return held
+end
+
+local function atSaleStore()
+    local pos = GetEntityCoords(PlayerPedId())
+    local dist = Config.CarcassSale.Distance or 5.0
+    for _, s in ipairs(saleStores or {}) do
+        if #(pos - vector3(s.coords.x, s.coords.y, s.coords.z)) <= dist then return true end
+    end
+    return false
+end
+
+local function sellCarcass(held)
+    if not NetworkGetEntityIsNetworked(held) then return end
+    local netId = NetworkGetNetworkIdFromEntity(held)
+    local quality = Citizen.InvokeNative(NATIVE_GET_PED_QUALITY, held, Citizen.ResultAsInteger())
+    local cleanliness = Citizen.InvokeNative(NATIVE_GET_PED_DAMAGE_CLEANLINESS, held, Citizen.ResultAsInteger())
+    local ok = lib.callback.await('MULTIhunting:sellCarcass', false, netId, quality, cleanliness)
+    -- the server deletes the carcass; this takes it off the shoulder at once even before that reaches us
+    if ok then removeEntity(held) end
+end
+
+CreateThread(function()
+    if not (Config.CarcassSale and Config.CarcassSale.Enabled) then return end
+    while true do
+        local wait = 750
+        local held = LocalPlayer.state.isLoggedIn and not standingDown() and carriedAnimal()
+        if held then
+            if not saleStores or #saleStores == 0 then saleStores = lib.callback.await('MULTIhunting:saleStores', false) or {} end
+            if atSaleStore() then
+                wait = 0
+                if showSalePrompt() then sellCarcass(held) end
+            else
+                hideSalePrompt()
+            end
+        else
+            hideSalePrompt()
+        end
+        Wait(wait)
+    end
+end)
+
+AddEventHandler('onResourceStop', function(res)
+    if res == GetCurrentResourceName() then hideSalePrompt() end
+end)

@@ -9,4 +9,9 @@ Locales['vi'] = {
     ['need_tool'] = "Bạn cần %s để lột da con vật này.",
     ['already_skinned'] = "Con vật này đã bị lột da rồi.",
     ['too_far'] = "Bạn ở quá xa con vật.",
+    ['carcass_prompt'] = "Bán xác thú",
+    ['carcass_sold'] = "Bạn đã bán xác thú với giá $%s",
+    ['carcass_skinned'] = "Xác thú này đã bị lột da. Hãy bán da và thịt thay vào đó.",
+    ['carcass_worthless'] = "Ở đây không ai trả tiền cho xác thú này.",
+    ['carcass_no_store'] = "Mang xác thú đến người bán thịt hoặc thợ săn lông thú.",
 }

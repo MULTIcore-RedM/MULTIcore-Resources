@@ -9,4 +9,9 @@ Locales['hu'] = {
     ['need_tool'] = "Kell egy %s az állat megnyúzásához.",
     ['already_skinned'] = "Ezt az állatot már megnyúzták.",
     ['too_far'] = "Túl messze vagy az állattól.",
+    ['carcass_prompt'] = "Tetem eladása",
+    ['carcass_sold'] = "Eladtad a tetemet $%s összegért",
+    ['carcass_skinned'] = "Ezt a tetemet már megnyúzták. Add el inkább a bőrt és a húst.",
+    ['carcass_worthless'] = "Itt senki sem fizet ezért a tetemért.",
+    ['carcass_no_store'] = "Vidd a tetemet egy hentesnek vagy prémvadásznak.",
 }

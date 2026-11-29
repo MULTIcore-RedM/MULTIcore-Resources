@@ -5,8 +5,9 @@ Basic hunting for MULTIcore. GPL v3 (see `CREDITS.md`).
 When a player skins an animal with the game's own skinning (or picks up small game), MULTIhunting gives
 MULTIinventory items: the pelt / skin / hide, meat and animal parts (feathers, beaks, claws, teeth, antlers,
 horns, hearts ...). The items are the ones MULTIstores' **trappers and butchers already buy**, so selling works
-straight away. Deliberately simple: no hunting UI, no legendary hunts, no carcass sale, no XP. Premium hunting
-scripts do those.
+straight away: trappers and butchers buy each other's hunting goods, so a town with only one of the two still
+takes everything. You can also carry a whole, unskinned animal to a butcher or trapper and sell it there.
+Deliberately simple: no hunting UI, no legendary hunts, no XP. Premium hunting scripts do those.
 
 ## Setup
 1. Put `MULTIhunting` in `resources/[multicore]`.
@@ -33,18 +34,22 @@ scripts do those.
   buying the same skin twice. Small game that the player picks up whole is removed from the hands the same way.
 - **Tools (optional):** `Config.RequireItems = { 'weapon_melee_knife', ... }` means the player must carry one of them.
   Off by default.
-- **Whole carcass sale:** not built. Carrying a carcass to the butcher is left to premium hunting scripts.
+- **Whole carcass sale:** carry an unskinned animal on your shoulder to a MULTIstores butcher or trapper
+  (`Config.CarcassSale.StoreTypes`) and hold **G**. The store pays what the skinned pelt, meat and parts would
+  fetch there (pelt at its grade, `PayPercent` of it), and the carcass leaves your shoulder. The server checks the
+  carcass itself (it must see it, the right model, close to you, not skinned yet), and each carcass pays once:
+  a sold carcass can't be skinned, a skinned one can't be sold. Needs OneSync.
 
 ## Config
 - `config.lua`: detection timings, carried pelt and carcass removal, quality, meat item, cooldown, carcass memory,
-  distance, tools, stand-down list, notifications. Every option is commented with its default.
+  distance, tools, stand-down list, notifications, whole carcass sale. Every option is commented with its default.
 - `config/animals.lua`: what each animal gives, keyed by ped model name:
   `pelt` (string or per-grade table), `meat` (count of `Config.MeatItem`), `meatItem`, `parts`
   (`'item'` or `{ 'item', amount }`), `whole` (small game kept whole), `legendary`.
   93 animals are set up (from rsg-hunting's list, plus meat).
 - Any item named there that MULTIinventory does not know is registered at start (with a console note); add it to a
   store to make it sellable.
-- Words: `locales/` (10 languages).
+- Words: `locales/` (32 languages).
 
 ## Exports (server)
 | Export | Returns |
@@ -54,9 +59,12 @@ scripts do those.
 | `GetRewards(model, grade)` | the item list a skinning would give, or nil |
 | `Grade(quality, cleanliness)` | 0-2 with `Config.Quality.Mode` |
 | `IsCarcassSkinned(netId, model?)` | bool |
+| `SellCarcass(src, netId, quality, cleanliness)` | `true, total, storeName` / `false, err`. Errors: `no_player`, `disabled`, `stand_down`, `no_store`, `not_networked`, `unknown_animal`, `too_far`, `already_skinned`, `cooldown`, `worthless` |
+| `CarcassPrice(model, grade, storeName)` | what that store pays for the whole carcass |
 | `IsReady()` | bool |
 
-Server event: `MULTIhunting:skinned (src, model, grade, given)` after each reward, for XP or quest scripts.
+Server events: `MULTIhunting:skinned (src, model, grade, given)` after each reward and
+`MULTIhunting:carcassSold (src, model, grade, total, storeName)` after each carcass sale, for XP or quest scripts.
 
 ## Compatibility
 | Call | Behaviour |

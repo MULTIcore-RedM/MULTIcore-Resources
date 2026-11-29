@@ -386,6 +386,11 @@ function MS.Restock(name, percent)
             local step = percent and math.floor(e.default * (tonumber(percent) or 100) / 100 + 0.5) or (e.restock or e.default)
             e.amount = math.min(e.default, e.amount + math.max(0, step))
             saveStock(store, e)
+        elseif e.default and e.amount ~= nil and e.amount > e.default and e.maxStock then
+            -- goods players sold here are used up the same way, so a full store buys again later
+            local step = percent and math.floor(e.default * (tonumber(percent) or 100) / 100 + 0.5) or (e.restock or e.default)
+            e.amount = math.max(e.default, e.amount - math.max(1, step))
+            saveStock(store, e)
         end
     end
     store.restockedAt = os.time()

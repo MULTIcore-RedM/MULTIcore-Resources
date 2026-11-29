@@ -9,4 +9,9 @@ Locales['ja'] = {
     ['need_tool'] = "この獲物の皮を剥ぐには%sが必要だ。",
     ['already_skinned'] = "この獲物はもう皮を剥がれている。",
     ['too_far'] = "獲物から遠すぎる。",
+    ['carcass_prompt'] = "獲物を売る",
+    ['carcass_sold'] = "獲物を$%sで売った",
+    ['carcass_skinned'] = "この獲物はもう皮を剥いである。皮と肉を売ろう。",
+    ['carcass_worthless'] = "ここではこの獲物を買い取ってくれない。",
+    ['carcass_no_store'] = "獲物は肉屋か毛皮商人に持っていこう。",
 }

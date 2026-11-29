@@ -9,4 +9,9 @@ Locales['pt'] = {
     ['need_tool'] = "Para esfolar este animal precisas de: %s.",
     ['already_skinned'] = "Este animal já foi esfolado.",
     ['too_far'] = "Estás demasiado longe do animal.",
+    ['carcass_prompt'] = "Vender a carcaça",
+    ['carcass_sold'] = "Vendeste a carcaça por $%s",
+    ['carcass_skinned'] = "Esta carcaça já foi esfolada. Vende antes a pele e a carne.",
+    ['carcass_worthless'] = "Ninguém aqui paga por esta carcaça.",
+    ['carcass_no_store'] = "Leva a carcaça a um talhante ou caçador de peles.",
 }

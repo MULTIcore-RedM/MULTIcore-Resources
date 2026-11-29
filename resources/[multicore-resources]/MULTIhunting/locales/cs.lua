@@ -9,4 +9,9 @@ Locales['cs'] = {
     ['need_tool'] = "Ke stažení zvířete potřebuješ: %s.",
     ['already_skinned'] = "Tohle zvíře už je stažené.",
     ['too_far'] = "Jsi moc daleko od zvířete.",
+    ['carcass_prompt'] = "Prodat úlovek",
+    ['carcass_sold'] = "Prodal jsi úlovek za $%s",
+    ['carcass_skinned'] = "Tohle zvíře už je stažené. Prodej raději kůži a maso.",
+    ['carcass_worthless'] = "Nikdo tady za tohle zvíře nezaplatí.",
+    ['carcass_no_store'] = "Odnes úlovek k řezníkovi nebo kožešníkovi.",
 }

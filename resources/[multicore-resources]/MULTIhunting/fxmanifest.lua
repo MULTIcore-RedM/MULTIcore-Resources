@@ -7,7 +7,7 @@ lua54 'yes'
 name 'MULTIhunting'
 author 'RINGO (RINGOscripting)'    -- founder of MULTIcore
 description 'MULTIcore basic hunting: skinning gives pelts, meat and animal parts that the stores buy. GPL v3.'
-version '0.1.0'
+version '0.2.0'
 
 -- No `provide 'rsg-hunting'`: no RSG or RINGO script calls rsg-hunting's events or exports
 -- (see README "Compatibility"). If rsg-hunting runs, MULTIhunting stands down by itself.

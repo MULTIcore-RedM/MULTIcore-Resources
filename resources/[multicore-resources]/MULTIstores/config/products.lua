@@ -355,6 +355,30 @@ Config.Products.trapper = {
 }
 
 ---------------------------------
+-- butchers and trappers buy each other's hunting goods, so a town with only one of the two
+-- still takes everything a hunt gives (pelts, teeth, claws, antlers, meat, hearts, small game)
+-- default true; false = the butcher buys only its own list and the trapper only its own
+---------------------------------
+Config.ShareHuntingGoods = true
+
+if Config.ShareHuntingGoods then
+    local function addBuys(to, from)
+        local have = {}
+        for _, e in ipairs(to) do have[e.name] = true end
+        for _, e in ipairs(from) do
+            if e.buyPrice and not have[e.name] and not e.name:find('^a_c_fish') then   -- fish stay at the butcher
+                to[#to + 1] = { name = e.name, buyPrice = e.buyPrice, maxStock = e.maxStock }
+                have[e.name] = true
+            end
+        end
+    end
+    local butcherOwn = {}
+    for _, e in ipairs(Config.Products.butcher) do butcherOwn[#butcherOwn + 1] = e end
+    addBuys(Config.Products.butcher, Config.Products.trapper)
+    addBuys(Config.Products.trapper, butcherOwn)
+end
+
+---------------------------------
 -- doctor: medicine and bandages (1899: roll of bandage 10-15c, patent tonics 50c-$1.25,
 -- laudanum 25-50c a bottle); buys medicinal herbs.
 -- bandage and firstaid are the items MULTImedic uses (Treat.Item / Revive.Item)

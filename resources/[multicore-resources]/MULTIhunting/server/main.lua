@@ -266,10 +266,138 @@ AddEventHandler('playerDropped', function()
 end)
 
 -- ------------------------------------------------------------
+-- whole carcass sale (Config.CarcassSale): the carried animal sells at a MULTIstores
+-- butcher / trapper for what its skinned items would fetch there
+-- ------------------------------------------------------------
+local function saleOn()
+    local c = Config.CarcassSale
+    return c and c.Enabled and GetResourceState('MULTIstores') == 'started'
+end
+
+local function saleType(t)
+    for _, v in ipairs(Config.CarcassSale.StoreTypes or {}) do
+        if v == t then return true end
+    end
+    return false
+end
+
+--- The stores that buy carcasses: { { name, coords } }.
+function MH.SaleStores()
+    local out = {}
+    if not saleOn() then return out end
+    local ok, list = pcall(function() return exports.MULTIstores:GetStores() end)
+    if not ok or type(list) ~= 'table' then return out end
+    for _, s in ipairs(list) do
+        if s.coords and saleType(s.type) then out[#out + 1] = { name = s.name, coords = s.coords } end
+    end
+    return out
+end
+
+--- The sale store within Config.CarcassSale.Distance of the player, or nil.
+local function storeNear(src)
+    local ped = GetPlayerPed(src)
+    if not ped or ped == 0 then return nil end
+    local pos = GetEntityCoords(ped)
+    local best, bestD
+    for _, s in ipairs(MH.SaleStores()) do
+        local d = #(pos - vector3(s.coords.x, s.coords.y, s.coords.z))
+        if d <= (Config.CarcassSale.Distance or 5.0) and (not bestD or d < bestD) then best, bestD = s.name, d end
+    end
+    return best
+end
+
+--- What a store pays for a carcass of `def` at `grade` (the skinned items at its buy prices). → number
+function MH.CarcassPrice(def, grade, storeName)
+    local ok, store = pcall(function() return exports.MULTIstores:GetStore(storeName) end)
+    if not ok or type(store) ~= 'table' then return 0 end
+    local pays = {}
+    for _, e in ipairs(store.items or {}) do
+        if e.buyPrice and not pays[e.name] then pays[e.name] = tonumber(e.buyPrice) or 0 end
+    end
+    local total = 0
+    for _, it in ipairs(MH.RewardsFor(def, grade)) do
+        local each = pays[it.name] or 0
+        if it.info and it.info.quality then each = each * math.max(0, math.min(100, it.info.quality)) / 100 end
+        total = total + each * it.amount
+    end
+    total = total * (tonumber(Config.CarcassSale.PayPercent) or 100) / 100
+    return math.floor(total * 100 + 0.5) / 100
+end
+
+--- Sells the carried carcass `netId` at the store the player stands at.
+--- → true, total, storeName | false, err
+--- err: no_player, disabled, stand_down, no_store, not_networked, unknown_animal, too_far,
+---      already_skinned, cooldown, worthless
+function MH.SellCarcass(src, netId, quality, cleanliness)
+    src = tonumber(src)
+    local P = src and RSGCore.Functions.GetPlayer(src)
+    if not P then return false, 'no_player' end
+    if not saleOn() then return false, 'disabled' end
+    if MH.StandingDownFor() then return false, 'stand_down' end
+    local storeName = storeNear(src)
+    if not storeName then return false, 'no_store' end
+    -- the server must see the carcass itself: a sale pays money, so a client can't just name one
+    netId = math.tointeger(tonumber(netId))
+    if not netId or netId <= 0 then return false, 'not_networked' end
+    local ent = NetworkGetEntityFromNetworkId(netId)
+    if not ent or ent == 0 or not DoesEntityExist(ent) or GetEntityType(ent) ~= 1 then return false, 'not_networked' end
+    local hash = MH.Hash(GetEntityModel(ent))
+    local def = hash and MH.ByHash[hash]
+    if not def then return false, 'unknown_animal' end
+    local ped = GetPlayerPed(src)
+    if #(GetEntityCoords(ped) - GetEntityCoords(ent)) > Config.MaxDistance then return false, 'too_far' end
+    forgetOld()
+    if MH.IsCarcassSkinned(netId, hash) then return false, 'already_skinned' end
+    local now = GetGameTimer()
+    if MH.LastReward[src] and now - MH.LastReward[src] < Config.PlayerCooldownMs then return false, 'cooldown' end
+
+    local grade = MH.Grade(quality, cleanliness)
+    local total = MH.CarcassPrice(def, grade, storeName)
+    if total <= 0 then return false, 'worthless' end
+
+    -- claim the carcass first (no double pay on a resend), then pay and remove it
+    MH.LastReward[src] = now
+    MH.Skinned[netId] = { model = hash, at = os.time() }
+    P.Functions.AddMoney('cash', total, 'carcass sold to ' .. storeName)
+    DeleteEntity(ent)
+    dbg(('%s sold a %s carcass (grade %s) to %s for %.2f'):format(src, def.model, tostring(grade), storeName, total))
+    TriggerEvent('MULTIhunting:carcassSold', src, def.model, def.legendary and 2 or grade, total, storeName)
+    return true, total, storeName
+end
+
+lib.callback.register('MULTIhunting:saleStores', function()
+    return MH.SaleStores()
+end)
+
+local saleRefusals = {
+    already_skinned = 'carcass_skinned',
+    worthless = 'carcass_worthless',
+    too_far = 'too_far',
+    no_store = 'carcass_no_store',
+}
+
+lib.callback.register('MULTIhunting:sellCarcass', function(src, netId, quality, cleanliness)
+    local ok, a = MH.SellCarcass(src, netId, quality, cleanliness)
+    if ok then
+        notify(src, _L('carcass_sold', ('%.2f'):format(a)), 'success')
+        return true
+    end
+    dbg(('%s carcass sale refused (%s)'):format(src, tostring(a)))
+    if saleRefusals[a] then notify(src, _L(saleRefusals[a]), 'error') end
+    return false, a
+end)
+
+-- ------------------------------------------------------------
 -- exports
 -- ------------------------------------------------------------
 exports('Reward', MH.Reward)
 exports('Grade', MH.Grade)
+exports('SellCarcass', MH.SellCarcass)
+exports('CarcassPrice', function(model, grade, storeName)
+    local def = MH.Animal(model)
+    if not def then return 0 end
+    return MH.CarcassPrice(def, grade, storeName)
+end)
 exports('IsCarcassSkinned', MH.IsCarcassSkinned)
 exports('IsReady', function() return MH.ready end)
 exports('GetAnimal', function(model)

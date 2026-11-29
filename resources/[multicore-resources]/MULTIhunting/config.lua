@@ -69,6 +69,15 @@ Config.NotifySummary = true         -- default true (one note listing what the s
 Config.NotifyDuration = 5000        -- default 5000 (ms)
 
 ---------------------------------
--- whole carcass sale (not built)
+-- whole carcass sale
 ---------------------------------
--- Carrying a whole carcass to a butcher is left to premium hunting scripts; see README.
+-- Carry an unskinned animal on your shoulder to a MULTIstores butcher or trapper and hold the key:
+-- the store pays what the skinned pelt, meat and parts would fetch there, and the carcass is gone.
+Config.CarcassSale = {
+    Enabled = true,                 -- default true (false = carcasses can't be sold, only skinned)
+    StoreTypes = { 'butcher', 'trapper' }, -- default { 'butcher', 'trapper' } (MULTIstores store types that buy carcasses)
+    Distance = 5.0,                 -- default 5.0 (metres from the store counter)
+    PayPercent = 100,               -- default 100 (% of what the skinned items would fetch at that store)
+    PromptKey = 'G',                -- default 'G' (key name from MULTIcore's shared/keybinds.lua; not J, which opens the store)
+    HoldMs = 1000,                  -- default 1000 (how long the key is held)
+}
