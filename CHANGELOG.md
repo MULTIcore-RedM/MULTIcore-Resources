@@ -2,6 +2,11 @@
 
 *MULTIcore was founded and created by RINGO (RINGOscripting).*
 
+## 2026-11-29 (hunting: sell whole animals, every butcher and trapper buys everything)
+- **MULTIhunting 0.2.0:** sell a whole animal. Carry an unskinned animal to any butcher or trapper and hold **G** on "Sell the carcass". The store pays what the skinned pelt (at its grade), meat and parts would fetch there, and the animal leaves your shoulder. Each animal pays once; the server checks the animal itself. Settings: `Config.CarcassSale` (stores, distance, pay percent, key). New server exports `SellCarcass` and `CarcassPrice`, and the event `MULTIhunting:carcassSold`.
+- **MULTIstores 0.1.3:** butchers and trappers buy each other's hunting goods, so every butcher and every trapper takes everything a hunt gives (pelts, skins, teeth, claws, antlers, horns, meat, hearts, small game; fish stay at the butcher). Towns with only a butcher (Blackwater, Annesburg, Van Horn) now buy animal parts. Turn it off with `Config.ShareHuntingGoods = false` in `config/products.lua`.
+- **MULTIstores 0.1.3:** a store full of goods players sold (for example a butcher's meat) uses some up at each restock, so it buys again instead of staying full.
+
 ## 2026-11-28 (MULTIstores 0.1.2)
 - **MULTIstores 0.1.2:** new server export `RemoveProduct(store, itemName)` takes an item off a store (no longer sold, no longer bought back). Used by MULTIcore Premium scripts, for example to make moonshine illegal.
 
