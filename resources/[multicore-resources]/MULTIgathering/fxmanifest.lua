@@ -7,7 +7,7 @@ lua54 'yes'
 name 'MULTIgathering'
 author 'RINGO (RINGOscripting)'    -- founder of MULTIcore
 description 'MULTIcore basic gathering: fishing, mining, gold panning, lumber and herb picking give items the stores buy. GPL v3.'
-version '0.2.0'
+version '0.2.1'
 
 -- No `provide` for rsg-fishing / rsg-goldclaim / rsg-lumberjack / rsg-herbalist: no RSG v2 or
 -- RINGO script calls their events or exports (see README "Compatibility"). If one of them (or

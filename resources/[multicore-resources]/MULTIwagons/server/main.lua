@@ -398,9 +398,11 @@ function MW.SaveCustomization(src, id, customType, value)
     return true
 end
 
---- Removes a registered wagon from the world.
-local function despawn(netId)
+--- Removes a registered wagon from the world. keepParked = true: it is only taken
+--- down for a restart, so its saved spot stays (Config.Persist).
+local function despawn(netId, keepParked)
     local r = wagons[netId]
+    if r and not keepParked and MW.ClearParked then MW.ClearParked(r.wagonID) end
     local e = MW.Entity(netId)
     if e then DeleteEntity(e) end
     wagons[netId] = nil
@@ -473,6 +475,11 @@ function MW.Register(src, netId, wagonID, model)
     for n, r in pairs(wagons) do
         if n ~= netId and (r.citizenid == w.citizenid or r.wagonID == w.id) then despawn(n) end
     end
+    MW.MarkOut(src, netId, w)
+end
+
+--- Wagon w is in the world as netId (owner = the player who has it, or nil when nobody does).
+function MW.MarkOut(src, netId, w)
     ensureStorage(w)
     wagons[netId] = {
         owner = src, citizenid = w.citizenid, wagonID = w.id, wagonModel = w.model, plate = w.custom.plate,
@@ -499,7 +506,7 @@ end
 function MW.IsRegistered(src, netId)
     local r = wagons[tonumber(netId)]
     if not r then return false end
-    return true, src == r.owner, r.wagonID, r.wagonModel, tonumber(netId)
+    return true, src == r.owner or (r.citizenid ~= nil and r.citizenid == getCitizenId(src)), r.wagonID, r.wagonModel, tonumber(netId)
 end
 
 --- The owner sends their wagon away (or anyone, for a wagon nobody owns any more).
@@ -775,6 +782,7 @@ local COLUMNS = {
     { 'custom', "longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL DEFAULT '{}'" },
     { 'animals', "longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL DEFAULT '[]'" },
     { 'active', "int(11) NOT NULL DEFAULT 0" },
+    { 'parked', "longtext NULL DEFAULT NULL" },   -- where a wagon was left in the world (server/persist.lua)
 }
 
 local function migrateColumns()
@@ -863,7 +871,10 @@ local function onLeave(src)
     MW.Viewing[src] = nil
     for netId, r in pairs(wagons) do
         if r.owner == src then
-            if Config.DespawnOnLeave then despawn(netId) else r.owner = nil end
+            if MW.PersistOn and MW.PersistOn() then
+                r.owner = nil                        -- Config.Persist: the wagon stays where it was left
+                if MW.SaveParked then MW.SaveParked(netId) end
+            elseif Config.DespawnOnLeave then despawn(netId) else r.owner = nil end
         end
     end
     for _, asks in pairs(MW.Asks) do asks[src] = nil end
@@ -884,6 +895,7 @@ end)
 
 AddEventHandler('onResourceStop', function(res)
     if res ~= GetCurrentResourceName() then return end
+    if MW.SaveAllParked then pcall(MW.SaveAllParked) end   -- Config.Persist: remember where every wagon stands
     for netId in pairs(wagons) do
         local e = MW.Entity(netId)
         if e then DeleteEntity(e) end

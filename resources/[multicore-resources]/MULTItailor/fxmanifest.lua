@@ -7,7 +7,7 @@ lua54 'yes'
 name 'MULTItailor'
 author 'RINGO (RINGOscripting)'    -- founder of MULTIcore
 description 'MULTIcore clothing: clothes as inventory items, clothes stores, wardrobes, saved outfits, quick toggles and the tailor job (Outfit Designer, sewing, counter, till). Answers as rsg-wardrobe. GPL v3.'
-version '1.3.0'
+version '1.3.1'
 license 'GPL-3.0'
 
 -- RSG v2 scripts call exports['rsg-wardrobe']:X(); MULTItailor answers them (do not run rsg-wardrobe too)

@@ -113,9 +113,10 @@ CreateThread(function()
                 if MG.Near(pos, s.coords, s.radius) then here = s break end
             end
             if here and not MG.depleted[here.id] and MG.FreeHands() then
-                sleep = 0
+                sleep = MG.PromptKeyHeld() and 0 or 250
                 if MG.ShowPrompt('mine', _L('prompt_mine')) then
                     MG.RunJob('mining', here.id, mineWork)
+                    sleep = 0
                 end
             else
                 MG.HidePrompt('mine')
@@ -188,8 +189,8 @@ CreateThread(function()
         if chopMode == 'prompt' and MG.IsOn('lumber') and not MG.busy then
             local z = zoneAt(GetEntityCoords(MG.Ped()))
             if z and not MG.depleted[z.id] and MG.FreeHands() then
-                sleep = 0
-                if MG.ShowPrompt('chop', _L('prompt_chop')) then MG.RunJob('lumber', nil, chopWork) end
+                sleep = MG.PromptKeyHeld() and 0 or 250
+                if MG.ShowPrompt('chop', _L('prompt_chop')) then MG.RunJob('lumber', nil, chopWork) sleep = 0 end
             else
                 MG.HidePrompt('chop')
             end

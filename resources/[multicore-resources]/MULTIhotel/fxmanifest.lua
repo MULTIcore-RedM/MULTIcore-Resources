@@ -7,7 +7,7 @@ lua54 'yes'
 name 'MULTIhotel'
 author 'RINGO (RINGOscripting)'
 description 'Hotels for MULTIcore: rent a room, check in, room credit, a room locker, guests and hourly rent. GPL v3.'
-version '1.0.0'
+version '1.1.0'
 license 'GPL-3.0-or-later'
 
 shared_scripts {

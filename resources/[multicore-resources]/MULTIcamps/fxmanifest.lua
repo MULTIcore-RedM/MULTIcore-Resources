@@ -6,7 +6,7 @@ lua54 'yes'
 name 'MULTIcamps'
 author 'RINGO (RINGOscripting)'    -- founder of MULTIcore
 description 'Basic player camps for MULTIcore: a tent kit pitched in the wild, bedroll, campfire, storage chest, optional hitching post, gang sharing, decay. GPL v3.'
-version '0.1.0'
+version '0.1.1'
 license 'GPL-3.0'
 
 -- No RSG v2 or VORP script calls a camp resource by name, so MULTIcamps answers to no other name.

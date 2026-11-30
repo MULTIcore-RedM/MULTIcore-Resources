@@ -43,6 +43,14 @@ Config.DespawnOnLeave = true        -- default true (a wagon is removed when its
 ---------------------------------
 -- money and ownership
 ---------------------------------
+-- Wagons stay where they were left: through the owner leaving and server restarts (saved spot,
+-- put back by a nearby player's game, handed back to the owner when they come online).
+Config.Persist = {
+    enabled = false,
+    saveSeconds = 30,         -- how often the spot of every wagon out is saved
+    restoreDistance = 200.0,  -- after a restart a parked wagon is put back when a player comes this close
+}
+
 Config.MoneyType = {
     money = "cash",                 -- default "cash" (money type wagons and changes are paid with)
     gold = "gold",                  -- default "gold" (money type for wagons bought with gold)

@@ -43,6 +43,12 @@ local function promptKey()
     return RSGCore.Shared.Keybinds[Config.PromptKey] or RSGCore.Shared.Keybinds['J']
 end
 
+--- Is the prompt key held right now? (prompt loops run every frame only then; the hold result stays set)
+function MG.PromptKeyHeld()
+    local k = promptKey()
+    return k ~= nil and (IsControlPressed(0, k) or IsDisabledControlPressed(0, k))
+end
+
 --- Shows the prompt `name` this frame. → true when the player completed the hold
 function MG.ShowPrompt(name, text)
     local p = prompts[name]

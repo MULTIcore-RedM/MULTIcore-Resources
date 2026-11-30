@@ -16,6 +16,7 @@ CREATE TABLE IF NOT EXISTS `multi_hotel_rooms` (
   `location` VARCHAR(30) NOT NULL,
   `credit` INT(11) NOT NULL DEFAULT 0,
   `rented_at` INT(11) NOT NULL DEFAULT 0,
+  `free_until` INT(11) NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`),
   UNIQUE KEY `uniq_roomid` (`roomid`),
   KEY `idx_citizenid` (`citizenid`)
@@ -40,6 +41,12 @@ CreateThread(function()
     local ok, err = pcall(function()
         MySQL.query.await(CREATE_ROOMS)
         MySQL.query.await(CREATE_GUESTS)
+        -- starter rooms (Config.StarterRoom): one per character, and the rent-free time of a room
+        MySQL.query.await("CREATE TABLE IF NOT EXISTS `multi_hotel_starters` (`citizenid` VARCHAR(64) NOT NULL, `used_at` INT(11) NOT NULL DEFAULT 0, PRIMARY KEY (`citizenid`)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4")
+        local has = MySQL.scalar.await("SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'multi_hotel_rooms' AND COLUMN_NAME = 'free_until'")
+        if (tonumber(has) or 0) == 0 then
+            MySQL.query.await("ALTER TABLE `multi_hotel_rooms` ADD COLUMN `free_until` INT(11) NOT NULL DEFAULT 0")
+        end
     end)
     if not ok then
         print('^1[MULTIhotel] could not make the hotel tables: ' .. tostring(err) .. '^7')

@@ -7,7 +7,7 @@ lua54 'yes'
 name 'MULTIhorses'
 author 'Phil (original horse script); MULTIcore by RINGO (RINGOscripting)'
 description 'Horses and stables for MULTIcore: buy, ride, customize, breed, trade, move, saddlebags, horse shop, wild horses. Answers as rsg-horses. GPL v3.'
-version '2.0.1'
+version '2.1.0'
 license 'GPL-3.0-or-later'
 
 -- MULTIhorses stands in for rsg-horses (server/compat.lua, client/compat.lua).
@@ -43,6 +43,7 @@ server_scripts {
     'server/webhooks.lua',
     'server/database.lua',          -- player_horses: made, missing columns added, earlier horses carried over
     'server/server.lua',
+    'server/saddleguns.lua',        -- guns on the saddle: tells MULTIinventory which horse is the player's
     'server/wildhorse.lua',
     'server/compat.lua',            -- rsg-horses server events, callbacks and exports
 }

@@ -151,7 +151,7 @@ for _, m in ipairs(Config.Registers.Models or {}) do tillHashes[#tillHashes + 1]
 -- prompt mode: one hold prompt on the nearest till
 CreateThread(function()
     while true do
-        Wait(1000)
+        Wait(mode == 'prompt' and 1500 or 3000)
         if mode == 'prompt' and Config.Registers.Enabled then
             local pos = GetEntityCoords(ped())
             local found
@@ -262,10 +262,9 @@ local function scanSafes(b)
         seen[obj] = true
         local p = GetEntityCoords(obj)
         if #(p - c) <= r then
-            -- a prop's position is its foot: the point goes to the middle of the safe's front
+            -- a prop's position is its foot: the point goes to the middle of the safe
             local mn, mx = GetModelDimensions(GetEntityModel(obj))
-            local mid = GetOffsetFromEntityInWorldCoords(obj, (mn.x + mx.x) / 2, (mn.y + mx.y) / 2, (mn.z + mx.z) / 2)
-            out[#out + 1] = mid
+            out[#out + 1] = GetOffsetFromEntityInWorldCoords(obj, (mn.x + mx.x) / 2, (mn.y + mx.y) / 2, (mn.z + mx.z) / 2)
         end
     end
     local ok, pool = pcall(GetGamePool, 'CObject')
@@ -276,8 +275,31 @@ local function scanSafes(b)
             if want[GetEntityModel(obj)] then add(obj) end
         end
     end
-    for _, h in ipairs(safeModels) do add(GetClosestObjectOfType(c.x, c.y, c.z, r, h, false, false, false)) end
-    table.sort(out, function(a, b2) return #(a - c) < #(b2 - c) end)
+    -- the vault's own safes are map objects: ask for the closest of each model from points
+    -- all over the vault, so every copy of a model is found, not only the nearest one
+    for dx = -r, r, 2.0 do
+        for dy = -r, r, 2.0 do
+            for _, h in ipairs(safeModels) do
+                add(GetClosestObjectOfType(c.x + dx, c.y + dy, c.z + 1.0, 2.5, h, false, false, false))
+            end
+        end
+    end
+    if #out == 0 then return out end
+    -- pull each point a little out of the wall, towards the middle of the vault
+    local mid = vector3(0.0, 0.0, 0.0)
+    for _, p in ipairs(out) do mid = mid + p end
+    mid = (mid + c) / (#out + 1)
+    for i, p in ipairs(out) do
+        local d = vector3(mid.x - p.x, mid.y - p.y, 0.0)
+        local len = #d
+        if len > 0.5 then out[i] = p + d / len * (Config.Bank.SafeOut or 0.35) end
+    end
+    -- the same order on every client, so safe 2 is the same safe for everyone
+    table.sort(out, function(a, b2)
+        local ax, bx = math.floor(a.x * 2 + 0.5), math.floor(b2.x * 2 + 0.5)
+        if ax ~= bx then return ax < bx end
+        return a.y < b2.y
+    end)
     return out
 end
 
@@ -292,6 +314,7 @@ local function safeSpots(b)
     local found = scanSafes(b)
     for i = 1, math.min(#found, b.safes or 4) do list[#list + 1] = { coords = found[i], index = i } end
     if #list > 0 then return list end
+    print(('^3[MULTIrobberies] %s: no safe found by the vault - an admin can stand at each safe, face it and type /%s^7'):format(b.id, Config.Admin.SafeCommand))
     local c = b.vault.coords
     local dir = vector3(0.0, 0.0, 0.0)
     if b.gates then

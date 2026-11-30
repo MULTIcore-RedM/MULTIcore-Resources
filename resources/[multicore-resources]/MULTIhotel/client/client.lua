@@ -123,7 +123,8 @@ local function openDesk(location)
         }
     else
         options[#options + 1] = {
-            id = 'rent', title = _L('menu_rent', d.price), description = _L('menu_rent_desc'),
+            id = 'rent', title = _L('menu_rent', d.price),
+            description = d.starter and _L('menu_rent_starter_desc', d.freeDays or 7) or _L('menu_rent_desc'),
             action = 'rent', args = { location = location },
         }
     end

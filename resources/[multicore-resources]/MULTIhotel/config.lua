@@ -17,6 +17,9 @@ Config.RentPerCycle  = 1            -- default 1 (credit taken from every room e
 Config.BillingCycle  = 1            -- default 1 (hours between two billing cycles)
 Config.CreditWarning = 5            -- default 5 (a warning telegram goes out when credit < RentPerCycle x this)
 Config.MaxCredit     = 10000        -- default 10000 (most credit one room may hold)
+-- starter room: a character's FIRST ever hotel room costs Price instead of StartCredit (it still gets StartCredit as
+-- its first credit) and pays no rent for FreeDays. One per character, at any hotel.
+Config.StarterRoom   = { Enabled = false, Price = 1, FreeDays = 7 }   -- default Enabled = false
 
 ---------------------------------
 -- room locker (MULTIinventory)

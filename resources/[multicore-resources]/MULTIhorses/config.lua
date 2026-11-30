@@ -170,6 +170,15 @@ Config.SaddlebagsNeedTack       = true -- default true (the saddlebags open only
 Config.SellNeedsEmptySaddlebags = true -- default true (a horse can't be sold while its saddlebags hold anything;
                                        --   false = whatever is in them is lost when it is sold)
 
+---------------------------------
+-- guns on the saddle (MULTIinventory moves them; the weapon wheel near your horse takes them out)
+---------------------------------
+Config.SaddleGuns = {
+    Enabled = true,     -- default true (long guns can go on your own horse's saddle holster; false = the old one-gun holster)
+    Slots = 2,          -- default 2 (guns per horse)
+    NeedSaddle = true,  -- default true (the horse must wear a saddle)
+}
+
 -- saddlebag size by horse level (weight in grams)
 Config.Level1InvWeight = 4000
 Config.Level1InvSlots = 14

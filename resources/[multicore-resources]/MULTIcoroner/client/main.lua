@@ -324,19 +324,25 @@ end
 
 CreateThread(function()
     while true do
-        Wait(750)
+        Wait(HasAccess() and 2000 or 750)
         if not HasAccess() then
-            for entity in pairs(CorpseZones) do RemoveCorpseZone(entity) end
+            if next(CorpseZones) then
+                for entity in pairs(CorpseZones) do RemoveCorpseZone(entity) end
+            end
         else
             local me = PlayerPedId()
             local myCoords = GetEntityCoords(me)
+            local scan = Config.CorpseScanDistance or 30.0
+            local scanSq = scan * scan
             local seen = {}
             local poolOk, pool = pcall(GetGamePool, 'CPed')
             if poolOk and pool then
                 for _, ped in ipairs(pool) do
-                    if ped ~= me and DoesEntityExist(ped) and not IsPedAPlayer(ped) and IsDeadPed(ped) then
+                    -- the dead check first: it turns away nearly every ped with one native
+                    if ped ~= me and IsDeadPed(ped) and not IsPedAPlayer(ped) and DoesEntityExist(ped) then
                         local coords = GetEntityCoords(ped)
-                        if #(coords - myCoords) <= (Config.CorpseScanDistance or 30.0) then
+                        local dx, dy, dz = coords.x - myCoords.x, coords.y - myCoords.y, coords.z - myCoords.z
+                        if dx * dx + dy * dy + dz * dz <= scanSq then
                             seen[ped] = true
                             local data = CorpseZones[ped]
                             if data and #(data.coords - coords) > 0.75 then RemoveCorpseZone(ped) end

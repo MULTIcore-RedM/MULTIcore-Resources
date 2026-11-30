@@ -145,6 +145,15 @@ local function SpawnWagon(model, custom, myWagonID)
     end
 
     mywagon = CreateVehicle(hash, safeCoords.x, safeCoords.y, safeCoords.z, nodeHeading, true, false)
+    SetEntityAsMissionEntity(mywagon, true, true) -- owned wagons are never culled by the game
+    MWC.ApplyLook(mywagon, model, custom)
+    finishOwnWagon(hash, model, custom, myWagonID)
+end
+
+--- Props, lantern, tint, livery and extras of a wagon (a called one or one put back).
+function MWC.ApplyLook(veh, model, custom)
+    custom = custom or {}
+    local mywagon = veh
     SetVehicleDirtLevel(mywagon, 0.0)
 
     Wait(100)
@@ -189,7 +198,10 @@ local function SpawnWagon(model, custom, myWagonID)
         Citizen.InvokeNative(0xC0F0417A90402742, mywagon, joaat('pg_teamster_cart06_lightupgrade3'))
         Citizen.InvokeNative(0x31F343383F19C987, mywagon, 0.5, 1)
     end
+end
 
+--- The own wagon is made: network it, tell the server, give it its blip.
+function finishOwnWagon(hash, model, custom, myWagonID)
     NetworkRegisterEntityAsNetworked(mywagon)
     SetVehicleIsConsideredByPlayer(mywagon, true)
     Citizen.InvokeNative(0xBB5A3FA8ED3979C5, mywagon, true)
@@ -279,6 +291,45 @@ end)
 RegisterNetEvent('MULTIwagons:client:chopDeleteOwnedWagon', function(netId)
     MWC.ChopBusy = false
     DeleteWagon(netId)
+end)
+
+-- Config.Persist: the server asks this game to put a parked wagon back on its spot
+RegisterNetEvent('MULTIwagons:client:restoreWagon', function(d)
+    if type(d) ~= 'table' or not d.model or not tonumber(d.x) then return end
+    local hash = joaat(d.model)
+    if not lib.requestModel(hash, 10000) then return end
+    RequestCollisionAtCoord(d.x, d.y, d.z)
+    local veh = CreateVehicle(hash, d.x + 0.0, d.y + 0.0, d.z + 0.0, (tonumber(d.h) or 0.0) + 0.0, true, false)
+    if not veh or veh == 0 then return end
+    SetEntityAsMissionEntity(veh, true, true)
+    MWC.ApplyLook(veh, d.model, d.custom)
+    NetworkRegisterEntityAsNetworked(veh)
+    SetVehicleIsConsideredByPlayer(veh, true)
+    Citizen.InvokeNative(0xBB5A3FA8ED3979C5, veh, true)
+    SetVehicleOnGroundProperly(veh)
+    local netId = NetworkGetNetworkIdFromEntity(veh)
+    local tries = 0
+    while not NetworkDoesEntityExistWithNetworkId(netId) and tries < 100 do Wait(50) tries += 1 end
+    SetModelAsNoLongerNeeded(hash)
+    TriggerServerEvent('MULTIwagons:server:restoredWagon', netId, d.id, d.token)
+end)
+
+-- Config.Persist: this is our wagon (left standing, or put back): treat it as the called one
+RegisterNetEvent('MULTIwagons:client:adoptWagon', function(netId, id, model, name)
+    netId = tonumber(netId)
+    if not netId then return end
+    local veh, tries = 0, 0
+    while tries < 60 do
+        if NetworkDoesEntityExistWithNetworkId(netId) then veh = NetworkGetEntityFromNetworkId(netId) end
+        if veh and veh ~= 0 and DoesEntityExist(veh) then break end
+        Wait(250) tries += 1
+    end
+    if not veh or veh == 0 or not DoesEntityExist(veh) then return end
+    if wagonBlip and DoesBlipExist(wagonBlip) then RemoveBlip(wagonBlip) end
+    mywagon, wagonID, wagonNetId, wagonModel = veh, tonumber(id), netId, model
+    wagonBlip = Citizen.InvokeNative(0x23F74C2FDA6E7C61, -1230993421, mywagon)
+    SetBlipSprite(wagonBlip, GetHashKey(Config.Blip.ownWagonSprite or 'blip_player_coach'), true)
+    Citizen.InvokeNative(0x9CB1A1623062F402, wagonBlip, CreateVarString(10, 'LITERAL_STRING', name or _L('your_wagon')))
 end)
 
 RegisterNetEvent('MULTIwagons:client:callWagon', function() CallWagon() end)
@@ -679,7 +730,8 @@ exports('SendAway', function() DeleteWagon() end)
 
 AddEventHandler('onResourceStop', function(resourceName)
     if GetCurrentResourceName() ~= resourceName then return end
-    if mywagon and DoesEntityExist(mywagon) then
+    -- with Config.Persist the wagon keeps its saved spot through a restart (not sent away)
+    if mywagon and DoesEntityExist(mywagon) and not (Config.Persist and Config.Persist.enabled) then
         TriggerServerEvent('MULTIwagons:server:removeWagon', NetworkGetNetworkIdFromEntity(mywagon))
     end
     clearLocal()

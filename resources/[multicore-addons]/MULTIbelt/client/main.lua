@@ -138,12 +138,17 @@ local function syncPlayer(sid, ped, list)
     if d and d.ped ~= ped then clearPlayer(sid); d = nil end   -- new ped (respawn, model change)
     if not d then d = { ped = ped, objs = {} }; drawn[sid] = d end
 
-    local want = {}
-    if type(list) == 'table' then
-        for _, n in ipairs(list) do
-            n = tonumber(n)
-            if n and entries[n] then want[n] = true end
+    -- the wanted set is only worked out again when the list itself changed
+    local want = d.want
+    if not want or d.list ~= list then
+        want = {}
+        if type(list) == 'table' then
+            for _, n in ipairs(list) do
+                n = tonumber(n)
+                if n and entries[n] then want[n] = true end
+            end
         end
+        d.list, d.want = list, want
     end
 
     for n, obj in pairs(d.objs) do
@@ -164,21 +169,40 @@ local function syncPlayer(sid, ped, list)
     end
 end
 
+-- other players' lists, kept from the state bag as it changes instead of read every pass
+local lists = {}   -- [serverId] = list (false = none)
+AddStateBagChangeHandler(STATE_KEY, nil, function(bagName, _, value)
+    local sid = tonumber((bagName:gsub('^player:', '')))
+    if sid then lists[sid] = value or false end
+end)
+
 CreateThread(function()
     local maxDist = Config.DrawDistance or 80.0
+    local maxSq = maxDist * maxDist
+    local seen, near, wasNear = {}, {}, {}
     while true do
         local myPed = PlayerPedId()
         local myPos = GetEntityCoords(myPed)
-        local seen = {}
+        local myId = PlayerId()
+        for k in pairs(seen) do seen[k] = nil end
+        near, wasNear = wasNear, near
+        for k in pairs(near) do near[k] = nil end
         for _, player in ipairs(GetActivePlayers()) do
             local sid = GetPlayerServerId(player)
             local ped = GetPlayerPed(player)
             if sid and sid > 0 and DoesEntityExist(ped) then
                 local list
-                if player == PlayerId() then
+                if player == myId then
                     list = mine
-                elseif #(GetEntityCoords(ped) - myPos) <= maxDist then
-                    list = Player(sid).state[STATE_KEY]
+                else
+                    local c = GetEntityCoords(ped)
+                    local dx, dy, dz = c.x - myPos.x, c.y - myPos.y, c.z - myPos.z
+                    if dx * dx + dy * dy + dz * dz <= maxSq then
+                        -- read the bag once when the player comes into range; changes arrive by the handler
+                        if lists[sid] == nil or not wasNear[sid] then lists[sid] = Player(sid).state[STATE_KEY] or false end
+                        near[sid] = true
+                        list = lists[sid] or nil
+                    end
                 end
                 if list and not IsEntityDead(ped) then
                     seen[sid] = true

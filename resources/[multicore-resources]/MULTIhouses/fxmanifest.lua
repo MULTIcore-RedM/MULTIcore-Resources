@@ -7,7 +7,7 @@ lua54 'yes'
 name 'MULTIhouses'
 author 'RINGO (RINGOscripting)'
 description 'Houses for MULTIcore: buy a house with a deposit, pay off the balance, land tax credit, guest keys, a house stash, outfits, door locks and break-ins. GPL v3.'
-version '1.0.0'
+version '1.0.1'
 license 'GPL-3.0-or-later'
 
 shared_scripts {

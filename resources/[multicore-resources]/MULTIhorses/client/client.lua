@@ -753,6 +753,24 @@ local function StowWeaponOnHorse(forcedWeaponHash)
     end, weaponName)
 end
 
+--- guns on the saddle run through MULTIinventory (Config.SaddleGuns): the old one-gun holster steps aside
+local function NewSaddleGuns()
+    return (Config.SaddleGuns or {}).Enabled ~= false and GetResourceState('MULTIinventory') == 'started'
+end
+
+--- the server needs the network id of our horse to let MULTIinventory put guns on it
+function ReportSaddleHorse()
+    if not NewSaddleGuns() then return end
+    local ped = horsePed
+    CreateThread(function()
+        local t = GetGameTimer() + 5000
+        while ped and ped ~= 0 and DoesEntityExist(ped) and not NetworkGetEntityIsNetworked(ped) and GetGameTimer() < t do Wait(100) end
+        if ped and ped ~= 0 and DoesEntityExist(ped) and NetworkGetEntityIsNetworked(ped) then
+            TriggerServerEvent('MULTIhorses:server:saddleHorse', NetworkGetNetworkIdFromEntity(ped))
+        end
+    end)
+end
+
 local function RetrieveWeaponFromHorse()
     local playerPed = PlayerPedId()
 
@@ -881,6 +899,8 @@ local function SetupHorseTarget()
             label     = _L('cl_holster_label_weapon'),
             distance  = 2.5,
             canInteract = function()
+                -- with guns on the saddle (MULTIinventory) only an old stored gun is shown here, to take it back
+                if NewSaddleGuns() and not storedWeaponHash then return false end
                 return holsterequiped == true
             end,
             onSelect = function()
@@ -1447,6 +1467,9 @@ local function SpawnHorse()
                 -- repaint the bridle slot, so the saved bridle must win
                 ApplySavedBridle(horsePed, data.horseid)
 
+                -- guns on the saddle: tell the server which networked horse is ours (server/saddleguns.lua)
+                ReportSaddleHorse()
+
                 -- Apply foal scaling AFTER UpdatePedVariation so it isn't reset
                 if Config.Growth and Config.Growth.enabled and data.age_seconds then
                     ApplyHorseScale(horsePed, data.age_seconds)
@@ -1657,8 +1680,9 @@ CreateThread(function()
             if (timeoutTimer == 0) then timeout = false end
             timeoutTimer = timeoutTimer - 1
             Wait(1000)
+        else
+            Wait(500)
         end
-        Wait(0)
     end
 end)
 
@@ -1705,7 +1729,8 @@ end)
 -----------------------------------
 CreateThread(function()
     while true do
-        Wait(30000)
+        -- age_seconds moves on the server every 5 minutes, so asking more often gains nothing
+        Wait(300000)
         if horsePed ~= 0 and DoesEntityExist(horsePed) and HorseId then
             Core.Functions.TriggerCallback('MULTIhorses:server:GetActiveHorse', function(data)
                 if data and data.age_seconds and Config.Growth and Config.Growth.enabled then
@@ -2018,6 +2043,8 @@ end)
 ------------------------------------
 -- loop call / flee horse
 ------------------------------------
+local fleeEventData = DataView.ArrayBuffer(8 * 10)
+
 CreateThread(function()
     while true do
         Wait(0)
@@ -2043,13 +2070,14 @@ CreateThread(function()
             end
         end
 
-        local size = GetNumberOfEvents(0)
+        -- the flee prompt only matters while we have a horse out
+        local size = horsePed ~= 0 and GetNumberOfEvents(0) or 0
         if size > 0 then
             for i = 0, size - 1 do
                 local eventAtIndex = GetEventAtIndex(0, i)
                 if eventAtIndex == `EVENT_PLAYER_PROMPT_TRIGGERED` then
                     local eventDataSize   = 10
-                    local eventDataStruct = DataView.ArrayBuffer(8 * eventDataSize)
+                    local eventDataStruct = fleeEventData
                     for a = 0, eventDataSize - 1 do
                         eventDataStruct:SetInt32(8 * a, 0)
                     end
@@ -2090,11 +2118,16 @@ end
 
 Citizen.CreateThread(function()
     while true do
-        Citizen.Wait(1)
-        if horsePed ~= 0 and DoesEntityExist(horsePed) then
-            local pcoords = GetEntityCoords(cache.ped)
-            local hcoords = GetEntityCoords(horsePed)
-            local dist = #(pcoords - hcoords)
+        local sleep = 250
+        if horsePed ~= 0 and DoesEntityExist(horsePed) and (HorseLayPrompts or HorsePLayPrompts) then
+            -- the trick prompts only fire from the horse's own prompt group, so poll
+            -- them per frame only while near the horse (horse lock-on range)
+            if #(GetEntityCoords(cache.ped) - GetEntityCoords(horsePed)) < 10.0 then
+                sleep = 0
+            end
+        end
+        Citizen.Wait(sleep)
+        if sleep == 0 and horsePed ~= 0 and DoesEntityExist(horsePed) then
             if HorseLayPrompts and Citizen.InvokeNative(0xC92AC953F0A982AE, HorseLayPrompts) then
                 if horsexp >= Config.TrickXp.Lay then
                     HorseActions(horsePed, 'amb_creature_mammal@world_horse_resting@stand_enter', 'base')
@@ -2271,6 +2304,11 @@ end)
 
 RegisterNetEvent('MULTIhorses:client:horseWeaponInteract')
 AddEventHandler('MULTIhorses:client:horseWeaponInteract', function()
+    -- guns on the saddle (MULTIinventory): the weapon wheel and the prompt at the horse's side do this now
+    if NewSaddleGuns() and not storedWeaponHash then
+        lib.notify({ title = _L('cl_holster_title'), description = _L('cl_saddle_use_wheel'), type = 'inform', duration = 5000 })
+        return
+    end
     if not holsterequiped then
         lib.notify({
             title       = _L('cl_holster_title'),
@@ -2530,11 +2568,17 @@ end)
 -- save horse attributes
 ------------------------------------
 Citizen.CreateThread(function()
+    local sentHorse, sentDirt = 0, nil
     while true do
         local sleep     = 5000
         if horsePed ~= 0 and DoesEntityExist(horsePed) then
             local horsedirt = Citizen.InvokeNative(0x147149F2E909323C, horsePed, 16, Citizen.ResultAsInteger())
-            TriggerServerEvent('MULTIhorses:server:sethorseAttributes', horsedirt)
+            -- only save when the dirt really moved (or hit clean / fully dirty)
+            if sentHorse ~= horsePed or not sentDirt or math.abs(horsedirt - sentDirt) >= 5
+                or (horsedirt ~= sentDirt and (horsedirt == 0 or horsedirt == 100)) then
+                sentHorse, sentDirt = horsePed, horsedirt
+                TriggerServerEvent('MULTIhorses:server:sethorseAttributes', horsedirt)
+            end
         end
         Wait(sleep)
     end

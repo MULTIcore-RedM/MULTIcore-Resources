@@ -134,9 +134,14 @@ Config.Bank = {
     SpotHeight = 1.0,               -- metres above the floor for a safe spot found without a safe prop
     SafeDistance = 3.0,             -- server: largest distance between the player and a safe
     SafeScanRadius = 9.0,           -- metres around the vault door to look for safe props
-    SafeModels = {                  -- safe props the game places in vaults (objects.lua)
+    SafeModels = {                  -- safe models the game places in vaults (objects.lua: p_door.rpf, p_office.rpf, s_lev_des.rpf)
         'p_bank_safe_med_l', 'p_bank_safe_r', 'p_safebla01x', 'p_safenbd01x', 'p_safenbd02x', 'p_safetydepositbox01x',
+        'p_safe01', 'p_safe_ser', 's_safe01x', 's_safe02x', 's_safe03x', 'p_depositboxset01x', 'p_depositboxgroup01x', 'p_depositboxgroup02x',
+        's_vault_lrg_l_val01x', 's_vault_lrg_r_val01x', 's_vault_med_l_val01x', 's_vault_med_r_val01x',
+        's_vault_sml_l_val01x', 's_vault_sml_r_val01x', 's_vault_lrg_l_set', 's_vault_lrg_r_set',
+        's_vault_med_l_set', 's_vault_med_r_set', 's_vault_sml_l_set', 's_vault_sml_l_set_std', 's_vault_sml_r_set',
     },
+    SafeOut = 0.35,                 -- metres a found safe's point is pulled out of the wall, towards the middle of the vault
     Safe = 'medium',                -- safe dial minigame level (Config.Minigames.Safe)
     Anim = { dict = 'script_common@jail_cell@unlock@key', clip = 'action' }, -- while cracking and emptying a safe (the till animation)
     LootMs = 7000,                  -- how long emptying a safe takes (ms)

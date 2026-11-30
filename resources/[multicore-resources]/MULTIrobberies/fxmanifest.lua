@@ -7,7 +7,7 @@ lua54 'yes'
 name 'MULTIrobberies'
 author 'RINGO (RINGOscripting)'    -- founder of MULTIcore
 description 'MULTIcore robberies: pick store tills, pick the bank gate, blow the vault with a pipe charge and empty the safes. GPL v3.'
-version '0.2.0'
+version '0.2.1'
 
 shared_scripts {
     '@ox_lib/init.lua',

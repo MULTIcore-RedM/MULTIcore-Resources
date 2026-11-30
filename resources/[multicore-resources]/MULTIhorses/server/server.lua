@@ -640,6 +640,7 @@ On('HorseDied', function(horseid, horsename)
     if horse and horse[1] then
         horsename = horse[1].name
         if Config.DeleteDeadHorse then
+            SaddleGuns.giveBack(src, horseid)   -- guns on the saddle go back to the player
             DeleteSaddlebag(horseid)
             MySQL.update('DELETE FROM player_horses WHERE citizenid = ? AND horseid = ?', {cid, horseid})
             ServerLog('MULTIhorses', _L('sv_log_horse_trainer'), 'red', _L('sv_log_horse_died_line', horsename, cid))
@@ -688,6 +689,12 @@ On('deletehorse', function(data)
 
     if Config.SellNeedsEmptySaddlebags and not SaddlebagEmpty(row.horseid) then
         TriggerClientEvent('ox_lib:notify', src, {title = _L('sv_error_saddlebags_not_empty'), type = 'error', duration = 5000 })
+        return
+    end
+
+    -- guns on the saddle go back to the player first (server/saddleguns.lua)
+    if not SaddleGuns.giveBack(src, row.horseid) then
+        TriggerClientEvent('ox_lib:notify', src, {title = _L('sv_saddle_guns_no_room'), type = 'error', duration = 5000 })
         return
     end
 
@@ -815,6 +822,7 @@ On('SaveComponents', function(newComponents, horseid, newCoat)
 
     if price <= 0 or Player.Functions.RemoveMoney(Config.Currency, price) then
         MySQL.update('UPDATE player_horses SET components = @components WHERE id = @id', {['@components'] = json.encode(newComponents), ['@id'] = horseData.id})
+        SaddleGuns.componentsSaved(src, horseid, newComponents)
         if newCoat ~= nil then
             local baseTint0 = math.floor(tonumber(newCoat.tint0) or 0)
             local saveCoat = {
@@ -940,6 +948,13 @@ AcceptHorseTrade = function(acceptorSrc, fromId)
     local senderPed = GetPlayerPed(trade.from)
     if acceptorPed and senderPed and #(GetEntityCoords(acceptorPed) - GetEntityCoords(senderPed)) > 5.0 then
         TriggerClientEvent('ox_lib:notify', src, {title = _L('sv_error_player_too_far'), type = 'error', duration = 5000 })
+        return
+    end
+
+    -- guns on the saddle go back to the seller first (server/saddleguns.lua)
+    if not SaddleGuns.giveBack(trade.from, trade.horseId) then
+        TriggerClientEvent('ox_lib:notify', trade.from, {title = _L('sv_saddle_guns_no_room'), type = 'error', duration = 5000 })
+        TriggerClientEvent('ox_lib:notify', src, {title = _L('sv_error_trade_failed'), type = 'error', duration = 5000 })
         return
     end
 
@@ -1207,9 +1222,8 @@ On('sethorseAttributes', function(dirt)
     dirt = tonumber(dirt)
     if not dirt or dirt < 0 or dirt > 100 then return end
 
-    local activehorse = MySQL.scalar.await('SELECT id FROM player_horses WHERE citizenid = ? AND active = ?', {Player.PlayerData.citizenid, true})
-    if not activehorse then return end
-    MySQL.update('UPDATE player_horses SET dirt = ? WHERE id = ? AND citizenid = ?', { dirt, activehorse, Player.PlayerData.citizenid })
+    -- one write straight to the active horse (no lookup first)
+    MySQL.update('UPDATE player_horses SET dirt = ? WHERE citizenid = ? AND active = 1', { dirt, Player.PlayerData.citizenid })
 end)
 
 -- SECURITY: the second arg is ignored on purpose. Client-sent entity/player
@@ -1644,10 +1658,27 @@ CreateThread(function()
 end)
 
 -- Age tick loop (increments age_seconds for all horses)
+-- written every 5 minutes with the real time that passed (same ageing rate,
+-- one table write instead of ten); the leftover is written on resource stop
+local ageTickFrom = os.time()
+
+local function AgeTick()
+    local now = os.time()
+    local passed = now - ageTickFrom
+    if passed <= 0 then return end
+    ageTickFrom = now
+    MySQL.update('UPDATE player_horses SET age_seconds = age_seconds + ? WHERE age_seconds IS NOT NULL', { passed })
+end
+
+AddEventHandler('onResourceStop', function(resource)
+    if resource ~= GetCurrentResourceName() then return end
+    AgeTick()
+end)
+
 CreateThread(function()
     while true do
-        Wait(30000)
-        MySQL.update('UPDATE player_horses SET age_seconds = age_seconds + 30 WHERE age_seconds IS NOT NULL')
+        Wait(300000)
+        AgeTick()
     end
 end)
 

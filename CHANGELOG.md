@@ -2,6 +2,22 @@
 
 *MULTIcore was founded and created by RINGO (RINGOscripting).*
 
+## 2026-11-30 (later: guns on the saddle, hotel starter room, wagons that stay put, needs testing again)
+
+**These changes have not been tested in game yet. Please test them again and report anything that is off in the bug channel or a ticket.**
+
+### Added
+- **MULTIhorses 2.1.0:** guns on the saddle (with MULTIinventory 1.1.0): up to 2 long guns per horse while it wears a saddle. Selling, trading or losing the horse gives the guns back first. 32 languages.
+- **MULTIhotel 1.1.0:** starter room: new characters get a room with some rent-free days (`Config.StarterRoom`, off by default).
+- **MULTIwagons 2.1.0:** wagons stay where you left them through logout and restarts (`Config.Persist`, off by default), and owned wagons are no longer removed by the game.
+
+### Fixed
+- **MULTIrobberies 0.2.1:** every safe in a bank vault is found, from the game's own safe models.
+- **Smoother play:** MULTIcamps 0.1.1, MULTIconsumables 0.2.1, MULTIcoroner 1.0.1, MULTIdoors 0.1.1, MULTIemotes 0.1.1, MULTIgathering 0.2.1, MULTIhorses 2.1.0, MULTIhouses 1.0.1, MULTItailor 1.3.1, MULTIwagons 2.1.0 and MULTIbelt 1.0.1 no longer do work every frame while nothing is happening.
+
+### Update
+Copy those scripts over yours (`MULTIbelt` is in `[multicore-addons]`), together with today's later MULTIcore-Server update. Restart the server.
+
 ## 2026-11-30 (community suggestions and bug fixes, needs testing again)
 
 **These changes have not been tested in game yet. Please test them again and report anything that is off in the bug channel or a ticket.**

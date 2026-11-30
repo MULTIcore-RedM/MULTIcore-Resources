@@ -45,6 +45,7 @@ in and only for its owner, and every amount is worked out on the server.
 | `Config.BillingCycle` | `1` | Hours between two rent cycles |
 | `Config.CreditWarning` | `5` | Warning telegram when credit is below RentPerCycle x this |
 | `Config.MaxCredit` | `10000` | Most credit one room may hold |
+| `Config.StarterRoom` | off, $1, 7 days | A character's first ever room costs `Price` (it still gets `StartCredit` as credit) and pays no rent for `FreeDays` |
 | `Config.StorageMaxWeight` | `4000000` | Locker weight in grams |
 | `Config.StorageMaxSlots` | `48` | Locker slots |
 | `Config.PurgeStorage` | `false` | Empty the locker when a room is lost for unpaid rent |

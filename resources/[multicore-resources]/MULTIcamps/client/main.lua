@@ -221,11 +221,16 @@ CreateThread(function()
     loadAll()
     while true do
         local pos = GetEntityCoords(ped())
+        local px, py = pos.x, pos.y
+        local inSq = Config.StreamDistance * Config.StreamDistance
+        local outD = Config.StreamDistance + DESPAWN_MARGIN
+        local outSq = outD * outD
         for _, c in pairs(camps) do
-            local d = #(vector2(pos.x, pos.y) - vector2(c.data.x, c.data.y))
-            if d <= Config.StreamDistance and not c.props then
+            local dx, dy = px - c.data.x, py - c.data.y
+            local dSq = dx * dx + dy * dy
+            if dSq <= inSq and not c.props then
                 spawnCamp(c)
-            elseif d > Config.StreamDistance + DESPAWN_MARGIN and c.props then
+            elseif dSq > outSq and c.props then
                 despawnCamp(c)
             end
         end

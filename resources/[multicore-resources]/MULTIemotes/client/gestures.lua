@@ -28,9 +28,10 @@ local handsUp, pointing = false, false
 local handsUpAt, pointingAt = 0, 0
 local suppress = false -- X stopped an emote: no hands up until X is let go
 
-local function pressed(k) return IsControlJustPressed(0, k) or IsDisabledControlJustPressed(0, k) end
-local function released(k) return IsControlJustReleased(0, k) or IsDisabledControlJustReleased(0, k) end
-local function held(k) return IsControlPressed(0, k) or IsDisabledControlPressed(0, k) end
+-- the disabled-control reads see the key whether it is disabled or not: one native per check
+local function pressed(k) return IsDisabledControlJustPressed(0, k) end
+local function released(k) return IsDisabledControlJustReleased(0, k) end
+local function held(k) return IsDisabledControlPressed(0, k) end
 
 local function loadDict(dict)
     if HasAnimDictLoaded(dict) then return true end
@@ -117,13 +118,15 @@ CreateThread(function()
         end
 
         -- something else took over (an emote, a horse, death ...)
-        local now = GetGameTimer()
-        if handsUp and now - handsUpAt > GRACE_MS
-            and (not IsEntityPlayingAnim(ped, H.Dict, H.Anim, 3) or IsPedOnMount(ped) or IsEntityDead(ped)) then
-            handsUp = false
-        end
-        if pointing and now - pointingAt > GRACE_MS and not IsEntityPlayingAnim(ped, P.Dict, P.Anim, 3) then
-            pointing = false
+        if handsUp or pointing then
+            local now = GetGameTimer()
+            if handsUp and now - handsUpAt > GRACE_MS
+                and (not IsEntityPlayingAnim(ped, H.Dict, H.Anim, 3) or IsPedOnMount(ped) or IsEntityDead(ped)) then
+                handsUp = false
+            end
+            if pointing and now - pointingAt > GRACE_MS and not IsEntityPlayingAnim(ped, P.Dict, P.Anim, 3) then
+                pointing = false
+            end
         end
         -- no shooting with the hands in the air
         if handsUp then

@@ -7,7 +7,7 @@ lua54 'yes'
 name 'MULTIwagons'
 author 'Phil (original wagon script), Mack (wagon extras, liveries, cargo and lanterns); MULTIcore by RINGO (RINGOscripting)'
 description 'Owned wagons for MULTIcore: dealers with a showroom, buy / name / change / sell, call your wagon, storage, carcass storage and a chop shop.'
-version '2.0.0'
+version '2.1.0'
 license 'GPL-3.0-or-later'
 
 -- answers to the old wagon script's name (its table, events and callbacks, see server/compat.lua).
@@ -39,6 +39,7 @@ server_scripts {
     'server/main.lua',     -- database, buy / sell / change, wagons out, storage, carcasses, exports
     'server/chop.lua',     -- chop shop rewards
     'server/compat.lua',   -- old event and callback names
+    'server/persist.lua',  -- wagons stay in the world (Config.Persist)
 }
 
 ui_page 'html/index.html'

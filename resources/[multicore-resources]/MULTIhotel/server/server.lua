@@ -191,21 +191,53 @@ local function atDesk(src, location)
     return h
 end
 
+--- Config.StarterRoom for a character's first ever room (nil when off or already used).
+local function starterFor(cid)
+    local s = Config.StarterRoom
+    if type(s) ~= 'table' or not s.Enabled then return nil end
+    if MySQL.scalar.await('SELECT 1 FROM `multi_hotel_starters` WHERE `citizenid` = ?', { cid }) then return nil end
+    return s
+end
+
+local function rentPrice(starter)
+    if starter then return math.max(0, math.floor(tonumber(starter.Price) or 1)) end
+    return Config.StartCredit
+end
+
 RegisterNetEvent('MULTIhotel:server:rent', function(location)
     local src = source
     local P = getP(src)
     if not P or not atDesk(src, location) then return end
     local cid = cidOf(P)
     if roomAt(cid, location) then notify(src, 'error', 'already_have_room') return end
-    if money(P) < Config.StartCredit then notify(src, 'error', 'not_enough_money') return end
+    local starter = starterFor(cid)
+    local price = rentPrice(starter)
+    if money(P) < price then notify(src, 'error', 'not_enough_money') return end
     local roomid = newRoomId()
     if not roomid then notify(src, 'error', 'no_free_room') return end
-    if not takeMoney(P, Config.StartCredit, 'hotel-room-rent') then notify(src, 'error', 'not_enough_money') return end
+    if starter then
+        -- claim the starter first: a second desk click cannot get it twice
+        local claimed = MySQL.update.await('INSERT IGNORE INTO `multi_hotel_starters` (`citizenid`, `used_at`) VALUES (?, ?)', { cid, os.time() })
+        if (tonumber(claimed) or 0) < 1 then starter, price = nil, Config.StartCredit end
+        if money(P) < price then notify(src, 'error', 'not_enough_money') return end
+    end
+    if price > 0 and not takeMoney(P, price, 'hotel-room-rent') then
+        if starter then MySQL.update.await('DELETE FROM `multi_hotel_starters` WHERE `citizenid` = ?', { cid }) end
+        notify(src, 'error', 'not_enough_money')
+        return
+    end
     local name = fullName(P)
-    MySQL.insert.await('INSERT INTO `multi_hotel_rooms` (`roomid`, `citizenid`, `fullname`, `location`, `credit`, `rented_at`) VALUES (?, ?, ?, ?, ?, ?)',
-        { roomid, cid, name, location, Config.StartCredit, os.time() })
-    notify(src, 'success', 'rented', roomid, hotelName(location))
-    log('log_rented', 'green', ('%s (%s) rented room %s at %s'):format(name, cid, roomid, hotelName(location)))
+    local freeDays = starter and math.max(0, tonumber(starter.FreeDays) or 7) or 0
+    local freeUntil = freeDays > 0 and (os.time() + math.floor(freeDays * 86400)) or 0
+    -- the starter room still gets the normal first credit, so its rent does not run out the hour the free days end
+    MySQL.insert.await('INSERT INTO `multi_hotel_rooms` (`roomid`, `citizenid`, `fullname`, `location`, `credit`, `rented_at`, `free_until`) VALUES (?, ?, ?, ?, ?, ?, ?)',
+        { roomid, cid, name, location, Config.StartCredit, os.time(), freeUntil })
+    if starter then
+        notify(src, 'success', 'rented_starter', roomid, hotelName(location), freeDays)
+    else
+        notify(src, 'success', 'rented', roomid, hotelName(location))
+    end
+    log('log_rented', 'green', ('%s (%s) rented room %s at %s%s'):format(name, cid, roomid, hotelName(location), starter and ' (starter room)' or ''))
 end)
 
 RegisterNetEvent('MULTIhotel:server:checkIn', function(location)
@@ -378,7 +410,9 @@ cb('GetDesk', function(src, location)
         roomid = own and own.roomid or nil,
         credit = own and tonumber(own.credit) or 0,
         isGuest = guestRoomAt(cid, location) ~= nil,
-        price = Config.StartCredit,
+        price = own == nil and rentPrice(starterFor(cid)) or Config.StartCredit,
+        starter = own == nil and starterFor(cid) ~= nil or nil,
+        freeDays = Config.StarterRoom and Config.StarterRoom.FreeDays or nil,
     }
 end)
 
@@ -457,7 +491,9 @@ local function billing()
     for _, row in ipairs(MySQL.query.await('SELECT * FROM `multi_hotel_rooms`') or {}) do
         local credit = tonumber(row.credit) or 0
         dbg(row.citizenid, row.location, row.roomid, credit)
-        if credit >= rent then
+        if (tonumber(row.free_until) or 0) > os.time() then
+            -- starter room: rent free for its first days (Config.StarterRoom.FreeDays)
+        elseif credit >= rent then
             local after = credit - rent
             MySQL.update.await('UPDATE `multi_hotel_rooms` SET `credit` = ? WHERE `roomid` = ?', { after, row.roomid })
             if after < rent * Config.CreditWarning then

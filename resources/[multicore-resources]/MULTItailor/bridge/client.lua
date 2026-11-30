@@ -160,11 +160,11 @@ end
 
 local kpPedCache, kpPedAt = {}, 0
 
--- Peds near enough to matter, refreshed a couple of times a second (scanning the pool every
+-- Peds near enough to matter, refreshed once a second (scanning the pool every
 -- frame would be wasteful). playersOnly: real players; otherwise everything that is not a player.
 local function kpScanPeds(playersOnly)
     local now = GetGameTimer()
-    if now - kpPedAt >= 400 then
+    if now - kpPedAt >= 1000 then
         kpPedCache = { players = {}, peds = {} }
         local myPed = PlayerPedId()
         for _, ped in ipairs(GetGamePool('CPed')) do
@@ -249,9 +249,15 @@ local function kpEnsureThread()
     kpThread = true
     CreateThread(function()
         MBridge.WaitForSession()
+        local active, foundAt = nil, 0
         while true do
             local sleep = 500
-            local active = (next(kpZones) or next(kpEntities) or next(kpGlobals)) and kpFind() or nil
+            -- the nearest point is looked for again every 250 ms; the prompt group is still shown every frame
+            local now = GetGameTimer()
+            if not active or now - foundAt >= 250 or (active.entity and not DoesEntityExist(active.entity)) then
+                active = (next(kpZones) or next(kpEntities) or next(kpGlobals)) and kpFind() or nil
+                foundAt = now
+            end
             if active then
                 sleep = 0
                 if kpDrive(active) then Wait(600) end

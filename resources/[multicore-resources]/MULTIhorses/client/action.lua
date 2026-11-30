@@ -48,27 +48,27 @@ CreateThread(function()
     SetupActionPrompt()
     repeat Wait(1000) until LocalPlayer.state.isLoggedIn
     while true do
-        ::continue::
-        Wait(1)
-        
-        if not DoesEntityExist(cache.ped) then
-            goto continue
+        local sleep = 500
+
+        if DoesEntityExist(cache.ped) then
+            local thorse = GetLedHorseFromPed(cache.ped)
+            -- native returns 0 (not nil) when the player leads no horse
+            if thorse ~= nil and thorse ~= 0 then
+                if not IsPedLeadingHorse(cache.ped) or objectInteract then
+                    sleep = 1000
+                else
+                    -- prompts are drawn every frame while leading
+                    sleep = 0
+                    if IsEntityInWater(thorse) then
+                        HandleWaterInteraction(thorse)
+                    elseif Config.ObjectAction then
+                        HandleObjectInteraction(thorse)
+                    end
+                end
+            end
         end
 
-        local thorse = GetLedHorseFromPed(cache.ped)
-        -- native returns 0 (not nil) when the player leads no horse
-        if thorse == nil or thorse == 0 then goto continue end
-
-        if not IsPedLeadingHorse(cache.ped) or objectInteract then
-            Wait(1000)
-            goto continue
-        end
-
-        if IsEntityInWater(thorse) then
-            HandleWaterInteraction(thorse)
-        elseif Config.ObjectAction then
-            HandleObjectInteraction(thorse)
-        end
+        Wait(sleep)
     end
 end)
 
@@ -87,8 +87,16 @@ function HandleWaterInteraction(thorse)
     end
 end
 
+-- nearest trough / feed object, looked up every 300 ms instead of every frame
+local nearObj, nearType, nearHorse, nextObjScan = nil, nil, 0, 0
+
 function HandleObjectInteraction(thorse)
-    local obj, type = GetNearestInteractableObject(thorse)
+    local now = GetGameTimer()
+    if thorse ~= nearHorse or now >= nextObjScan or (nearObj and not DoesEntityExist(nearObj)) then
+        nearObj, nearType = GetNearestInteractableObject(thorse)
+        nearHorse, nextObjScan = thorse, now + 300
+    end
+    local obj, type = nearObj, nearType
 
     if obj == nil then return end
 

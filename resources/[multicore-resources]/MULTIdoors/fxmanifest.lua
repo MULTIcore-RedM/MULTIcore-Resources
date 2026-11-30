@@ -7,7 +7,7 @@ lua54 'yes'
 name 'MULTIdoors'
 author 'RINGO (RINGOscripting)'    -- founder of MULTIcore
 description 'MULTIcore door locks: every game door known, lock rules per job / gang / character / key item, lockpicking, admin door tool. GPL v3.'
-version '0.1.0'
+version '0.1.1'
 license 'GPL-3.0'
 
 -- MULTIdoors stands in for RSG v2 rsg-doorlock (see README "RSG compatibility").

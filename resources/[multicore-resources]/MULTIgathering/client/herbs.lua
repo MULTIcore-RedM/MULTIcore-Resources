@@ -66,21 +66,47 @@ local function unloadAll()
     nearby = {}
 end
 
+-- the spots in a grid of cells at least LoadRange wide, so the 9 cells around the player hold every spot in range
+local grid, cellSize
+local function cellKey(cx, cy) return cx * 100000 + cy end
+local function buildGrid()
+    cellSize = math.max(100.0, H.LoadRange or 0, 15.0)
+    grid = {}
+    for _, e in ipairs(MG.HerbList) do
+        local k = cellKey(math.floor(e.coord.x / cellSize), math.floor(e.coord.y / cellSize))
+        local cell = grid[k]
+        if not cell then cell = {} grid[k] = cell end
+        cell[#cell + 1] = e
+    end
+end
+
 -- streaming: plants in range go in, far ones come out
 CreateThread(function()
     while true do
         Wait(1000)
         if H.Enabled and MG.IsOn('herbs') then
+            if not grid then buildGrid() end
             local pos = GetEntityCoords(PlayerPedId())
             local near = {}
-            for _, e in ipairs(MG.HerbList) do
-                local d = #(pos - e.coord)
-                if d <= H.LoadRange and not picked[e.key] then
-                    loadPlant(e)
-                    if d <= 15.0 then near[#near + 1] = e end
-                elseif d >= H.UnloadRange and loaded[e.key] then
-                    unload(e.key)
+            local cx, cy = math.floor(pos.x / cellSize), math.floor(pos.y / cellSize)
+            for gx = cx - 1, cx + 1 do
+                for gy = cy - 1, cy + 1 do
+                    local cell = grid[cellKey(gx, gy)]
+                    if cell then
+                        for _, e in ipairs(cell) do
+                            local d = #(pos - e.coord)
+                            if d <= H.LoadRange and not picked[e.key] then
+                                loadPlant(e)
+                                if d <= 15.0 then near[#near + 1] = e end
+                            end
+                        end
+                    end
                 end
+            end
+            -- loaded plants (few) come out once far away
+            for key, l in pairs(loaded) do
+                local d = #(pos - l.entry.coord)
+                if d >= H.UnloadRange and not (d <= H.LoadRange and not picked[key]) then unload(key) end
             end
             nearby = near
         elseif next(loaded) then
@@ -104,7 +130,7 @@ CreateThread(function()
     while true do
         local sleep = 500
         if #nearby > 0 and not MG.busy then
-            sleep = 0
+            sleep = 250   -- every frame only while a plant is in reach
             local pos = GetEntityCoords(PlayerPedId())
             local best, bestD
             for _, e in ipairs(nearby) do
@@ -115,6 +141,7 @@ CreateThread(function()
                 end
             end
             if best then
+                sleep = 0
                 Citizen.InvokeNative(N.DISABLE_LOOTING_COMPOSITE, loaded[best.key].handle, true)
                 if pickupPressed() and MG.FreeHands() then pick(best) end
             end

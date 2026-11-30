@@ -7,7 +7,7 @@ lua54 'yes'
 name 'MULTIbelt'
 author 'RINGO (RINGOscripting)'
 description 'Shows lanterns, lassos, machetes, the metal detector and a quiver on the belt and back while they are carried but not in hand. Everyone nearby sees them.'
-version '1.0.0'
+version '1.0.1'
 license 'GPL-3.0-or-later'
 
 shared_scripts {

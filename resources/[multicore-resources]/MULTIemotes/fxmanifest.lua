@@ -7,7 +7,7 @@ lua54 'yes'
 name 'MULTIemotes'
 author 'RINGO (RINGOscripting)'    -- founder of MULTIcore
 description 'MULTIcore emotes: emote menu (game emotes, scenarios, animations), favourites, walk styles. GPL v3.'
-version '0.1.0'
+version '0.1.1'
 
 -- MULTIemotes stands in for RSG v2's rsg-animations (see README "rsg-animations compatibility").
 -- Do not run rsg-animations on the same server.

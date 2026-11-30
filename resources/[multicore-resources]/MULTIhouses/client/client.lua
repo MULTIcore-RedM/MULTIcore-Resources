@@ -46,12 +46,15 @@ end
 -- 0xD99229FE93B46286 = _ADD_DOOR_TO_SYSTEM_NEW (door hash, ...)
 -- 0x6BAB9442830C7F53 = DOOR_SYSTEM_SET_DOOR_STATE (door hash, 0 open / 1 locked)
 ---------------------------------
+-- 0xC153C43EA202C8C1 = IS_DOOR_REGISTERED_WITH_SYSTEM: a door already in the system is not added again
 local function applyDoor(doorid, state)
     doorid = tonumber(doorid)
     state = tonumber(state) or 1
     if not doorid then return end
     DoorStates[doorid] = state
-    Citizen.InvokeNative(0xD99229FE93B46286, doorid, 1, 1, 0, 0, 0, 0)
+    if not Citizen.InvokeNative(0xC153C43EA202C8C1, doorid) then
+        Citizen.InvokeNative(0xD99229FE93B46286, doorid, 1, 1, 0, 0, 0, 0)
+    end
     Citizen.InvokeNative(0x6BAB9442830C7F53, doorid, state)
 end
 

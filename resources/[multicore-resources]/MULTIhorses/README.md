@@ -12,7 +12,12 @@ MULTIcore was founded and created by RINGO (RINGOscripting).
   bedrolls, manes, tails, masks, mustaches, bridles, horseshoes, plus coat colour, markings, nose, mane and tail colour.
   Every changed piece is paid once (`Config.PriceComponent`, `Config.CoatPresets`).
 - **Calling:** H (the game's whistle) calls the active horse; far away it is brought near you.
-- **On the horse** (MULTItarget): lantern, holster on / off, store or take a long arm, saddlebags.
+- **On the horse** (MULTItarget): lantern, holster on / off, saddlebags.
+- **Guns on the saddle** (`Config.SaddleGuns`, with MULTIinventory): a long gun (rifle, repeater, shotgun, bow) goes in your
+  own horse's saddle holster and shows there. Take it back with the **weapon wheel** next to the horse, or hold the prompt at
+  its side. The game's own put-away when you get off works too. Up to `Slots` guns (2) per horse, kept with that horse
+  (`horsesaddle_<horseid>`), and only while it wears a saddle. Selling, trading or losing the horse gives the guns back to
+  you first. A gun stored with the older one-gun holster can still be taken back from the horse's menu.
 - **Care:** use horse food from the satchel next to your horse (`horsecarrot`, `horseapple`, `hay`, and MULTIcore's
   `horse_carrot`, `horse_apple`, `haysnack`, `horsemeal`), the stimulant, the brush, the reviver. Leading the horse to
   water, a trough or a hay pile lets it drink or graze (game key prompts while leading).

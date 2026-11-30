@@ -42,19 +42,73 @@ function MDC.ErrText(err) return _L('err_' .. tostring(err or 'unknown')) end
 ---------------------------------
 -- rules and state
 ---------------------------------
+-- rules are bucketed into 100 m grid cells; the loops below only walk the
+-- rules around the player, refreshed after moving NEAR_MOVE metres
+local CELL = 100.0
+local NEAR_MOVE = 20.0
+local grid = {}         -- cell key -> list of rules
+local doorPts = {}      -- rule -> list of door vector3s (from MULTIDoorData)
+local ruleReach = {}    -- rule -> furthest a player can be from r.coords and still need it
+local maxReach = 0.0
+local near, nearAt = {}, nil    -- rules around nearAt
+
+local function cellKey(cx, cy) return cx * 65536 + cy end
+
+local function buildGrid(rules)
+    grid, doorPts, ruleReach, maxReach = {}, {}, {}, 0.0
+    for _, r in pairs(rules) do
+        local pts, far = {}, 0.0
+        for _, h in ipairs(r.doors) do
+            local dd = MULTIDoorData and MULTIDoorData[h]
+            if dd then
+                local v = vector3(dd.x, dd.y, dd.z)
+                pts[#pts + 1] = v
+                far = math.max(far, #(v - r.coords))
+            end
+        end
+        doorPts[r] = pts
+        local reach = math.max(Config.ApplyDistance, (r.distance or 0) + far)
+        ruleReach[r] = reach
+        if reach > maxReach then maxReach = reach end
+        local k = cellKey(math.floor(r.coords.x / CELL), math.floor(r.coords.y / CELL))
+        local cell = grid[k]
+        if not cell then cell = {} grid[k] = cell end
+        cell[#cell + 1] = r
+    end
+    near, nearAt = {}, nil
+end
+
+local function nearRules(pos)
+    if nearAt and #(pos - nearAt) <= NEAR_MOVE then return near end
+    local list, R = {}, maxReach + NEAR_MOVE
+    for cx = math.floor((pos.x - R) / CELL), math.floor((pos.x + R) / CELL) do
+        for cy = math.floor((pos.y - R) / CELL), math.floor((pos.y + R) / CELL) do
+            local cell = grid[cellKey(cx, cy)]
+            if cell then
+                for _, r in ipairs(cell) do
+                    if #(pos - r.coords) <= ruleReach[r] + NEAR_MOVE then list[#list + 1] = r end
+                end
+            end
+        end
+    end
+    near, nearAt = list, pos
+    return list
+end
+
 local function setRules(list)
     local rules = {}
+    local hashes = {}
     for _, r in ipairs(list or {}) do
         r.coords = vector3(r.coords.x, r.coords.y, r.coords.z)
         rules[r.id] = r
         MDC.State[r.id] = GlobalState[STATE_PREFIX .. r.id]
+        for _, d in ipairs(r.doors) do hashes[d] = true end
     end
     -- doors that are no longer managed go back to the game's own state
     for h in pairs(applied) do
-        local still = false
-        for _, r in pairs(rules) do for _, d in ipairs(r.doors) do if d == h then still = true end end end
-        if not still then DoorSystemSetDoorState(h, 0); applied[h] = nil end
+        if not hashes[h] then DoorSystemSetDoorState(h, 0); applied[h] = nil end
     end
+    buildGrid(rules)
     MDC.Rules = rules
     if MDC.OnRules then MDC.OnRules() end
 end
@@ -96,7 +150,7 @@ CreateThread(function()
     setRules(lib.callback.await('MULTIdoors:getRules', false))
     while true do
         local pos = GetEntityCoords(cache.ped)
-        for _, r in pairs(MDC.Rules) do
+        for _, r in ipairs(nearRules(pos)) do
             if #(pos - r.coords) < Config.ApplyDistance then applyRule(r) end
         end
         Wait(Config.ApplyIntervalMs)
@@ -229,11 +283,10 @@ end
 local function nearestRule()
     local pos = GetEntityCoords(cache.ped)
     local best, bd
-    for _, r in pairs(MDC.Rules) do
+    for _, r in ipairs(nearRules(pos)) do
         local d = #(pos - r.coords)
-        for _, h in ipairs(r.doors) do
-            local dd = MULTIDoorData[h]
-            if dd then d = math.min(d, #(pos - vector3(dd.x, dd.y, dd.z))) end
+        for _, v in ipairs(doorPts[r]) do
+            d = math.min(d, #(pos - v))
         end
         if d <= r.distance and (not bd or d < bd) then best, bd = r, d end
     end

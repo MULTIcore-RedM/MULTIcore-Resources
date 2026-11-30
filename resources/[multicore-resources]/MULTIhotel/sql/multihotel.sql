@@ -8,6 +8,7 @@ CREATE TABLE IF NOT EXISTS `multi_hotel_rooms` (
   `location` VARCHAR(30) NOT NULL,
   `credit` INT(11) NOT NULL DEFAULT 0,
   `rented_at` INT(11) NOT NULL DEFAULT 0,
+  `free_until` INT(11) NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`),
   UNIQUE KEY `uniq_roomid` (`roomid`),
   KEY `idx_citizenid` (`citizenid`)
@@ -23,4 +24,10 @@ CREATE TABLE IF NOT EXISTS `multi_hotel_guests` (
   PRIMARY KEY (`id`),
   KEY `idx_roomid` (`roomid`),
   KEY `idx_guest` (`guest_citizenid`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS `multi_hotel_starters` (
+  `citizenid` VARCHAR(64) NOT NULL,
+  `used_at` INT(11) NOT NULL DEFAULT 0,
+  PRIMARY KEY (`citizenid`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

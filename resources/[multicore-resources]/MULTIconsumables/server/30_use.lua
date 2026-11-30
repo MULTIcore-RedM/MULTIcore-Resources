@@ -191,21 +191,50 @@ local function onUse(src, stack)
     if not ok and GetConvar('multi_debug_use', 'false') == 'true' then print(('[MULTIconsumables use] %s: %s refused (%s)'):format(src, stack.name, tostring(err))) end
 end
 
+-- one GetItems call answers most names; only a name it does not list (another spelling) is asked one by one
+local function knownItems()
+    local ok, all = pcall(function() return MI:GetItems() end)
+    local known = (ok and type(all) == 'table') and all or {}
+    return function(name)
+        if known[name] or known[name:lower()] then return true end
+        return MI:GetItemDef(name) ~= nil
+    end
+end
+
 function MC.Register()
     local added, usable = 0, 0
+    local has = knownItems()
+    local n = 0
     for name, def in pairs(Config.NewItems or {}) do
-        if not MI:GetItemDef(name) then
+        if not has(name) then
             if MI:RegisterItem(def) then added = added + 1 end
         end
+        n = n + 1
+        if n % 25 == 0 then Wait(0) end
     end
+    if added > 0 then has = knownItems() end
+    local names = {}
     for name in pairs(Config.Consumables) do
-        if MI:GetItemDef(name) then
-            MI:RegisterUsable(name, onUse, { builtin = true, face = 'multi' })
-            usable = usable + 1
+        if has(name) then
+            names[#names + 1] = name
         else
             print(('^3[MULTIconsumables] item "%s" is not in the item registry; skipped^7'):format(name))
         end
     end
+    local opts = { builtin = true, face = 'multi' }
+    -- bulk export when MULTIinventory has it, else one export call per item with a yield every 25
+    local bulk = false
+    if #names > 0 then
+        local ok, res = pcall(function() return MI:RegisterUsables(names, onUse, opts) end)
+        bulk = ok and (res == true or (type(res) == 'number' and res > 0))
+    end
+    if not bulk then
+        for i, name in ipairs(names) do
+            MI:RegisterUsable(name, onUse, opts)
+            if i % 25 == 0 then Wait(0) end
+        end
+    end
+    usable = #names
     print(('[MULTIconsumables] %d items added to the registry, %d items usable (scripts that already handle an item keep it)'):format(added, usable))
 end
 
