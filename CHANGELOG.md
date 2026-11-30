@@ -2,6 +2,26 @@
 
 *MULTIcore was founded and created by RINGO (RINGOscripting).*
 
+## 2026-11-30 (community suggestions and bug fixes, needs testing again)
+
+**These changes have not been tested in game yet. Please test them again and report anything that is off in the bug channel or a ticket.**
+
+### Added
+- **MULTIconsumables 0.2.0:**
+  - Eating or drinking too much makes you throw up, and your stomach is empty again.
+  - Smoking and drugs have screen effects.
+  - Cigarettes and cigars stay in your mouth while you walk and ride: **U** to puff, hold **U** to take it in your hand or put it back, hold **X** to put it out. The pipe works as before.
+- **MULTImedic 0.2.0:**
+  - A town doctor NPC: walk up and press **H** to be treated for $25. With no money the bill goes on your account (up to $500).
+  - Respawn: you come back at full health. The satchel is emptied, but weapons, ammo and licences are kept by default (`Config.Respawn.LoseWeapons`, `LoseAmmo`, `LoseItems`).
+- **MULTIstores 0.1.4:** the general store sells a compass ($1.00) and a knife ($2.50). `GetStore` also returns item pictures.
+
+### Fixed
+- **MULTIhorses 2.0.1:** the screen no longer flickers behind the horse buy menu at night.
+
+### Update
+Copy `MULTIconsumables`, `MULTImedic`, `MULTIstores`, `MULTIhorses` and `MULTIimages` over yours, together with today's MULTIcore-Server update (`MULTIcore`, `MULTIhud`, `MULTIinventory`, `MULTIweather`). Restart the server.
+
 ## 2026-11-29 (hunting: sell whole animals, every butcher and trapper buys everything)
 - **MULTIhunting 0.2.0:** sell a whole animal. Carry an unskinned animal to any butcher or trapper and hold **G** on "Sell the carcass". The store pays what the skinned pelt (at its grade), meat and parts would fetch there, and the animal leaves your shoulder. Each animal pays once; the server checks the animal itself. Settings: `Config.CarcassSale` (stores, distance, pay percent, key). New server exports `SellCarcass` and `CarcassPrice`, and the event `MULTIhunting:carcassSold`.
 - **MULTIstores 0.1.3:** butchers and trappers buy each other's hunting goods, so every butcher and every trapper takes everything a hunt gives (pelts, skins, teeth, claws, antlers, horns, meat, hearts, small game; fish stay at the butcher). Towns with only a butcher (Blackwater, Annesburg, Van Horn) now buy animal parts. Turn it off with `Config.ShareHuntingGoods = false` in `config/products.lua`.

@@ -26,4 +26,14 @@ Locales['tr'] = {
     ['withdrawal_laudanum'] = 'Bütün vücudun ağrıyor. Laudanuma ihtiyacın var.',
     ['withdrawal_eased'] = 'Titreme geçiyor.',
     ['recovered'] = 'Sonunda bağımlılıktan (%s) kurtuldun.',
+
+    -- overeating, smoking
+    ["overeat_full"] = "Doydun.",
+    ["overeat_queasy"] = "Miden bulanıyor. Bir lokma daha yersen hepsi geri gelecek.",
+    ["overeat_vomit"] = "Çok fazla yedin. Hepsi geri geliyor.",
+    ["already_smoking"] = "Zaten sigara içiyorsun.",
+    ["smoke_help"] = "%s: bir nefes çek (basılı tut: ağız / el). %s basılı tut: söndür.",
+    ["smoke_out"] = "Söndürüyorsun.",
+    ["smoke_burnt"] = "Yanıp bitti.",
+    ["smoke_wet"] = "Su söndürdü.",
 }

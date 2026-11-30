@@ -31,4 +31,14 @@ Locales['da'] = {
     ['withdrawal_laudanum'] = 'Hele kroppen gør ondt. Du har brug for laudanum.',
     ['withdrawal_eased'] = 'Rysten aftager.',
     ['recovered'] = 'Det greb, %s havde om dig, er endelig væk.',
+
+    -- overeating, smoking
+    ["overeat_full"] = "Du er mæt.",
+    ["overeat_queasy"] = "Det vender sig i maven. Én bid mere, og det hele kommer op.",
+    ["overeat_vomit"] = "Du spiste for meget. Det hele kommer op.",
+    ["already_smoking"] = "Du ryger allerede.",
+    ["smoke_help"] = "%s: tag et sug (hold: mund / hånd). Hold %s: sluk.",
+    ["smoke_out"] = "Du slukker den.",
+    ["smoke_burnt"] = "Den er brændt ned.",
+    ["smoke_wet"] = "Vandet slukkede den.",
 }

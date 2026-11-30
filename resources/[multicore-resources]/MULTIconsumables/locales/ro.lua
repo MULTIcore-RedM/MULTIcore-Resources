@@ -31,4 +31,14 @@ Locales['ro'] = {
     ['withdrawal_laudanum'] = 'Te doare tot corpul. Ai nevoie de laudanum.',
     ['withdrawal_eased'] = 'Tremuratul se mai potolește.',
     ['recovered'] = 'În sfârșit, ai scăpat de patima pentru: %s.',
+
+    -- overeating, smoking
+    ["overeat_full"] = "Ești sătul.",
+    ["overeat_queasy"] = "Ți se întoarce stomacul. Încă o îmbucătură și dai totul afară.",
+    ["overeat_vomit"] = "Ai mâncat prea mult. Dai totul afară.",
+    ["already_smoking"] = "Fumezi deja.",
+    ["smoke_help"] = "%s: trage un fum (ține apăsat: gură / mână). Ține apăsat %s: stinge.",
+    ["smoke_out"] = "O stingi.",
+    ["smoke_burnt"] = "S-a consumat.",
+    ["smoke_wet"] = "Apa a stins-o.",
 }

@@ -4,7 +4,9 @@ Death, respawn and medics for MULTIcore. GPL v3. Stands in for **rsg-medic** (`p
 
 - **Death screen** in the game's own style: black fade, "You are unconscious", a countdown, then "Hold E to respawn". A "Call for a doctor" button (key G) sends a call with a map blip and GPS route to every medic on duty, and shows how many doctors are on duty.
 - **The player stays down.** cfx spawnmanager's auto respawn is turned off (if it runs). Death is set **server-side**: metadata `isdead`, state bag `isDead` (pma-voice and others read it).
-- **Respawn** at the nearest doctor, with a doctor's fee (cash, then bank), optional loss of cash / blood money / weapons in hand, and needs refilled through MULTIhud.
+- **Respawn** at the nearest doctor, with a doctor's fee (cash, then bank), full health and cores, and needs refilled through MULTIhud. By default a respawn **loses everything in the satchel and the weapons** (papers in `Config.Respawn.KeepItems` stay, worn clothes stay); a share of the cash and blood money can go too. All of it is done on the server.
+- **Town doctor** when no medic is on duty: the death screen offers "Send for the town doctor" (key H). After a short wait a doctor walks up, kneels by the player and brings them round, for a fee (cash, then bank). A player who cannot pay is revived and the rest goes on a doctor's bill, or the doctor does not come (`Config.NpcDoctor.CannotPay`).
+- **No bodies left behind:** a revive or respawn brings the player's own body back; no dead copy stays lying in the road for other players.
 - **Medic revive and treatment** with an animation (scenario `WORLD_HUMAN_CROUCH_INSPECT`), through MULTItarget on players or the `/medrevive` and `/medtreat` commands. The server checks the job, duty, distance (OneSync), the patient's state and how long the action took.
 - **Admins:** MULTIadmin's revive / heal already go through MULTIcore's core revive; MULTImedic hears them and clears the death state. `/revive [id]`, `/heal [id]`, `/kill id` as rsg-medic had them.
 - **Logging out while dead** brings the player back down on the next login.
@@ -23,18 +25,43 @@ Everything is in `config.lua`, one comment per option:
 - `Config.RespawnTimer`, `Config.HoldSeconds`, keys, `Config.KeepDeadOnRelog`, `Config.Screen` (mouse cursor, fee, doctor count)
 - `Config.Call`: cooldown, blip time and look, GPS route
 - `Config.Respawn`: fee, losses, health after respawn, needs reset, hospital list
+- `Config.NpcDoctor`: the town doctor (key, wait after death, cooldown, fee, what happens when the player cannot pay, ped model, walk-up or screen fade)
 - `Config.Revive`, `Config.Treat`, `Config.Target`: times, health, distance, commands
 - `Config.Commands`: admin command names and permission
 - `Config.Compat`: whether rsg-medic client revive events from other scripts are trusted, death log
 - `Config.Injuries`: on/off, chances, limp, bleeding
 
-Text is in `locales/<lang>.lua` (en, de, fr, es, pt-br, it, pl, ru, nl, tr). Extra styling goes in `html/custom.css`.
+Text is in `locales/<lang>.lua` (32 languages: en, de, fr, es, pt-br, it, pl, ru, nl, tr, ro, cs, hu, uk, bg, el, sv, da, no, fi, pt, sk, hr, sr, sl, zh, ja, ko, ar, id, vi, th). Extra styling goes in `html/custom.css`. The death screen follows MULTIcore's UI preset (classic, parchment, modern).
+
+## What a respawn takes
+Set in `Config.Respawn` (the defaults in brackets):
+| Setting | What it does |
+|---|---|
+| `LoseItems` (true) | everything in the satchel goes, except `KeepItems` |
+| `KeepItems` (`goldclaimlicense`, `tailor_licence`) | item names a player always keeps: papers, quest items |
+| `KeepMoneyItems` (true) | cash / blood money / gold kept as items stay (the cash rules decide money) |
+| `LoseWeapons` (false) | weapons in the satchel and on the body go; false = weapons stay |
+| `LoseAmmo` (false) | the gunbelt and loaded rounds go |
+| `LoseWorn` (false) | worn clothing goes |
+| `LoseCashPercent` (0) | share of the cash that goes (100 = all; the old `LoseCash = true` still means all) |
+| `LoseBloodmoney` (false) | blood money goes |
+| `HealthPercent` / `CorePercent` (100 / 100) | health and the health / stamina cores after the respawn |
+
+A medic's or the town doctor's revive takes nothing. With MULTIinventory the satchel is cleared through its `ClearOnDeath` export (MULTIinventory's own `Config.Death.keepItems` are kept too); with another inventory that has rsg-inventory's `ClearInventory`, that is used.
+
+## Town doctor
+When no medic is on duty (MULTIjobs' duty list; a medic who is down does not count) the death screen shows "Send for the town doctor" with the fee. The server checks again: the player is down, `WaitAfterDeath` has passed, no medic is on duty, `Cooldown` has passed, and the player can pay.
+- `Mode = 'npc'`: a doctor (`u_m_m_valdoctor_01`) walks up from `SpawnDistance` metres away and kneels by the player; if the way is blocked he is put beside the player. Only the patient sees him (`Networked = false`); he walks off and is removed after the revive.
+- `Mode = 'fade'`: no doctor ped; the screen fades out while the doctor works.
+- The server keeps the time (`ArriveSeconds + ReviveSeconds`) and does the revive itself, at `HealthPercent`.
+- The fee is taken from cash, then the bank (`FeeFromBank`). `CannotPay = 'debt'` revives anyway and puts the rest on the doctor's bill (metadata `medicdebt`, capped by `MaxDebt`); the bill is paid first from the next doctor's fee (respawn or town doctor). `'refuse'`: the doctor does not come. `'free'`: the rest is let go.
+- A medic coming on duty does not stop a doctor already on the way. A respawn or a medic's revive sends him back.
 
 ## Items
 Items go through MULTIinventory:
 - Medics use up a first aid kit per revive and a bandage per treatment (`Config.Revive.Item` / `Config.Treat.Item`; set `RequireItem = false` to need none). Doctor stores sell both.
 - Bandage, field bandage and first aid can be used on yourself from the satchel (`Config.SelfCare`): health back and the worst wounds get better. The item is only used up when the bandaging finishes.
-- `Config.Respawn.LoseItems = true` empties the satchel on respawn, except `Config.Respawn.KeepItems`.
+- A respawn empties the satchel (see "What a respawn takes").
 - Medic supplies are sold by MULTIstores (the doctor stores).
 
 ## Commands
@@ -49,6 +76,8 @@ Server:
 - `exports.MULTImedic:IsMedic(src)`, `GetMedicCount()`
 - `exports.MULTImedic:AlertMedics(vector3, text)` returns how many medics got it
 - `exports.MULTImedic:GetInjuries(src)`, `ResetInjuries(src)`
+- `exports.MULTImedic:GetDoctorDebt(src)`, `SetDoctorDebt(src, amount)`: the unpaid town doctor bill in dollars
+- `exports.MULTImedic:GetOnDutyMedics(exceptSrc)`: medics on duty who are not down themselves
 
 Client:
 - `exports.MULTImedic:IsDead()`
@@ -57,7 +86,7 @@ Client:
 
 ## Events
 Fired by MULTImedic for other scripts:
-- server: `MULTImedic:server:onDeath (src, killerId, cause)`, `MULTImedic:server:onRevive (src)`, `MULTImedic:server:onMedicRevive (medicSrc, patientSrc)`
+- server: `MULTImedic:server:onDeath (src, killerId, cause)`, `MULTImedic:server:onRevive (src)`, `MULTImedic:server:onMedicRevive (medicSrc, patientSrc)`, `MULTImedic:server:onNpcRevive (src, amountPaid)`
 - client: `MULTImedic:client:onDeath (killerId, cause)`, `MULTImedic:client:onRevive`
 
 VORP's `vorp_core:Client:OnPlayerDeath`, `OnPlayerRevive`, `OnPlayerRespawn` come from MULTIcore (MULTImedic uses the core's revive). When MULTImedic moves the player to the doctor itself (`Config.Respawn.UseCoreRespawn = false`), it fires `vorp_core:Client:OnPlayerRespawn` and `vorp_core:Server:OnPlayerRespawn` once, as the core's respawn would.

@@ -7,7 +7,7 @@ lua54 'yes'
 name 'MULTIhorses'
 author 'Phil (original horse script); MULTIcore by RINGO (RINGOscripting)'
 description 'Horses and stables for MULTIcore: buy, ride, customize, breed, trade, move, saddlebags, horse shop, wild horses. Answers as rsg-horses. GPL v3.'
-version '2.0.0'
+version '2.0.1'
 license 'GPL-3.0-or-later'
 
 -- MULTIhorses stands in for rsg-horses (server/compat.lua, client/compat.lua).

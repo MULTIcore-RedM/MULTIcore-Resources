@@ -18,6 +18,9 @@ local pending = {}       -- [src] = { target, kind, t } a medic action in progre
 local lastHit = {}       -- [src] = os.time() of the last counted body hit
 local respawning = {}    -- [src] = true while a respawn is being handled
 local extraTime = {}     -- [src] = seconds added to this death's respawn timer (vorp_core:Client:AddTimeToRespawn)
+local npcVisit = {}      -- [src] = { token, fee } the town doctor is on the way
+local lastNpc = {}       -- [src] = os.time() of the last town doctor visit
+local npcSeq = 0
 
 local function dbg(...)
     if Config.Debug then print('[MULTImedic]', ...) end
@@ -91,6 +94,10 @@ local function clearDeath(src)
     local P = getP(src)
     deathAt[src], deathDone[src], deathInjured[src], lastCall[src], respawning[src] = nil, nil, nil, nil, nil
     extraTime[src] = nil
+    if npcVisit[src] then  -- up again some other way: the town doctor turns back
+        npcVisit[src] = nil
+        TriggerClientEvent('MULTImedic:client:npcDoctorLeave', src)
+    end
     if not P then return end
     local wasDead = P.PlayerData.metadata.isdead == true
     setDead(src, P, false)
@@ -131,8 +138,9 @@ end)
 AddEventHandler('vorp_core:Server:OnPlayerRevive', function(src) clearDeath(tonumber(src)) end)
 AddEventHandler('vorp_core:Server:OnPlayerRespawn', function(src) clearDeath(tonumber(src)) end)
 
---- Brings a player back where they lie. healthPct: health after the revive (percent of max).
-function Medic.Revive(src, healthPct)
+--- Brings a player back where they lie. healthPct: health after the revive (percent of max);
+--- corePct: health and stamina cores (0-100, default Config.Revive.CorePercent).
+function Medic.Revive(src, healthPct, corePct)
     src = tonumber(src)
     if not getP(src) then return false end
     local c = core()
@@ -143,8 +151,115 @@ function Medic.Revive(src, healthPct)
         TriggerClientEvent('MULTIcore:vorp:revive', src)
     end
     clearDeath(src)                -- in case the core event did not reach us
-    TriggerClientEvent('MULTImedic:client:afterRevive', src, tonumber(healthPct) or 100)
+    TriggerClientEvent('MULTImedic:client:afterRevive', src, tonumber(healthPct) or 100,
+        tonumber(corePct) or tonumber(Config.Revive.CorePercent) or 100)
     return true
+end
+
+-- ------------------------------------------------------------
+-- money: fees and the doctor's bill (metadata medicdebt)
+-- ------------------------------------------------------------
+local function round2(n) return math.floor((tonumber(n) or 0) * 100 + 0.5) / 100 end
+
+--- Takes up to amount: cash first, then the bank (fromBank). Returns what was taken.
+function Medic.Charge(src, amount, fromBank, reason)
+    local P = getP(src)
+    amount = round2(amount)
+    if not P or amount <= 0 then return 0 end
+    local taken = 0
+    local cash = P.Functions.GetMoney('cash') or 0
+    local fromCash = round2(math.min(cash, amount))
+    if fromCash > 0 and P.Functions.RemoveMoney('cash', fromCash, reason or 'doctor-fee') then taken = taken + fromCash end
+    local rest = round2(amount - taken)
+    if rest > 0 and fromBank then
+        local bank = P.Functions.GetMoney('bank') or 0
+        local fromBankAmt = round2(math.min(bank, rest))
+        if fromBankAmt > 0 and P.Functions.RemoveMoney('bank', fromBankAmt, reason or 'doctor-fee') then taken = taken + fromBankAmt end
+    end
+    return round2(taken)
+end
+
+--- Cash (plus bank when fromBank) a player could pay with.
+function Medic.Funds(src, fromBank)
+    local P = getP(src)
+    if not P then return 0 end
+    return (P.Functions.GetMoney('cash') or 0) + (fromBank and (P.Functions.GetMoney('bank') or 0) or 0)
+end
+
+function Medic.GetDebt(src)
+    local P = getP(src)
+    return P and math.max(0, tonumber(P.PlayerData.metadata.medicdebt) or 0) or 0
+end
+
+function Medic.SetDebt(src, amount)
+    local P = getP(src)
+    if P then P.Functions.SetMetaData('medicdebt', math.max(0, round2(amount))) end
+end
+
+--- Pays what it can of the doctor's bill. Returns what was paid.
+function Medic.PayDebt(src, fromBank)
+    local debt = Medic.GetDebt(src)
+    if debt <= 0 then return 0 end
+    local paid = Medic.Charge(src, debt, fromBank, 'doctor-bill')
+    if paid > 0 then
+        Medic.SetDebt(src, debt - paid)
+        notify(src, _L('debt_paid', paid), 'money')
+    end
+    return paid
+end
+
+-- ------------------------------------------------------------
+-- what a respawn takes (Config.Respawn: LoseItems, KeepItems, LoseWeapons, LoseAmmo, LoseWorn)
+-- ------------------------------------------------------------
+local MONEY_ITEMS = { 'dollar', 'cent', 'blood_dollar', 'blood_cent' } -- MULTIcore server/moneyitems.lua
+
+local function keepList()
+    local R = Config.Respawn
+    local keep = {}
+    for _, n in ipairs(R.KeepItems or {}) do keep[#keep + 1] = n end
+    if R.KeepMoneyItems ~= false then
+        local cfg = RSGCore.Config or {}
+        if cfg.Money and cfg.Money.EnableMoneyItems then
+            for _, n in ipairs(MONEY_ITEMS) do keep[#keep + 1] = n end
+        end
+        if cfg.Gold and cfg.Gold.EnableGoldItems and cfg.Money and cfg.Money.GoldItem then keep[#keep + 1] = cfg.Money.GoldItem end
+    end
+    return keep
+end
+Medic.KeepList = keepList
+
+local function isWeaponName(n) return type(n) == 'string' and n:lower():find('^weapon_') ~= nil end
+
+--- Clears the satchel as Config.Respawn says. Returns true when the inventory took the request.
+function Medic.ClearInventory(src)
+    local R = Config.Respawn
+    if not (R.LoseItems or R.LoseWeapons or R.LoseAmmo or R.LoseWorn) then return false end
+    local keep = keepList()
+    -- MULTIinventory: one server call, weapons / ammo / worn clothes each on their own switch
+    if GetResourceState('MULTIinventory') == 'started' then
+        local ok, done, info = pcall(function()
+            return exports.MULTIinventory:ClearOnDeath(src, {
+                keep = keep, items = R.LoseItems == true, weapons = R.LoseWeapons == true,
+                ammo = R.LoseAmmo == true, worn = R.LoseWorn == true,
+            })
+        end)
+        if ok and done then return true end
+        dbg('MULTIinventory ClearOnDeath failed', src, tostring(done), tostring(info))
+    end
+    -- another inventory with rsg-inventory's ClearInventory (takes weapons too): keep by name what must stay
+    if GetResourceState('rsg-inventory') == 'started' then
+        local P = getP(src)
+        for _, it in pairs(P and P.PlayerData.items or {}) do
+            if type(it) == 'table' and it.name then
+                local weapon = isWeaponName(it.name)
+                if (weapon and not R.LoseWeapons) or (not weapon and not R.LoseItems) then keep[#keep + 1] = it.name end
+            end
+        end
+        local ok = pcall(function() exports['rsg-inventory']:ClearInventory(src, keep) end)
+        if ok then return true end
+        dbg('rsg-inventory ClearInventory failed', src)
+    end
+    return false
 end
 
 function Medic.Heal(src)
@@ -164,35 +279,33 @@ function Medic.DeathActions(src)
     if not P or deathDone[src] then return 0 end
     deathDone[src] = true
     local R = Config.Respawn
-    local charged = 0
 
-    if (R.Fee or 0) > 0 then
-        local cash = P.Functions.GetMoney('cash') or 0
-        local fromCash = math.min(cash, R.Fee)
-        if fromCash > 0 and P.Functions.RemoveMoney('cash', fromCash, 'doctor-fee') then charged = charged + fromCash end
-        local rest = R.Fee - charged
-        if rest > 0 and R.FeeFromBank then
-            local bank = P.Functions.GetMoney('bank') or 0
-            local fromBank = math.min(bank, rest)
-            if fromBank > 0 and P.Functions.RemoveMoney('bank', fromBank, 'doctor-fee') then charged = charged + fromBank end
+    -- an unpaid doctor's bill first, then the fee
+    local charged = Medic.PayDebt(src, R.FeeFromBank)
+    if (R.Fee or 0) > 0 then charged = charged + Medic.Charge(src, R.Fee, R.FeeFromBank, 'doctor-fee') end
+
+    local pct = R.LoseCash and 100 or math.max(0, math.min(100, tonumber(R.LoseCashPercent) or 0))
+    local cash = P.Functions.GetMoney('cash') or 0
+    if pct > 0 and cash > 0 then
+        if pct >= 100 then
+            P.Functions.SetMoney('cash', 0, 'death')
+            notify(src, _L('lost_cash'), 'warning')
+        else
+            local lose = round2(cash * pct / 100)
+            if lose > 0 and P.Functions.RemoveMoney('cash', lose, 'death') then
+                notify(src, _L('lost_cash_part', lose), 'warning')
+            end
         end
-    end
-
-    if R.LoseCash and (P.Functions.GetMoney('cash') or 0) > 0 then
-        P.Functions.SetMoney('cash', 0, 'death')
-        notify(src, _L('lost_cash'), 'warning')
     end
     if R.LoseBloodmoney and P.PlayerData.money.bloodmoney ~= nil and P.PlayerData.money.bloodmoney > 0 then
         P.Functions.SetMoney('bloodmoney', 0, 'death')
         notify(src, _L('lost_bloodmoney'), 'warning')
     end
-    if R.LoseItems then
-        if GetResourceState('rsg-inventory') == 'started' then
-            local ok = pcall(function() exports['rsg-inventory']:ClearInventory(src, R.KeepItems or {}) end)
-            if ok then notify(src, _L('lost_items'), 'warning') end
-        end
+    if Medic.ClearInventory(src) then
+        if R.LoseItems then notify(src, _L('lost_items'), 'warning')
+        elseif R.LoseWeapons then notify(src, _L('lost_weapons'), 'warning') end
     end
-    return charged
+    return round2(charged)
 end
 
 local function nearestLocation(pos)
@@ -243,10 +356,10 @@ RegisterNetEvent('MULTImedic:server:respawn', function(clientPos)
     if Config.Respawn.UseCoreRespawn and c and c.Player and c.Player.Respawn then
         c.Player.Respawn(src, loc.coords)  -- the core fires OnPlayerRespawn (clears our state)
         clearDeath(src)
-        TriggerClientEvent('MULTImedic:client:afterRevive', src, Config.Respawn.HealthPercent)
+        TriggerClientEvent('MULTImedic:client:afterRevive', src, Config.Respawn.HealthPercent, Config.Respawn.CorePercent or 100)
     else
         clearDeath(src)
-        TriggerClientEvent('MULTImedic:client:respawnAt', src, loc.coords, Config.Respawn.HealthPercent)
+        TriggerClientEvent('MULTImedic:client:respawnAt', src, loc.coords, Config.Respawn.HealthPercent, Config.Respawn.CorePercent or 100)
         -- the core's Respawn would fire this; MULTImedic moved the player itself, so it fires it once here
         TriggerEvent('vorp_core:Server:OnPlayerRespawn', src)
     end
@@ -312,6 +425,169 @@ RegisterNetEvent('MULTImedic:server:callDoctor', function()
 end)
 
 lib.callback.register('MULTImedic:medicCount', function() return Medic.MedicCount() end)
+
+-- ------------------------------------------------------------
+-- town doctor (NPC) when no medic is on duty (Config.NpcDoctor)
+-- ------------------------------------------------------------
+--- Medics on duty who could come, not counting exceptSrc and medics who are down themselves.
+--- Uses MULTIjobs' duty list when it runs, else the job's onduty flag.
+function Medic.OnDutyMedics(exceptSrc)
+    exceptSrc = tonumber(exceptSrc)
+    if GetResourceState('MULTIjobs') == 'started' then
+        local n = 0
+        local ok = pcall(function()
+            for job, on in pairs(Config.MedicJobs) do
+                if on then
+                    for _, s in ipairs(exports.MULTIjobs:GetOnDuty(job) or {}) do
+                        s = tonumber(s)
+                        if s and s ~= exceptSrc and not Medic.IsDead(s) then n = n + 1 end
+                    end
+                end
+            end
+        end)
+        if ok then return n end
+    end
+    local n = 0
+    for s, P in pairs(RSGCore.Functions.GetRSGPlayers()) do
+        local job = P.PlayerData.job or {}
+        if tonumber(s) ~= exceptSrc and Config.MedicJobs[job.name] and job.onduty == true
+            and P.PlayerData.metadata.isdead ~= true then
+            n = n + 1
+        end
+    end
+    return n
+end
+
+--- What the death screen shows about the town doctor.
+function Medic.NpcState(src)
+    local N = Config.NpcDoctor or {}
+    if not N.Enabled then return { enabled = false } end
+    local now = os.time()
+    local medics = Medic.OnDutyMedics(src)
+    return {
+        enabled = true,
+        available = medics == 0,
+        fee = tonumber(N.Fee) or 0,
+        debt = Medic.GetDebt(src),
+        waitLeft = deathAt[src] and math.max(0, (N.WaitAfterDeath or 0) - (now - deathAt[src])) or 0,
+        cooldown = lastNpc[src] and math.max(0, (N.Cooldown or 0) - (now - lastNpc[src])) or 0,
+        coming = npcVisit[src] ~= nil,
+    }
+end
+
+lib.callback.register('MULTImedic:deathInfo', function(src)
+    return { medics = Medic.MedicCount(), npc = Medic.NpcState(src) }
+end)
+
+--- Can the player pay fee (plus the open bill) as Config.NpcDoctor.CannotPay allows?
+local function npcCanPay(src, fee)
+    local N = Config.NpcDoctor
+    local due = fee + Medic.GetDebt(src)
+    if due <= 0 then return true end
+    local short = due - Medic.Funds(src, N.FeeFromBank)
+    if short <= 0 or N.CannotPay == 'free' then return true end
+    if N.CannotPay == 'debt' then return (N.MaxDebt or 0) <= 0 or short <= N.MaxDebt end
+    return false -- 'refuse'
+end
+
+--- The town doctor got there: charge, then revive. token: the visit this timer belongs to.
+function Medic.FinishNpcDoctor(src, token)
+    local v = npcVisit[src]
+    if not v or v.token ~= token then return end
+    npcVisit[src] = nil
+    local P = getP(src)
+    if not P or P.PlayerData.metadata.isdead ~= true or respawning[src] then
+        TriggerClientEvent('MULTImedic:client:npcDoctorLeave', src)
+        return
+    end
+    local N = Config.NpcDoctor
+    if not npcCanPay(src, v.fee) then -- the money went while the doctor was on the way
+        TriggerClientEvent('MULTImedic:client:npcDoctorLeave', src)
+        TriggerClientEvent('MULTImedic:client:npcResult', src, false, 'cant_pay')
+        notify(src, _L('npc_cant_pay', round2(v.fee + Medic.GetDebt(src))), 'error')
+        return
+    end
+    local paid = Medic.PayDebt(src, N.FeeFromBank)
+    local charged = Medic.Charge(src, v.fee, N.FeeFromBank, 'town-doctor')
+    local short = round2(v.fee - charged)
+    if short > 0 and N.CannotPay == 'debt' then
+        Medic.SetDebt(src, Medic.GetDebt(src) + short)
+        notify(src, _L('npc_debt', short, round2(Medic.GetDebt(src))), 'warning')
+    end
+    Medic.Revive(src, N.HealthPercent, Config.Revive.CorePercent)
+    TriggerClientEvent('MULTImedic:client:npcDoctorLeave', src)
+    if charged > 0 then notify(src, _L('npc_revived_fee', charged), 'money')
+    else notify(src, _L('npc_revived'), 'medic') end
+    TriggerEvent('MULTImedic:server:onNpcRevive', src, round2(charged + paid))
+    dbg('town doctor revived', src, 'charged', charged, 'bill paid', paid, 'short', short)
+end
+
+--- The downed player src sends for the town doctor. Returns true, or false and a reason
+--- ('off', 'not_down', 'busy', 'too_soon', 'cooldown', 'medics_on', 'cant_pay').
+function Medic.RequestNpcDoctor(src)
+    src = tonumber(src)
+    local N = Config.NpcDoctor or {}
+    local P = getP(src)
+    if not P or not N.Enabled then return false, 'off' end
+    if P.PlayerData.metadata.isdead ~= true or not deathAt[src] or respawning[src] then return false, 'not_down' end
+    local function no(reason, ...)
+        TriggerClientEvent('MULTImedic:client:npcResult', src, false, reason)
+        notify(src, _L('npc_' .. reason, ...), 'error')
+        return false, reason
+    end
+    if npcVisit[src] then return no('busy') end
+    local now = os.time()
+    if now - deathAt[src] < (N.WaitAfterDeath or 0) - 1 then return no('too_soon') end
+    if lastNpc[src] and now - lastNpc[src] < (N.Cooldown or 0) then return no('cooldown') end
+    if Medic.OnDutyMedics(src) > 0 then return no('medics_on') end
+    local fee = math.max(0, round2(N.Fee))
+    if not npcCanPay(src, fee) then return no('cant_pay', round2(fee + Medic.GetDebt(src))) end
+
+    lastNpc[src] = now
+    npcSeq = npcSeq + 1
+    local token = npcSeq
+    npcVisit[src] = { token = token, fee = fee }
+    local arrive = math.max(1, tonumber(N.ArriveSeconds) or 20)
+    local work = math.max(1, tonumber(N.ReviveSeconds) or 8)
+    TriggerClientEvent('MULTImedic:client:npcDoctorComing', src, arrive, work)
+    TriggerClientEvent('MULTImedic:client:npcResult', src, true, 'coming')
+    notify(src, _L('npc_coming'), 'medic')
+    -- the server keeps the time: the revive happens here whatever the doctor ped does on the client
+    SetTimeout((arrive + work) * 1000, function() Medic.FinishNpcDoctor(src, token) end)
+    dbg('town doctor sent for', src, 'fee', fee)
+    return true
+end
+
+-- the downed player sends for the town doctor (death screen)
+RegisterNetEvent('MULTImedic:server:npcDoctor', function() Medic.RequestNpcDoctor(source) end)
+
+-- ------------------------------------------------------------
+-- test hooks (setr multicore_selftest true only; never on a live server)
+-- ------------------------------------------------------------
+if GetConvar('multicore_selftest', 'false') == 'true' then
+    -- puts pretend player src down, as if they died secondsAgo seconds ago
+    exports('_TestSetDead', function(src, secondsAgo)
+        src = tonumber(src)
+        local P = getP(src)
+        if not P then return false end
+        setDead(src, P, true)
+        deathAt[src] = os.time() - (tonumber(secondsAgo) or 0)
+        deathDone[src], respawning[src], extraTime[src] = nil, nil, nil
+        return true
+    end)
+    exports('_TestDeathActions', function(src) return Medic.DeathActions(tonumber(src)) end)
+    exports('_TestNpcDoctor', function(src) return Medic.RequestNpcDoctor(src) end)
+    -- the town doctor arrives now (skips the wait); returns true when a visit was finished
+    exports('_TestFinishNpcDoctor', function(src)
+        src = tonumber(src)
+        local v = npcVisit[src]
+        if not v then return false end
+        Medic.FinishNpcDoctor(src, v.token)
+        return true
+    end)
+    exports('_TestNpcState', function(src) return Medic.NpcState(tonumber(src)) end)
+    exports('_TestResetNpc', function(src) src = tonumber(src) npcVisit[src], lastNpc[src] = nil, nil end)
+end
 
 -- ------------------------------------------------------------
 -- medic revive / treat (two steps: start, then finish after the animation)
@@ -532,9 +808,12 @@ exports('GetMedicCount', function() return Medic.MedicCount() end)
 exports('AlertMedics', function(coords, text) return Medic.Alert(coords, tostring(text or '')) end)
 exports('GetInjuries', function(src) return (Medic.GetInjuries(src)) end)
 exports('ResetInjuries', function(src) Medic.ResetInjuries(src) end)
+exports('GetDoctorDebt', function(src) return Medic.GetDebt(src) end)       -- unpaid town doctor bill ($)
+exports('SetDoctorDebt', function(src, amount) Medic.SetDebt(src, tonumber(amount) or 0) end)
+exports('GetOnDutyMedics', function(exceptSrc) return Medic.OnDutyMedics(exceptSrc) end)
 
 AddEventHandler('playerDropped', function()
     local src = source
     deathAt[src], deathDone[src], deathInjured[src], lastCall[src], pending[src], lastHit[src], respawning[src] = nil, nil, nil, nil, nil, nil, nil
-    extraTime[src] = nil
+    extraTime[src], npcVisit[src], lastNpc[src] = nil, nil, nil
 end)

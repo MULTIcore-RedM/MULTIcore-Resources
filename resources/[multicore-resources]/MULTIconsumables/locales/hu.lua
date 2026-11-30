@@ -31,4 +31,14 @@ Locales['hu'] = {
     ['withdrawal_laudanum'] = 'Mindened sajog. Laudánum kell.',
     ['withdrawal_eased'] = 'A remegés alábbhagy.',
     ['recovered'] = 'Végre elmúlt a(z) %s hatalma feletted.',
+
+    -- overeating, smoking
+    ["overeat_full"] = "Jóllaktál.",
+    ["overeat_queasy"] = "Felfordul a gyomrod. Még egy falat, és minden visszajön.",
+    ["overeat_vomit"] = "Túl sokat ettél. Minden visszajön.",
+    ["already_smoking"] = "Már dohányzol.",
+    ["smoke_help"] = "%s: slukk (nyomva tartva: száj / kéz). %s nyomva tartva: elnyomás.",
+    ["smoke_out"] = "Elnyomod.",
+    ["smoke_burnt"] = "Leégett.",
+    ["smoke_wet"] = "A víz eloltotta.",
 }

@@ -73,11 +73,11 @@ local function deleteProp(obj)
 end
 
 --- Starts the animation for an item. → ms to run, list of props, kind
-local function start(ped, def, a)
+local function start(ped, def, a, name, token)
     local mounted = IsPedOnMount(ped) or IsPedInAnyVehicle(ped, false)
     local props = {}
     local kind = a.kind
-    if mounted then
+    if mounted and a.kind ~= 'mouth' then   -- a smoke in the mouth is lit in the saddle too
         if not Config.Use.AllowOnMount or a.mounted == false or a.mounted == nil then return 0, props, 'none' end
         if a.mounted == 'interaction' then kind = 'interaction' end
     end
@@ -122,6 +122,11 @@ local function start(ped, def, a)
         Citizen.InvokeNative(N.SET_ITEM_INTERACTION_STATE, ped, -583731576, 1.0)
         return a.ms, props, kind
 
+    elseif kind == 'mouth' then
+        -- cigarette / cigar / pipe in the mouth (client/smoking.lua); nothing to wait for here
+        if MCSmoking then MCSmoking.Light(name, token, a, def) end
+        return 0, props, 'none'
+
     elseif kind == 'coffee' then
         -- rsg-consume Hotdrinks
         local mug = makeProp(ped, a.mug)
@@ -145,11 +150,18 @@ local function run(name, token, animKey)
     LocalPlayer.state:set('inv_busy', true, true)
 
     local ped = PlayerPedId()
-    if Config.Use.Unarm then SetCurrentPedWeapon(ped, joaat('WEAPON_UNARMED'), true) end
-    local ok, ms, props, kind = pcall(start, ped, def, a)
+    -- mouth smoking keeps the weapon: the point is to smoke while riding and shooting
+    if Config.Use.Unarm and a.kind ~= 'mouth' then SetCurrentPedWeapon(ped, joaat('WEAPON_UNARMED'), true) end
+    local ok, ms, props, kind = pcall(start, ped, def, a, name, token)
     if not ok then
         print(('^1[MULTIconsumables] animation for %s failed: %s^7'):format(name, tostring(ms)))
         ms, props, kind = 0, {}, 'none'
+    end
+
+    -- screen effect of a smoke (Config.SmokeFx); mouth smoking plays its own when lit and on each puff
+    if a.kind ~= 'mouth' and MCFx then
+        local fx = MCSmokeFxFor(def)
+        if fx then MCFx.Play(fx) end
     end
 
     local key = cancelKey()

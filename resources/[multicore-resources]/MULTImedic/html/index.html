@@ -37,6 +37,13 @@
             <div class="mc-note status" id="callStatus"></div>
             <div class="mc-note medics" id="medics"></div>
         </div>
+
+        <!-- town doctor (NPC): only while no medic is on duty -->
+        <div class="call npc mc-hidden" id="npcBox">
+            <button class="mc-btn small" id="npcBtn"><span class="mc-key" id="keyNpc">H</span><span data-l="ui_npc"></span></button>
+            <div class="mc-note" id="npcFee"></div>
+            <div class="mc-note status" id="npcStatus"></div>
+        </div>
     </div>
 </div>
 <script src="app.js"></script>

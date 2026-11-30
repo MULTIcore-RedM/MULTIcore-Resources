@@ -11,6 +11,7 @@
 --   scenario  TaskStartScenarioInPlace(name) for `ms` (the game brings its own prop), then ClearPedTasks
 --   stew      bowl + spoon item interaction (rsg-consume's Stew)
 --   coffee    mug item interaction (rsg-consume's Hotdrinks)
+--   mouth     cigarette / cigar / pipe held in the mouth while moving (Config.Smoking in config.lua)
 -- An item's own `prop` (config/consumables.lua) replaces the anim's default prop.
 -- mounted = what to do in the saddle: 'anim' (same animation, upper body), 'interaction' (the
 --   item interaction below), false = no animation, the item is used straight away.
@@ -77,6 +78,12 @@ Config.Anims = {
         bone = 'SKEL_R_Finger13', pos = { 0.005, -0.045, 0.0 }, rot = { -170.0, 10.0, -15.0 }, -- [server] offsets, check in game
         mounted = false,
     },
+    -- smoking with it in the mouth (Config.Smoking): used instead of smoke_cigarette / smoke_cigar /
+    -- smoke_pipe when Config.Smoking.Mode says 'mouth'. `smoke` = a key of Config.Smoking.Kinds;
+    -- ms = how long lighting up counts as busy, then the player moves freely.
+    smoke_cigarette_mouth = { kind = 'mouth', ms = 1000, smoke = 'cigarette', mounted = 'mouth' },
+    smoke_cigar_mouth     = { kind = 'mouth', ms = 1000, smoke = 'cigar',     mounted = 'mouth' },
+    smoke_pipe_mouth      = { kind = 'mouth', ms = 1000, smoke = 'pipe',      mounted = 'mouth' },
     -- chewing tobacco: take a pinch from the tin
     chew = {
         kind = 'anim', ms = 6000,

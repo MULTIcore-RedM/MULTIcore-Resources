@@ -31,4 +31,14 @@ Locales['ko'] = {
     ['withdrawal_laudanum'] = '온몸이 쑤십니다. 로더넘이 필요합니다.',
     ['withdrawal_eased'] = '떨림이 잦아듭니다.',
     ['recovered'] = '마침내 %s의 손아귀에서 벗어났습니다.',
+
+    -- overeating, smoking
+    ["overeat_full"] = "배가 부르다.",
+    ["overeat_queasy"] = "속이 뒤집힌다. 한 입만 더 먹으면 다 올라오겠다.",
+    ["overeat_vomit"] = "너무 많이 먹었다. 전부 올라온다.",
+    ["already_smoking"] = "이미 피우고 있다.",
+    ["smoke_help"] = "%s: 한 모금 빨기 (길게 누르기: 입 / 손). %s 길게 누르기: 끄기.",
+    ["smoke_out"] = "불을 껐다.",
+    ["smoke_burnt"] = "다 타 버렸다.",
+    ["smoke_wet"] = "물에 불이 꺼졌다.",
 }

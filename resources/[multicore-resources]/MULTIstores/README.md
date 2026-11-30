@@ -22,8 +22,8 @@ RestockShop` end up, so RSG scripts that make or open shops work without changes
 ## Stores in the towns
 | Type | Towns | What it does |
 |---|---|---|
-| General store | Valentine, Rhodes, Saint Denis, Blackwater, Strawberry, Armadillo, Tumbleweed, Van Horn, Annesburg | sells food, drink, tobacco (cigarettes, cigars, pipe and pipe tobacco, chewing tobacco), tools, lanterns, camp, fishing and horse care (37 items); buys eggs, milk, flour, wood and fish meat |
-| Gunsmith | Valentine, Rhodes, Saint Denis, Tumbleweed, Annesburg | sells every weapon in MULTIinventory's weapon data (65), every ammo box and arrow bundle, the two special throwing-knife rounds and the weapon repair kit |
+| General store | Valentine, Rhodes, Saint Denis, Blackwater, Strawberry, Armadillo, Tumbleweed, Van Horn, Annesburg | sells food, drink, tobacco (cigarettes, cigars, pipe and pipe tobacco, chewing tobacco), tools (with a hunting knife for skinning and a compass), lanterns, camp, fishing, horse care, farming and crafting materials (62 items); buys eggs, milk, flour, wood, fish meat, ore, berries, mushrooms and crops |
+| Gunsmith | Valentine, Rhodes, Saint Denis, Tumbleweed, Annesburg | sells every weapon in MULTIinventory's weapon data (65), every ammo box and arrow bundle, the two special throwing-knife rounds, the weapon repair kit, handcuffs, lead bars and gunpowder (hunting knife $2.50, the same as at the general store) |
 | Butcher | Valentine, Saint Denis, Rhodes, Annesburg, Tumbleweed, Blackwater, Strawberry, Van Horn | sells raw meat; buys meat, hearts, heads and small game |
 | Trapper | Valentine, Tumbleweed, Strawberry, Rhodes, Saint Denis | buys pelts, skins, hides, horns, antlers, claws, teeth, feathers, beaks and small birds (140 items) |
 | Doctor | Valentine | sells bandages, field bandages, first aid kits (MULTImedic's items), laudanum and tonics (with the temperance tonic); buys medicinal herbs |

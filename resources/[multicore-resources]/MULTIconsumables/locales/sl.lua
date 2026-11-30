@@ -31,4 +31,14 @@ Locales['sl'] = {
     ['withdrawal_laudanum'] = 'Vse telo te boli. Potrebuješ laudanum.',
     ['withdrawal_eased'] = 'Tresenje popusti.',
     ['recovered'] = 'Odvisnost (%s) te končno ne drži več.',
+
+    -- overeating, smoking
+    ["overeat_full"] = "Sit si.",
+    ["overeat_queasy"] = "Želodec se ti obrača. Še en grižljaj in vse pride ven.",
+    ["overeat_vomit"] = "Pojedel si preveč. Vse pride ven.",
+    ["already_smoking"] = "Že kadiš.",
+    ["smoke_help"] = "%s: potegni dim (drži: usta / roka). Drži %s: ugasni.",
+    ["smoke_out"] = "Ugasneš jo.",
+    ["smoke_burnt"] = "Pogorela je do konca.",
+    ["smoke_wet"] = "Voda jo je pogasila.",
 }

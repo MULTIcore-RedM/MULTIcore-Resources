@@ -20,7 +20,7 @@ local N = {   -- natives (femga natives.json)
     REMOVE_ALL_PED_WEAPONS             = 0xF25DF915FA38C5F3, -- (ped, BOOL, BOOL)
     PAUSE_DEATH_ARREST_RESTART         = 0x66AB6B6C7E72F393, -- (toggle)
 }
-local CORE_HEALTH = 0  -- eAttributeCore health
+local CORE_HEALTH, CORE_STAMINA = 0, 1  -- eAttributeCore health / stamina
 
 local S = {
     dead = false,
@@ -32,6 +32,10 @@ local S = {
     cursor = false,
     aliveAt = 0,         -- GetGameTimer() of the last revive / respawn (no new death is taken for a short while after)
     moving = false,      -- true while MULTImedic's own respawn moves and resurrects the player
+    npc = nil,           -- town doctor state from the server (MULTImedic:deathInfo)
+    npcInfoAt = 0,       -- GetGameTimer() when npc was read
+    npcAsked = 0,        -- GetGameTimer() of the last town doctor request
+    npcState = '',       -- '' | 'sending' | 'coming' | a refusal reason
 }
 
 -- After a revive or respawn the body can still read as dead for a moment (fade, resurrect, collision).
@@ -45,14 +49,34 @@ MedicC.dbg = dbg
 
 function MedicC.IsDead() return S.dead end
 
---- Sets health to a percent of max and the health core to match.
-function MedicC.SetHealthPercent(pct)
+--- Sets health to a percent of max. corePct: health and stamina cores (0-100; default = pct).
+--- The cores are set first, then the health, so it is measured against the final max.
+function MedicC.SetHealthPercent(pct, corePct)
     pct = math.max(1, math.min(100, tonumber(pct) or 100))
+    corePct = math.max(0, math.min(100, math.floor(tonumber(corePct) or pct)))
     local ped = PlayerPedId()
+    Citizen.InvokeNative(N.SET_ATTRIBUTE_CORE_VALUE, ped, CORE_HEALTH, corePct)
+    Citizen.InvokeNative(N.SET_ATTRIBUTE_CORE_VALUE, ped, CORE_STAMINA, corePct)
     local max = Citizen.InvokeNative(N.GET_ENTITY_MAX_HEALTH, ped, false, Citizen.ResultAsInteger())
     if not max or max <= 0 then max = 600 end
     SetEntityHealth(ped, math.max(1, math.floor(max * pct / 100)), 0)
-    Citizen.InvokeNative(N.SET_ATTRIBUTE_CORE_VALUE, ped, CORE_HEALTH, math.floor(pct))
+    dbg(('health set: %s / %s (%d%%), cores %d'):format(tostring(GetEntityHealth(ped)), tostring(max), pct, corePct))
+end
+
+-- Brings the local player back at c (vector4) through MULTIcore, which leaves no dead body behind.
+-- Without that export: the same native call (p5 "leave dead ped" = false, see MULTIcore client/vorp/core.lua).
+local function resurrectAt(c)
+    local ok, ped = pcall(function() return exports.MULTIcore:ResurrectAt(c.x, c.y, c.z, c.w) end)
+    if ok and ped then return ped end
+    local oldPed = PlayerPedId()
+    Citizen.InvokeNative(N.NETWORK_RESURRECT_LOCAL_PLAYER, c.x, c.y, c.z, c.w, 1, false, 0, false)
+    ped = PlayerPedId()
+    if oldPed ~= ped and DoesEntityExist(oldPed) then
+        SetEntityAsMissionEntity(oldPed, true, true)
+        DeleteEntity(oldPed)
+    end
+    Citizen.InvokeNative(N.CLEAR_PED_TASKS_IMMEDIATELY, ped, false, true)
+    return ped
 end
 
 local function stopAutoSpawn()
@@ -76,8 +100,27 @@ local function callLeft()
     return math.max(0, math.ceil((S.callReadyAt - GetGameTimer()) / 1000))
 end
 
+local function npcEnabled() return Config.NpcDoctor and Config.NpcDoctor.Enabled == true end
+
+-- town doctor for the NUI: seconds counted down locally since the server last answered
+local function npcView()
+    local n = S.npc
+    if not npcEnabled() or not n or not n.enabled then return { enabled = false } end
+    local gone = math.floor((GetGameTimer() - S.npcInfoAt) / 1000)
+    return {
+        enabled = true,
+        available = n.available == true,
+        fee = n.fee or 0,
+        debt = n.debt or 0,
+        wait = math.max(0, (n.waitLeft or 0) - gone),
+        cooldown = math.max(0, (n.cooldown or 0) - gone),
+        coming = n.coming == true or S.npcState == 'coming',
+        state = S.npcState,
+    }
+end
+
 local function openScreen()
-    S.cursor = Config.Screen.Cursor and Config.Call.Enabled
+    S.cursor = Config.Screen.Cursor and (Config.Call.Enabled or npcEnabled())
     SendNUIMessage({
         action = 'open',
         L = _LT(),
@@ -90,7 +133,8 @@ local function openScreen()
         showMedics = Config.Screen.ShowMedicCount,
         medics = S.medics,
         cursor = S.cursor,
-        keys = { respawn = Config.RespawnKey, call = Config.CallKey },
+        keys = { respawn = Config.RespawnKey, call = Config.CallKey, npc = Config.NpcDoctor and Config.NpcDoctor.Key or 'H' },
+        npc = npcView(),
     })
     if S.cursor then
         SetNuiFocus(true, true)
@@ -127,6 +171,29 @@ RegisterNetEvent('MULTImedic:client:callResult', function(ok, reason)
     SendNUIMessage({ action = 'call', state = ok and 'sent' or reason or 'none', cooldown = callLeft() })
 end)
 
+-- town doctor: the server checks everything again (down, no medic on duty, wait, cooldown, money)
+local function sendForNpc()
+    if not S.dead or not npcEnabled() then return end
+    local v = npcView()
+    if not v.enabled or not v.available or v.coming or v.wait > 0 or v.cooldown > 0 then return end
+    if GetGameTimer() - S.npcAsked < 3000 then return end
+    S.npcAsked = GetGameTimer()
+    S.npcState = 'sending'
+    SendNUIMessage({ action = 'npc', npc = npcView() })
+    TriggerServerEvent('MULTImedic:server:npcDoctor')
+end
+
+RegisterNUICallback('npcDoctor', function(_, cb)
+    sendForNpc()
+    cb({ ok = true })
+end)
+
+RegisterNetEvent('MULTImedic:client:npcResult', function(ok, reason)
+    S.npcState = ok and 'coming' or (reason or '')
+    if S.npc and ok then S.npc.coming = true end
+    SendNUIMessage({ action = 'npc', npc = npcView() })
+end)
+
 local function askRespawn()
     if GetGameTimer() - S.respawnAsked < 5000 then return end
     S.respawnAsked = GetGameTimer()
@@ -136,31 +203,43 @@ end
 -- ------------------------------------------------------------
 -- death
 -- ------------------------------------------------------------
-local function refreshMedics()
-    if not Config.Screen.ShowMedicCount then return end
-    local ok, n = pcall(function() return lib.callback.await('MULTImedic:medicCount', false) end)
-    if ok and type(n) == 'number' then S.medics = n end
+-- medic count and the town doctor state (one server call)
+local function refreshInfo()
+    if not Config.Screen.ShowMedicCount and not npcEnabled() then return end
+    local ok, info = pcall(function() return lib.callback.await('MULTImedic:deathInfo', false) end)
+    if not ok or type(info) ~= 'table' then return end
+    if type(info.medics) == 'number' then S.medics = info.medics end
+    if type(info.npc) == 'table' then
+        S.npc = info.npc
+        S.npcInfoAt = GetGameTimer()
+        if not info.npc.coming and S.npcState == 'coming' then S.npcState = '' end
+    end
+    if S.dead then SendNUIMessage({ action = 'npc', npc = npcView() }) end
 end
 
 local function deadLoop()
     CreateThread(function()
-        local lastTick, lastMedics, holdFrom, lastHoldSent = 0, 0, nil, 0
+        local lastTick, lastInfo, holdFrom, lastHoldSent = 0, 0, nil, 0
         local kRespawn, kCall = key(Config.RespawnKey), key(Config.CallKey)
+        local kNpc = npcEnabled() and key(Config.NpcDoctor.Key or 'H') or nil
         while S.dead do
             local now = GetGameTimer()
             local left = remaining()
 
-            if now - lastMedics > 15000 then
-                lastMedics = now
-                CreateThread(refreshMedics)
+            if now - lastInfo > 15000 then
+                lastInfo = now
+                CreateThread(refreshInfo)
             end
             if now - lastTick >= 1000 then
                 lastTick = now
-                SendNUIMessage({ action = 'tick', remaining = left, medics = S.medics, cooldown = callLeft() })
+                SendNUIMessage({ action = 'tick', remaining = left, medics = S.medics, cooldown = callLeft(), npc = npcView() })
             end
 
             if kCall and (IsControlJustPressed(0, kCall) or IsDisabledControlJustPressed(0, kCall)) then
                 callDoctor()
+            end
+            if kNpc and (IsControlJustPressed(0, kNpc) or IsDisabledControlJustPressed(0, kNpc)) then
+                sendForNpc()
             end
 
             if left == 0 and kRespawn then
@@ -194,12 +273,16 @@ local function onDeath(killerId, cause)
     S.callReadyAt = 0
     S.respawnAsked = 0
     S.extra = 0
+    S.npc, S.npcState, S.npcAsked = nil, '', 0
     stopAutoSpawn()
     TriggerServerEvent('MULTImedic:server:died', killerId or 0, cause)
     TriggerEvent('MULTImedic:client:onDeath', killerId or 0, cause)
-    refreshMedics()
     openScreen()
     deadLoop()
+    CreateThread(function()
+        Wait(500)   -- the server has the death by then (town doctor wait counts from it)
+        refreshInfo()
+    end)
     dbg('dead', killerId, cause)
 end
 
@@ -258,7 +341,7 @@ function MedicC.AddRespawnTime(seconds)
     if seconds <= 0 then return false end
     S.extra = S.extra + seconds
     TriggerServerEvent('MULTImedic:server:addRespawnTime', seconds)
-    SendNUIMessage({ action = 'tick', remaining = remaining(), medics = S.medics, cooldown = callLeft() })
+    SendNUIMessage({ action = 'tick', remaining = remaining(), medics = S.medics, cooldown = callLeft(), npc = npcView() })
     dbg('respawn timer +' .. seconds)
     return true
 end
@@ -267,8 +350,8 @@ RegisterNetEvent('MULTImedic:client:closeDeath', closeDeath)
 RegisterNetEvent('MULTIcore:vorp:revive', closeDeath)   -- the core's revive (also MULTIadmin)
 RegisterNetEvent('MULTIcore:vorp:respawn', closeDeath)  -- the core's respawn
 
--- after a core revive / respawn: wait until the ped is up, then set the health percent
-RegisterNetEvent('MULTImedic:client:afterRevive', function(pct)
+-- after a core revive / respawn: wait until the ped is up, then set the health percent and cores
+RegisterNetEvent('MULTImedic:client:afterRevive', function(pct, core)
     CreateThread(function()
         local t = GetGameTimer() + 10000
         while GetGameTimer() < t and (IsEntityDead(PlayerPedId()) or not IsScreenFadedIn()) do Wait(100) end
@@ -276,12 +359,12 @@ RegisterNetEvent('MULTImedic:client:afterRevive', function(pct)
         local ped = PlayerPedId()
         if IsEntityDead(ped) then return end
         SetEntityInvincible(ped, false)
-        MedicC.SetHealthPercent(pct)
+        MedicC.SetHealthPercent(pct, core)
     end)
 end)
 
 -- own respawn at the doctor (Config.Respawn.UseCoreRespawn = false)
-RegisterNetEvent('MULTImedic:client:respawnAt', function(c, pct)
+RegisterNetEvent('MULTImedic:client:respawnAt', function(c, pct, core)
     if type(c) ~= 'vector4' then return end
     S.moving = true   -- no new death while the body is moved and brought back
     CreateThread(function()
@@ -291,10 +374,7 @@ RegisterNetEvent('MULTImedic:client:respawnAt', function(c, pct)
         while not IsScreenFadedOut() and GetGameTimer() < t do Wait(0) end
 
         Citizen.InvokeNative(N.REQUEST_COLLISION_AT_COORD, c.x, c.y, c.z)
-        -- last four arguments: same values as MULTIcore's own respawn (meaning UNVERIFIED, not named in natives.json)
-        Citizen.InvokeNative(N.NETWORK_RESURRECT_LOCAL_PLAYER, c.x, c.y, c.z, c.w, 1, true, 0, false)
-        local ped = PlayerPedId()
-        Citizen.InvokeNative(N.CLEAR_PED_TASKS_IMMEDIATELY, ped, false, true)
+        local ped = resurrectAt(c)   -- no body is left where the player fell
         SetEntityCoords(ped, c.x, c.y, c.z, false, false, false, false)
         SetEntityHeading(ped, c.w)
         t = GetGameTimer() + 5000
@@ -305,10 +385,12 @@ RegisterNetEvent('MULTImedic:client:respawnAt', function(c, pct)
         SetEntityInvincible(ped, false)
         Citizen.InvokeNative(N.CLEAR_PED_BLOOD_DAMAGE, ped)
         if R.LoseWeapons then Citizen.InvokeNative(N.REMOVE_ALL_PED_WEAPONS, ped, true, true) end
-        MedicC.SetHealthPercent(pct)
+        MedicC.SetHealthPercent(pct, core)
 
         if R.ResetOutlawStatus then TriggerServerEvent('rsg-prison:server:resetoutlawstatus') end
         if R.ReloadLook then pcall(function() exports.MULTIcore:ReloadLook() end) end
+        -- a re-dress can swap the ped (another model): set the health on the ped the player has now
+        if PlayerPedId() ~= ped then MedicC.SetHealthPercent(pct, core) end
 
         -- alive again: now the unconscious screen goes (behind the fade)
         S.moving = false

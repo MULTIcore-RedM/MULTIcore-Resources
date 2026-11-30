@@ -7,7 +7,7 @@ lua54 'yes'
 name 'MULTImedic'
 author 'RINGO (RINGOscripting)'    -- founder of MULTIcore
 description 'MULTIcore death and medic system: death screen, hospital respawn, medic revive, optional injuries. GPL v3.'
-version '0.1.0'
+version '0.2.0'
 
 -- MULTImedic stands in for rsg-medic (see README "rsg-medic compatibility").
 -- Do not run rsg-medic on the same server.
@@ -27,6 +27,7 @@ client_scripts {
     '@MULTIcore/lib/ui.lua',   -- ox_lib menus and dialogs in the MULTI look
     '@MULTIcore/lib/interact.lua',  -- MULTItarget helper (player options, /mcinteract)
     'client/death.lua',
+    'client/npcdoctor.lua',   -- town doctor (NPC) on the patient's screen
     'client/medic.lua',
     'client/injuries.lua',
     'client/compat.lua',

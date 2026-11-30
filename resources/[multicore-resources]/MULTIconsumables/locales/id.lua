@@ -31,4 +31,14 @@ Locales['id'] = {
     ['withdrawal_laudanum'] = 'Sekujur tubuhmu sakit. Kamu butuh laudanum.',
     ['withdrawal_eased'] = 'Gemetarnya mereda.',
     ['recovered'] = 'Cengkeraman %s atas dirimu akhirnya hilang.',
+
+    -- overeating, smoking
+    ["overeat_full"] = "Kamu sudah kenyang.",
+    ["overeat_queasy"] = "Perutmu bergejolak. Satu suapan lagi dan semuanya keluar.",
+    ["overeat_vomit"] = "Kamu makan terlalu banyak. Semuanya keluar lagi.",
+    ["already_smoking"] = "Kamu sudah sedang merokok.",
+    ["smoke_help"] = "%s: isap sekali (tahan: mulut / tangan). Tahan %s: matikan.",
+    ["smoke_out"] = "Kamu mematikannya.",
+    ["smoke_burnt"] = "Sudah habis terbakar.",
+    ["smoke_wet"] = "Air memadamkannya.",
 }

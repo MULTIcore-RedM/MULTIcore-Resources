@@ -10,7 +10,7 @@ The inventory finds them at `nui://MULTIimages/images/` (the first entry of `Con
 
 ## Pictures included
 
-Pictures for 1029 of MULTIcore's 1150 items (`MULTIcore/shared/items.lua`) are already in `images/`, including all the food, drink, medicine and ingredients made from this library. Each is named exactly as the item's `image` field (`bread.png`, `ammo_box_revolver.png` ...).
+Pictures for 1102 of MULTIcore's 1193 items (`MULTIcore/shared/items.lua`) are already in `images/`, including all the food, drink, medicine and ingredients made from this library. Each is named exactly as the item's `image` field (`bread.png`, `ammo_box_revolver.png` ...). A few items share a close picture through that field (sourdough bread uses `bread.png`, the knives `weapon_melee_knife.png`, pipe tobacco `tobacco_leaf_dry.png` ...) until a picture of their own is added (then point the `image` field at the new file).
 
 They are by **Tankie** (**The Icon Library Project**), a free RedM picture library: https://github.com/TankieTwitch/FREE-RedM-Image-Library. Thank you! If you like them, the library can be supported at https://ko-fi.com/theiconlibraryproject.
 

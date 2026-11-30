@@ -111,5 +111,9 @@ if GetConvar('multicore_selftest', 'false') == 'true' then
         return true
     end)
     --- Clears the use cooldown so a test can use items back to back.
-    exports('_TestClearBusy', function(src) MC.Busy[tonumber(src)] = nil; MC.Pending[tonumber(src)] = nil; return true end)
+    exports('_TestClearBusy', function(src)
+        MC.Busy[tonumber(src)] = nil; MC.Pending[tonumber(src)] = nil
+        if MC.Overeat then MC.Overeat.ClearVomit(src) end
+        return true
+    end)
 end

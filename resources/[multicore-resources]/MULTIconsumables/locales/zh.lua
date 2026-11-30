@@ -31,4 +31,14 @@ Locales['zh'] = {
     ['withdrawal_laudanum'] = '你浑身疼痛。你需要鸦片酊。',
     ['withdrawal_eased'] = '颤抖缓解了。',
     ['recovered'] = '%s对你的控制终于消失了。',
+
+    -- overeating, smoking
+    ["overeat_full"] = "你吃饱了。",
+    ["overeat_queasy"] = "胃里翻江倒海。再吃一口就全吐出来了。",
+    ["overeat_vomit"] = "你吃得太多了，全吐了出来。",
+    ["already_smoking"] = "你已经在抽烟了。",
+    ["smoke_help"] = "%s：吸一口（按住：叼在嘴里 / 拿在手上）。按住 %s：掐灭。",
+    ["smoke_out"] = "你把它掐灭了。",
+    ["smoke_burnt"] = "已经烧完了。",
+    ["smoke_wet"] = "水把它浇灭了。",
 }

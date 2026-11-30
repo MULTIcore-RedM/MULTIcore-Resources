@@ -31,4 +31,14 @@ Locales['cs'] = {
     ['withdrawal_laudanum'] = 'Bolí tě celé tělo. Potřebuješ laudanum.',
     ['withdrawal_eased'] = 'Třes polevuje.',
     ['recovered'] = 'Konečně ses zbavil závislosti: %s.',
+
+    -- overeating, smoking
+    ["overeat_full"] = "Jsi sytý.",
+    ["overeat_queasy"] = "Žaludek se ti obrací. Ještě jedno sousto a všechno půjde ven.",
+    ["overeat_vomit"] = "Snědl jsi toho moc. Všechno jde ven.",
+    ["already_smoking"] = "Už kouříš.",
+    ["smoke_help"] = "%s: potáhnout (podržet: ústa / ruka). Podrž %s: típnout.",
+    ["smoke_out"] = "Típneš ji.",
+    ["smoke_burnt"] = "Dohořela.",
+    ["smoke_wet"] = "Voda ji uhasila.",
 }

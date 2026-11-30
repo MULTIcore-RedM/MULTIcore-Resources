@@ -31,4 +31,14 @@ Locales['ja'] = {
     ['withdrawal_laudanum'] = '全身が痛む。アヘンチンキが要る。',
     ['withdrawal_eased'] = '震えが収まった。',
     ['recovered'] = 'ついに%sの呪縛から解放された。',
+
+    -- overeating, smoking
+    ["overeat_full"] = "腹いっぱいだ。",
+    ["overeat_queasy"] = "胃がむかむかする。あと一口で全部戻しそうだ。",
+    ["overeat_vomit"] = "食べすぎた。全部戻してしまった。",
+    ["already_smoking"] = "もう吸っている。",
+    ["smoke_help"] = "%s：一服する（長押し：口 / 手）。%sを長押し：火を消す。",
+    ["smoke_out"] = "火を消した。",
+    ["smoke_burnt"] = "燃え尽きた。",
+    ["smoke_wet"] = "水で火が消えた。",
 }

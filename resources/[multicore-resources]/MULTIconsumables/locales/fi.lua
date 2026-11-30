@@ -31,4 +31,14 @@ Locales['fi'] = {
     ['withdrawal_laudanum'] = 'Koko kroppaa särkee. Tarvitset laudanumia.',
     ['withdrawal_eased'] = 'Tärinä hellittää.',
     ['recovered'] = 'Riippuvuutesi %s on vihdoin ohi.',
+
+    -- overeating, smoking
+    ["overeat_full"] = "Olet kylläinen.",
+    ["overeat_queasy"] = "Vatsaa vääntää. Vielä yksi suupala, niin kaikki tulee ylös.",
+    ["overeat_vomit"] = "Söit liikaa. Kaikki tulee ylös.",
+    ["already_smoking"] = "Poltat jo.",
+    ["smoke_help"] = "%s: ota henkoset (pidä pohjassa: suu / käsi). Pidä %s pohjassa: sammuta.",
+    ["smoke_out"] = "Sammutat sen.",
+    ["smoke_burnt"] = "Se paloi loppuun.",
+    ["smoke_wet"] = "Vesi sammutti sen.",
 }

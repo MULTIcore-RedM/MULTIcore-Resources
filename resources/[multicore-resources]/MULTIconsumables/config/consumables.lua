@@ -24,6 +24,9 @@
 --   returns      item given back after use (a canteen one step emptier, an empty bottle ...)
 --   refill       used while standing in a river or lake: the item is swapped for this one instead
 --                (no water: the normal use runs, or "find water" when the item has nothing to drink)
+--   smokeFx      screen effect preset (Config.SmokeFx.Presets in config.lua); false = none;
+--                not set = the preset of its animation (Config.SmokeFx.ByAnim: tobacco for smoke_*)
+--   smokeProp    prop for mouth smoking (replaces the kind's prop in Config.Smoking.Kinds)
 -- ============================================================
 
 Config.Consumables = {

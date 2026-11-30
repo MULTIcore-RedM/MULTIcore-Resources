@@ -26,4 +26,14 @@ Locales['de'] = {
     ['withdrawal_laudanum'] = 'Dir tut alles weh. Du brauchst Laudanum.',
     ['withdrawal_eased'] = 'Das Zittern lässt nach.',
     ['recovered'] = 'Du bist endlich frei vom %s.',
+
+    -- overeating, smoking
+    ["overeat_full"] = "Du bist satt.",
+    ["overeat_queasy"] = "Dir dreht sich der Magen. Noch ein Bissen und alles kommt wieder hoch.",
+    ["overeat_vomit"] = "Du hast zu viel gegessen. Alles kommt wieder hoch.",
+    ["already_smoking"] = "Du rauchst schon.",
+    ["smoke_help"] = "%s: einen Zug nehmen (halten: Mund / Hand). %s halten: ausmachen.",
+    ["smoke_out"] = "Du machst sie aus.",
+    ["smoke_burnt"] = "Sie ist heruntergebrannt.",
+    ["smoke_wet"] = "Das Wasser hat sie gelöscht.",
 }

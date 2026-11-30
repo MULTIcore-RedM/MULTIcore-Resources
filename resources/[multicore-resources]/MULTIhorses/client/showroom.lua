@@ -7,29 +7,48 @@ local renderThreadActive = false
 -- orbitAngle is what RotateShowroomHorse advances.
 local orbitAngle, orbitRadius, orbitHeight = 0.0, 3.0, 0.0
 
--- While the buy-horse preview is open it is noon and sunny on this client
--- only. MULTIweather sets the clock every second, so the clock is set again
--- every frame of the preview; the weather is an override that is cleared
--- when the preview closes, so the server's weather comes straight back.
+-- While the buy-horse preview is open the weather is sunny on this client
+-- only (an override, cleared when the preview closes, so the server's
+-- weather comes straight back).
+--
+-- The clock is set to noon once when the preview opens (not every frame).
+-- MULTIweather writes the server's clock again whenever the game clock
+-- wanders from it, so a noon clock fought it: once a second the world
+-- rendered one frame at the server's time (black at night) and the exposure
+-- faded back, which showed as the whole screen flickering behind the buy
+-- menu. While the preview is open MULTIweather is asked to hold off
+-- (LocalPlayer.state.multiweatherHold); it writes the server's time again as
+-- soon as the preview closes.
 local timeWeatherOverridden = false
+local clockOverridden = false
+local weatherHeld = false
 
 local PREVIEW_HOUR, PREVIEW_MINUTE, PREVIEW_SECOND = 12, 0, 0
 local PREVIEW_WEATHER = 'sunny'
 
-local function SetPreviewClock()
-    Citizen.InvokeNative(0x669E223E64B1903C, PREVIEW_HOUR, PREVIEW_MINUTE, PREVIEW_SECOND, 0, true) -- _NETWORK_CLOCK_TIME_OVERRIDE
-end
-
 local function ForcePreviewTimeWeather()
     if timeWeatherOverridden then return end
     timeWeatherOverridden = true
-    SetPreviewClock()
+    if GetResourceState('MULTIweather') == 'started' then
+        weatherHeld = true
+        LocalPlayer.state:set('multiweatherHold', true, false)
+    end
+    clockOverridden = true
+    Citizen.InvokeNative(0x669E223E64B1903C, PREVIEW_HOUR, PREVIEW_MINUTE, PREVIEW_SECOND, 0, true) -- _NETWORK_CLOCK_TIME_OVERRIDE
     pcall(function() SetOverrideWeather(joaat(PREVIEW_WEATHER)) end)
 end
 
 local function RestorePreviewTimeWeather()
     if not timeWeatherOverridden then return end
     timeWeatherOverridden = false
+    if weatherHeld then
+        -- MULTIweather writes the server's time over ours within a second
+        weatherHeld, clockOverridden = false, false
+        LocalPlayer.state:set('multiweatherHold', false, false)
+    elseif clockOverridden then
+        clockOverridden = false
+        Citizen.InvokeNative(0xD972DF67326F966E) -- NETWORK_CLEAR_CLOCK_TIME_OVERRIDE
+    end
     pcall(function() ClearOverrideWeather() end)
 end
 
@@ -149,8 +168,10 @@ function SpawnShowroomHorse(model)
         CreateThread(function()
             while renderThreadActive and (showroomCam or showroomHorse) do
                 Wait(0)
-                if timeWeatherOverridden then SetPreviewClock() end
-                if showroomCam then
+                -- the camera is made active once in SetUpShowroomCamera;
+                -- it is only switched on again if something else turned
+                -- script cams off (never every frame)
+                if showroomCam and not IsCamRendering(showroomCam) then
                     SetCamActive(showroomCam, true)
                     RenderScriptCams(true, false, 0, true, true)
                 end

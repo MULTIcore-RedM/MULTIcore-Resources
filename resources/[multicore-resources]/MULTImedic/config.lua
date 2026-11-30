@@ -62,12 +62,20 @@ Config.Call = {
 Config.Respawn = {
     Fee = 5,                        -- doctor's fee in dollars taken on respawn (0 = free)
     FeeFromBank = true,             -- if cash is short, take the rest from the bank account
-    LoseCash = false,               -- true = all cash is lost on respawn (after the fee)
-    LoseBloodmoney = false,         -- true = blood money is lost on respawn (only if the money type exists)
-    LoseItems = false,              -- true = everything in the satchel is lost on respawn (after the fee)
-    KeepItems = {},                 -- item names a player keeps even when LoseItems = true, e.g. { 'bible', 'horse_brush' }
-    LoseWeapons = false,            -- true = weapons in hand are taken off the ped on respawn (client side only)
-    HealthPercent = 20,             -- health after a respawn, in percent of max (rsg-medic default 20)
+    -- what is lost on a respawn (all done on the server, after the fee; a medic or town doctor revive loses nothing)
+    LoseItems = true,               -- true = everything in the satchel is lost (except KeepItems)
+    KeepItems = {                   -- item names a player always keeps, e.g. papers and quest items
+        'goldclaimlicense', 'tailor_licence',
+    },
+    KeepMoneyItems = true,          -- keep cash / blood money / gold items when MULTIcore keeps money as items (the cash rules below decide)
+    LoseWeapons = false,            -- true = weapons go too (satchel and body); false = weapons are kept
+    LoseAmmo = false,               -- true = the gunbelt ammo and loaded rounds go too
+    LoseWorn = false,               -- true = worn clothing goes too (MULTIinventory clothing slots)
+    LoseCashPercent = 0,            -- percent of the cash lost (0 = none, 100 = all)
+    LoseCash = false,               -- old switch: true = all cash is lost (same as LoseCashPercent = 100)
+    LoseBloodmoney = false,         -- true = blood money is lost (only if the money type exists)
+    HealthPercent = 100,            -- health after a respawn, in percent of max
+    CorePercent = 100,              -- health and stamina cores after a respawn (0-100)
     ResetNeeds = true,              -- refill hunger / thirst and clear stress through MULTIhud (if it runs)
     Needs = { hunger = 100, thirst = 100, cleanliness = 100, stress = 0 }, -- values ResetNeeds writes
     ResetOutlawStatus = true,       -- fire rsg-prison:server:resetoutlawstatus (as rsg-medic does); harmless if nothing listens
@@ -94,6 +102,7 @@ Config.Respawn = {
 Config.Revive = {
     Time = 5000,                    -- how long a medic revive takes (ms)
     HealthPercent = 60,             -- patient health after a medic revive, in percent of max (rsg-medic default 60)
+    CorePercent = 100,              -- patient health and stamina cores after a revive (0-100)
     MaxDistance = 3.0,              -- how close the medic must be to the patient (metres, checked on the server)
     MinTimeFactor = 0.8,            -- the server refuses a revive finished faster than Time * this
     Scenario = 'WORLD_HUMAN_CROUCH_INSPECT', -- scenario the medic plays (redm-info Scenarios.lua)
@@ -108,6 +117,33 @@ Config.Treat = {
     RequireItem = true,             -- true = the medic must carry Item; one is used up per treatment
     Command = 'medtreat',           -- medic command: treat the nearest player ('' = off)
 }
+---------------------------------
+-- town doctor (an NPC) when no medic is on duty
+-- The death screen offers "Send for the town doctor" while no player of Config.MedicJobs is on duty
+-- (MULTIjobs' duty list). Everything is checked again on the server.
+---------------------------------
+Config.NpcDoctor = {
+    Enabled = true,
+    Key = 'H',                      -- key name from MULTIcore's shared/keybinds.lua
+    WaitAfterDeath = 30,            -- seconds a player must be down before the town doctor can be sent for
+    Cooldown = 600,                 -- seconds between two town doctor visits for the same player
+    Fee = 25,                       -- dollars the town doctor charges (0 = free)
+    FeeFromBank = true,             -- if cash is short, take the rest from the bank account
+    CannotPay = 'debt',             -- not enough money: 'debt' = revive, the rest is added to the doctor's bill
+                                    -- (paid from the next doctor's fee, respawn or town doctor);
+                                    -- 'refuse' = the doctor does not come; 'free' = revive, the rest is let go
+    MaxDebt = 500,                  -- with 'debt': a bill would grow above this -> the doctor does not come (0 = no cap)
+    ArriveSeconds = 20,             -- how long the doctor takes to arrive
+    ReviveSeconds = 8,              -- how long the doctor works on the player once there
+    HealthPercent = 50,             -- health after the town doctor, in percent of max
+    Mode = 'npc',                   -- 'npc' = a doctor walks up and kneels by the player; 'fade' = the screen fades, no ped
+    Model = 'u_m_m_valdoctor_01',   -- the doctor (redm-info PedHash.lua: UmmValdoctor01 0x71545DA5, Valentine's doctor)
+    SpawnDistance = 25.0,           -- metres from the player the doctor starts walking
+    Scenario = 'WORLD_HUMAN_CROUCH_INSPECT', -- what the doctor does by the player (redm-info Scenarios.lua)
+    Networked = false,              -- false = only the patient sees the doctor ped (nothing is left behind for others)
+    LeaveSeconds = 8,               -- the doctor walks off for this long after the revive, then is removed
+}
+
 ---------------------------------
 -- medical items a player uses on themselves (from the satchel)
 -- health = % of max health added, improve = how many injury steps get better (worst wound first),

@@ -5,8 +5,8 @@ lua54 'yes'
 
 name 'MULTIconsumables'
 author 'RINGO (RINGOscripting)'    -- founder of MULTIcore
-description 'MULTIcore food, drink, tobacco and medicine: usable items with animations, a drunk system and addictions. GPL v3.'
-version '0.1.0'
+description 'MULTIcore food, drink, tobacco and medicine: usable items with animations, a drunk system, addictions, overeating and smoking on the move. GPL v3.'
+version '0.2.0'
 license 'GPL-3.0'
 
 shared_scripts {
@@ -14,6 +14,7 @@ shared_scripts {
     '@MULTIcore/shared/i18n.lua',
     'config.lua',
     'config/*.lua',
+    'shared/setup.lua',
     'locales/*.lua',
 }
 
@@ -23,11 +24,14 @@ server_scripts {
     'server/20_addiction.lua',
     'server/30_use.lua',
     'server/40_main.lua',
+    'server/50_overeat.lua',
+    'server/60_smoking.lua',
 }
 
 client_scripts {
     'client/use.lua',
     'client/effects.lua',
+    'client/smoking.lua',
 }
 
 dependencies {

@@ -455,6 +455,26 @@ local library = {
     cigarette_expensive = { anim = 'smoke_cigarette', stress = -10, staminaCore = -2, substance = 'tobacco' },
 }
 
+-- Example drugs (screen effects from Config.SmokeFx in config.lua). MULTIcore ships none of these
+-- items, so they are OFF: set Enabled = true and MULTIconsumables adds the items to the registry at
+-- start (Items below; no pictures shipped) and makes them usable. A line in config/consumables.lua wins.
+Config.DrugExamples = {
+    Enabled = false,                -- default false (true = add and use the example drug items below)
+    Consumables = {
+        -- opium smoked in a pipe (needs a pipe; an opiate habit, like laudanum)
+        opium = { anim = 'smoke_pipe', stress = -25, healthCore = -3, staminaCore = -5, substance = 'laudanum', addiction = 10, requires = 'pipe', smokeFx = 'opium' },
+        -- a hemp cigarette
+        hemp_cigarette = { anim = 'smoke_cigarette', hunger = -6, thirst = -5, stress = -15, smokeFx = 'hemp' },
+        -- peyote buttons, chewed
+        peyote = { anim = 'chew', hunger = 3, thirst = -10, stress = -10, healthCore = -5, smokeFx = 'peyote' },
+    },
+    Items = {
+        opium          = { name = 'opium',          label = 'Opium',          weight = 30, type = 'item', image = 'opium.png',          unique = false, useable = true, shouldClose = true, description = 'A dark lump of opium gum. Smoke it in a pipe.', category = 'consumable' },
+        hemp_cigarette = { name = 'hemp_cigarette', label = 'Hemp Cigarette', weight = 10, type = 'item', image = 'hemp_cigarette.png', unique = false, useable = true, shouldClose = true, description = 'A hand-rolled cigarette of dried hemp.', category = 'consumable' },
+        peyote         = { name = 'peyote',         label = 'Peyote',         weight = 20, type = 'item', image = 'peyote.png',         unique = false, useable = true, shouldClose = true, description = 'Dried peyote buttons, bitter to chew.', category = 'consumable' },
+    },
+}
+
 -- config/consumables.lua merges these too, so the files may load in either order
 Config.LibraryConsumables = library
 if Config.Consumables then

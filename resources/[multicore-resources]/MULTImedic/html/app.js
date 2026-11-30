@@ -5,6 +5,7 @@
     const root = $('death');
     let L = {};
     let st = { remaining: 0, medics: 0, cooldown: 0, call: true, showMedics: true, fee: 0, callState: '' };
+    let npc = { enabled: false };   // town doctor: { enabled, available, fee, debt, wait, cooldown, coming, state }
 
     // locale line; %s / %d markers are filled in order, %% is a literal %
     function t(key, ...args) {
@@ -46,9 +47,36 @@
         $('callStatus').textContent = status;
         $('callStatus').classList.toggle('bad', st.callState === 'none' || st.callState === 'no_pos');
         $('medics').textContent = st.showMedics ? (st.medics > 0 ? t('ui_medics', st.medics) : t('ui_no_medics')) : '';
+        renderNpc();
+    }
+
+    const NPC_TEXT = {
+        sending: 'ui_npc_sending', coming: 'ui_npc_coming', busy: 'ui_npc_coming', cant_pay: 'ui_npc_cant_pay',
+        medics_on: 'ui_npc_medics_on', too_soon: 'ui_npc_too_soon', cooldown: 'ui_npc_cooldown',
+    };
+    const NPC_BAD = { cant_pay: true, medics_on: true, too_soon: true, cooldown: true };
+
+    // town doctor row: shown only while no medic is on duty (or while the doctor is already coming)
+    function renderNpc() {
+        const show = !!(npc.enabled && (npc.available || npc.coming));
+        $('npcBox').classList.toggle('mc-hidden', !show);
+        if (!show) return;
+        const blocked = npc.coming || npc.wait > 0 || npc.cooldown > 0 || npc.state === 'sending';
+        $('npcBtn').disabled = blocked;
+        let fee = npc.fee > 0 ? t('ui_npc_fee', npc.fee) : t('ui_npc_free');
+        if (npc.debt > 0) fee += ' · ' + t('ui_npc_debt', npc.debt);
+        $('npcFee').textContent = npc.coming ? '' : fee;
+        let status = '';
+        if (npc.coming) status = t('ui_npc_coming');
+        else if (npc.state && NPC_TEXT[npc.state]) status = t(NPC_TEXT[npc.state]);
+        if (!npc.coming && npc.wait > 0) status = t('ui_npc_wait', npc.wait);
+        else if (!npc.coming && npc.cooldown > 0) status = t('ui_npc_again', npc.cooldown);
+        $('npcStatus').textContent = status;
+        $('npcStatus').classList.toggle('bad', !npc.coming && !!NPC_BAD[npc.state] && npc.wait <= 0);
     }
 
     $('callBtn').addEventListener('click', () => { if (!$('callBtn').disabled) post('callDoctor'); });
+    $('npcBtn').addEventListener('click', () => { if (!$('npcBtn').disabled) post('npcDoctor'); });
 
     window.addEventListener('message', (e) => {
         const d = e.data || {};
@@ -61,7 +89,12 @@
                     remaining: d.remaining || 0, medics: d.medics || 0, cooldown: 0,
                     call: d.call !== false, showMedics: d.showMedics !== false, fee: d.fee || 0, callState: '',
                 };
-                if (d.keys) { $('keyRespawn').textContent = d.keys.respawn || 'E'; $('keyCall').textContent = d.keys.call || 'G'; }
+                if (d.keys) {
+                    $('keyRespawn').textContent = d.keys.respawn || 'E';
+                    $('keyCall').textContent = d.keys.call || 'G';
+                    $('keyNpc').textContent = d.keys.npc || 'H';
+                }
+                npc = d.npc || { enabled: false };
                 $('holdFill').style.width = '0%';
                 applyLocale();
                 render();
@@ -72,7 +105,12 @@
                 st.medics = d.medics ?? st.medics;
                 st.cooldown = d.cooldown ?? 0;
                 if (st.cooldown <= 0 && st.callState === 'cooldown') st.callState = '';
+                if (d.npc) npc = d.npc;
                 render();
+                break;
+            case 'npc':
+                npc = d.npc || { enabled: false };
+                renderNpc();
                 break;
             case 'hold':
                 $('holdFill').style.width = `${Math.round((d.progress || 0) * 100)}%`;

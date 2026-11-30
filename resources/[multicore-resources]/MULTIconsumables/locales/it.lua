@@ -26,4 +26,14 @@ Locales['it'] = {
     ['withdrawal_laudanum'] = 'Ti fa male tutto il corpo. Ti serve del laudano.',
     ['withdrawal_eased'] = 'Il tremore si calma.',
     ['recovered'] = 'Finalmente ti sei liberato da %s.',
+
+    -- overeating, smoking
+    ["overeat_full"] = "Sei sazio.",
+    ["overeat_queasy"] = "Lo stomaco si rivolta. Un altro boccone e rimetti tutto.",
+    ["overeat_vomit"] = "Hai mangiato troppo. Rimetti tutto.",
+    ["already_smoking"] = "Stai già fumando.",
+    ["smoke_help"] = "%s: fare un tiro (tieni premuto: bocca / mano). Tieni premuto %s: spegnere.",
+    ["smoke_out"] = "La spegni.",
+    ["smoke_burnt"] = "Si è consumata.",
+    ["smoke_wet"] = "L'acqua l'ha spenta.",
 }

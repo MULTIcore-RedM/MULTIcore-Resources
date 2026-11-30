@@ -26,4 +26,14 @@ Locales['nl'] = {
     ['withdrawal_laudanum'] = 'Je hele lichaam doet pijn. Je hebt laudanum nodig.',
     ['withdrawal_eased'] = 'Het trillen neemt af.',
     ['recovered'] = 'Je bent eindelijk van de %s af.',
+
+    -- overeating, smoking
+    ["overeat_full"] = "Je zit vol.",
+    ["overeat_queasy"] = "Je maag draait zich om. Nog één hap en alles komt eruit.",
+    ["overeat_vomit"] = "Je hebt te veel gegeten. Alles komt eruit.",
+    ["already_smoking"] = "Je bent al aan het roken.",
+    ["smoke_help"] = "%s: een trekje nemen (ingedrukt: mond / hand). Houd %s ingedrukt: uitmaken.",
+    ["smoke_out"] = "Je maakt hem uit.",
+    ["smoke_burnt"] = "Hij is opgebrand.",
+    ["smoke_wet"] = "Het water heeft hem gedoofd.",
 }

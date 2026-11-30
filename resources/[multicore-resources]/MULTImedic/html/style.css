@@ -40,8 +40,11 @@ html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
 #death .call .mc-btn { display: inline-flex; align-items: center; pointer-events: none; }
 #death.cursor .call .mc-btn { pointer-events: auto; }
 #death .call .mc-btn:disabled .mc-key { opacity: 0.6; }
-#death .status:empty, #death .medics:empty, #death .fee:empty { display: none; }
+#death .status:empty, #death .medics:empty, #death .fee:empty, #death #npcFee:empty { display: none; }
 #death .status.bad { color: var(--mc-red); }
+
+/* town doctor: a second row under the doctor call (theme colours only: classic, parchment and modern) */
+#death .call.npc { margin-top: 12px; }
 
 /* MULTIcore brand mark above the title, kept faint on the death screen */
 .medic-brand { --mc-brand-opacity: 0.45; --mc-brand-size: 34px; }

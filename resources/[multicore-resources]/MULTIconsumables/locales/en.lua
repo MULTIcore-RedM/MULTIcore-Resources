@@ -31,4 +31,14 @@ Locales['en'] = {
     ['withdrawal_laudanum'] = 'Your body aches all over. You need laudanum.',
     ['withdrawal_eased'] = 'The shaking eases off.',
     ['recovered'] = 'The hold %s had on you is gone at last.',
+
+    -- overeating, smoking
+    ["overeat_full"] = "You're full.",
+    ["overeat_queasy"] = "Your stomach churns. One more bite and it all comes back up.",
+    ["overeat_vomit"] = "You ate too much. It all comes back up.",
+    ["already_smoking"] = "You are already smoking.",
+    ["smoke_help"] = "%s: take a puff (hold: mouth / hand). Hold %s: put it out.",
+    ["smoke_out"] = "You put it out.",
+    ["smoke_burnt"] = "It has burnt down.",
+    ["smoke_wet"] = "The water put it out.",
 }

@@ -31,4 +31,14 @@ Locales['vi'] = {
     ['withdrawal_laudanum'] = 'Toàn thân bạn đau nhức. Bạn cần laudanum.',
     ['withdrawal_eased'] = 'Cơn run đã dịu đi.',
     ['recovered'] = 'Cuối cùng %s cũng hết trói buộc bạn.',
+
+    -- overeating, smoking
+    ["overeat_full"] = "Bạn đã no.",
+    ["overeat_queasy"] = "Bụng bạn cồn cào. Thêm một miếng nữa là nôn hết ra.",
+    ["overeat_vomit"] = "Bạn ăn quá nhiều. Nôn hết ra rồi.",
+    ["already_smoking"] = "Bạn đang hút rồi.",
+    ["smoke_help"] = "%s: rít một hơi (giữ: miệng / tay). Giữ %s: dập tắt.",
+    ["smoke_out"] = "Bạn dập tắt nó.",
+    ["smoke_burnt"] = "Nó đã cháy hết.",
+    ["smoke_wet"] = "Nước đã làm nó tắt.",
 }

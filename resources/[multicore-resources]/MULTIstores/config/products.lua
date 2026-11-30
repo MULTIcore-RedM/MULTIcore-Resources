@@ -53,6 +53,8 @@ Config.Products.general = {
     { name = 'bucket',          price = 0.35, amount = 10, category = 'tools' },
     { name = 'canteen0',        price = 0.75, amount = 10, category = 'tools' },
     { name = 'weapon_lasso',    price = 2.00, amount = 5, category = 'tools' },
+    { name = 'compass',         price = 1.00, amount = 10, category = 'tools' },   -- 1899: pocket compass 50c-$1.50 (MULTIhud minimap)
+    { name = 'weapon_melee_knife', price = 2.50, amount = 5, category = 'tools' }, -- 1899: hunting knife $1-3, same as the gunsmith (skinning, MULTIhunting)
     -- lanterns and camping (1899: barn lantern $1-1.50)
     { name = 'weapon_melee_lantern',      price = 1.50, amount = 5,  category = 'camp' },
     { name = 'weapon_melee_davy_lantern', price = 2.50, amount = 3,  category = 'camp' },

@@ -206,3 +206,95 @@ AddEventHandler('onResourceStop', function(res)
     clearAll()
     if blackingOut then DoScreenFadeIn(500) end
 end)
+
+---------------------------------
+-- throwing up from eating too much (server/50_overeat.lua decides; this only plays it)
+---------------------------------
+RegisterNetEvent('MULTIconsumables:client:vomit', function(dict, clip, ms)
+    if GetInvokingResource() or blackingOut then return end
+    CreateThread(function()
+        local ped = PlayerPedId()
+        if IsEntityDead(ped) or IsPedOnMount(ped) or IsPedInAnyVehicle(ped, false) or IsPedSwimming(ped) then return end
+        local t = GetGameTimer() + 10000          -- let the eating animation end first
+        while LocalPlayer.state.inv_busy and GetGameTimer() < t do Wait(100) end
+        ms = tonumber(ms) or 6000
+        if MCSmoking and MCSmoking.ToHand then MCSmoking.ToHand() end
+        LocalPlayer.state:set('inv_busy', true, true)
+        ClearPedTasks(ped)
+        playAnim(ped, dict or Config.Drunk.Blackout.VomitDict, clip or Config.Drunk.Blackout.VomitClip, 31, ms)
+        Wait(ms)
+        if not blackingOut then ClearPedTasks(ped) end
+        LocalPlayer.state:set('inv_busy', false, true)
+    end)
+end)
+
+---------------------------------
+-- screen effects from smoking (Config.SmokeFx); MCFx.Play(preset) is called by client/use.lua
+-- and client/smoking.lua. A drunk or withdrawal effect with the same name is left running.
+---------------------------------
+local FXN = {
+    SET_STRENGTH = 0xCAB4DD2D5B2B7246,       -- _ANIMPOSTFX_SET_STRENGTH(effectName, strength) (natives.json)
+    MAX_MOVE_BLEND = 0x433083750C5E064A,     -- SET_PED_MAX_MOVE_BLEND_RATIO(ped, value) (natives.json)
+    SET_LOCO = 0x923583741DC87BCE,           -- _SET_PED_DESIRED_LOCO_FOR_MODEL(ped, archetype) (natives.json)
+    CLEAR_LOCO = 0x4FD80C3DD84B817B,         -- _CLEAR_PED_DESIRED_LOCO_FOR_MODEL(ped) (natives.json)
+}
+local smokeFx = nil      -- { postfx, camShake, slowWalk, loco, endsAt }
+MCFx = {}
+
+local function fxInUseByDrunk(name)
+    return name and (name == shown.postfx or name == wPostfx)
+end
+
+function MCFx.Stop()
+    local cur = smokeFx
+    if not cur then return end
+    smokeFx = nil
+    local ped = PlayerPedId()
+    if cur.postfx then
+        if not fxInUseByDrunk(cur.postfx) then stopFx(cur.postfx) end
+        Citizen.InvokeNative(FXN.SET_STRENGTH, cur.postfx, 1.0)
+    end
+    if cur.loco then Citizen.InvokeNative(FXN.CLEAR_LOCO, ped) end
+    if (cur.camShake or 0) > 0 then
+        Citizen.InvokeNative(N.STOP_SHAKE, Config.Drunk.CamShakeName, false)
+        applyDrunk(true)                              -- the drunk sway comes back if there is one
+    end
+end
+
+--- Plays a Config.SmokeFx preset (again: the time starts over).
+function MCFx.Play(p)
+    if type(p) ~= 'table' or not Config.SmokeFx or not Config.SmokeFx.Enabled or blackingOut then return end
+    local ped = PlayerPedId()
+    local cur = smokeFx
+    if cur and (cur.postfx ~= p.postfx or cur.loco ~= p.loco) then MCFx.Stop() cur = nil end
+    if p.postfx then
+        if not AnimpostfxIsRunning(p.postfx) then AnimpostfxPlay(p.postfx) end
+        Citizen.InvokeNative(FXN.SET_STRENGTH, p.postfx, math.max(0.0, math.min(1.0, tonumber(p.strength) or 1.0)) + 0.0)
+    end
+    local cam = tonumber(p.camShake) or 0.0
+    if cam > 0 then
+        local drunkCam = shown.camShake or 0.0
+        Citizen.InvokeNative(N.RESTART_SHAKE, Config.Drunk.CamShakeName, math.max(cam, drunkCam) + 0.0)
+    end
+    if p.loco then Citizen.InvokeNative(FXN.SET_LOCO, ped, p.loco) end
+    local first = smokeFx == nil
+    smokeFx = {
+        postfx = p.postfx or false, camShake = cam, slowWalk = p.slowWalk == true, loco = p.loco or false,
+        endsAt = GetGameTimer() + math.floor((tonumber(p.seconds) or 10) * 1000),
+    }
+    if not first then return end
+    CreateThread(function()
+        while smokeFx do
+            if GetGameTimer() >= smokeFx.endsAt then MCFx.Stop() break end
+            if smokeFx.slowWalk then
+                Citizen.InvokeNative(FXN.MAX_MOVE_BLEND, PlayerPedId(), 1.0)   -- walk at most (needs every frame)
+                Wait(0)
+            else
+                Wait(250)
+            end
+        end
+    end)
+end
+
+RegisterNetEvent('RSGCore:Client:OnPlayerUnload', function() MCFx.Stop() end)
+AddEventHandler('onResourceStop', function(res) if res == GetCurrentResourceName() then MCFx.Stop() end end)

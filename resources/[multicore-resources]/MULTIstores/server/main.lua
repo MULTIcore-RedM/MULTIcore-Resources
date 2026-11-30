@@ -910,7 +910,8 @@ exports('GetStore', function(name)
     local items = {}
     for _, e in ipairs(s.items) do
         items[#items + 1] = { index = e.index, name = e.name, label = e.label, price = e.price, amount = e.amount,
-            buyPrice = e.buyPrice, maxStock = e.maxStock, category = e.category }
+            buyPrice = e.buyPrice, maxStock = e.maxStock, category = e.category, image = e.image,
+            serialWeapon = e.serialWeapon }
     end
     return { name = s.name, label = s.label, type = s.type, coords = s.coords, persistent = s.persistent, items = items }
 end)

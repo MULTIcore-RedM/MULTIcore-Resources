@@ -14,7 +14,8 @@ Reused (adapted; marked in each file's header):
   bones and offsets), the mounted item interactions, the stew bowl / spoon and coffee mug interaction calls
   and hashes, waiting for the stew interaction to end.
 - `config/anims.lua`, `config.lua`: the same names and offsets as config values; the vomit and sleep
-  animations and the screen effects for passing out and waking up.
+  animations and the screen effects for passing out and waking up (the vomit animation is also used
+  for overeating, `Config.Overeat`).
 - `config/consumables.lua`: the props for bread, meat, fish, canned apricots, water and beer.
 
 ## rsg-herbalist, rsg-adminmenu (RSG v2)

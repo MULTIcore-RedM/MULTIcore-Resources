@@ -20,19 +20,25 @@ local function hud(fn, ...)
 end
 
 --- Applies an item's effects to a player (needs, cores, drunk, addiction, cures).
-function MC.Apply(src, name, def)
+--- opts (optional): noStress = true leaves stress out (mouth smoking gives it puff by puff),
+--- waitMs = how long the eating animation still runs (for throwing up after it).
+function MC.Apply(src, name, def, opts)
     local s = MC.Get(src)
     if not s then return false end
     def = def or Config.Consumables[name]
     if not def then return false end
+    opts = type(opts) == 'table' and opts or {}
 
     -- tolerance: good effects of an addictive item get weaker with the habit
     local mult = def.substance and MC.Addiction.ToleranceMult(s, def.substance) or 1.0
     local function good(v) v = tonumber(v) or 0; return v > 0 and v * mult or v end
 
+    -- overeating: measured before the needs change (MULTIhud stops them at 100)
+    local overfull = MC.Overeat and MC.Overeat.Measure(src, def) or 0
     if def.hunger and def.hunger ~= 0 then hud('AddNeed', src, 'hunger', def.hunger) end
     if def.thirst and def.thirst ~= 0 then hud('AddNeed', src, 'thirst', def.thirst) end
-    if def.stress and def.stress ~= 0 then
+    if overfull > 0 then MC.Overeat.Add(src, overfull, opts.waitMs or 0) end
+    if def.stress and def.stress ~= 0 and not opts.noStress then
         local stress = def.stress < 0 and def.stress * mult or def.stress
         hud('AddNeed', src, 'stress', stress)
     end
@@ -65,8 +71,12 @@ function MC.CanUse(src, name)
     if not s then return false, 'no_player' end
     if (MC.Busy[src] or 0) > GetGameTimer() then return false, 'busy' end
     if MC.Blackout[src] then return false, 'blackout' end
+    if MC.Overeat and MC.Overeat.IsVomiting(src) then return false, 'busy' end
     local meta = P.PlayerData.metadata or {}
     if Config.Use.BlockWhenDead and (meta.isdead or meta.inlaststand) then return false, 'dead' end
+    -- one cigarette / cigar / pipe in the mouth at a time
+    local a = Config.Anims[MCAnimKey(def.anim)]
+    if a and a.kind == 'mouth' and MC.Smoke and MC.Smoke.Active(src) then return false, 'smoking' end
     if def.requires then
         local n = MI:Count(MI:PlayerInv(src), def.requires)
         if (tonumber(n) or 0) < 1 then return false, 'requires' end
@@ -90,6 +100,7 @@ function MC.Use(src, name, slot, opts)
             local need = Config.Consumables[name].requires
             local d = MI:GetItemDef(need)
             MC.Notify(src, 'need_item', 'error', d and d.label or need)
+        elseif err == 'smoking' then MC.Notify(src, 'already_smoking', 'error')
         elseif err == 'dead' or err == 'blackout' then MC.Notify(src, 'cannot_now', 'error') end
         return false, err
     end
@@ -130,14 +141,20 @@ function MC.Use(src, name, slot, opts)
         return true
     end
 
-    local anim = Config.Anims[def.anim]
+    local animKey = MCAnimKey(def.anim)       -- the mouth version of a smoke animation (Config.Smoking)
+    local anim = Config.Anims[animKey]
     local animMs = anim and anim.ms or 0
     MC.Busy[src] = GetGameTimer() + animMs + Config.Use.CooldownMs
     tokens = tokens + 1
     local token = tokens
+    local mouth = anim and anim.kind == 'mouth' and not opts.noAnim
 
-    if Config.Use.ApplyOnStart or opts.instant then
-        MC.Apply(src, name, def)
+    if mouth then
+        -- lit now: cores, habit and so on at once, the stress relief puff by puff (server/60_smoking.lua)
+        MC.Apply(src, name, def, { noStress = true })
+        MC.Smoke.Start(src, name, def, anim, token)
+    elseif Config.Use.ApplyOnStart or opts.instant then
+        MC.Apply(src, name, def, { waitMs = opts.noAnim and 0 or animMs })
     else
         MC.Pending[src] = {
             name = name, token = token, from = GetGameTimer(),
@@ -145,7 +162,9 @@ function MC.Use(src, name, slot, opts)
             expires = GetGameTimer() + math.min(animMs, Config.Use.MaxAnimMs) + Config.Use.FinishTimeoutMs,
         }
     end
-    if not opts.noAnim then TriggerClientEvent('MULTIconsumables:client:use', src, name, token) end
+    if not opts.noAnim then
+        TriggerClientEvent('MULTIconsumables:client:use', src, name, token, animKey ~= def.anim and animKey or nil)
+    end
     TriggerEvent('MULTIconsumables:consumed', src, name)
     MC.Debug('%s used %s (token %d)', src, name, token)
     return true
@@ -155,6 +174,7 @@ end
 RegisterNetEvent('MULTIconsumables:server:finished', function(token, completed)
     local src = source
     MC.Busy[src] = math.min(MC.Busy[src] or 0, GetGameTimer() + Config.Use.CooldownMs)
+    if not completed and MC.Smoke then MC.Smoke.End(src, token) end   -- the smoke was never lit
     local p = MC.Pending[src]
     if not p or p.token ~= token then return end
     MC.Pending[src] = nil
