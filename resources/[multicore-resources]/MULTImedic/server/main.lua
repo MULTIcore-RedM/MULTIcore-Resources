@@ -223,6 +223,13 @@ local function keepList()
             for _, n in ipairs(MONEY_ITEMS) do keep[#keep + 1] = n end
         end
         if cfg.Gold and cfg.Gold.EnableGoldItems and cfg.Money and cfg.Money.GoldItem then keep[#keep + 1] = cfg.Money.GoldItem end
+        -- MULTIinventory money as items: the dollar / cent items ARE the cash, so clearing them would take it all
+        if GetResourceState('MULTIinventory') == 'started' then
+            local ok, names = pcall(function() return exports.MULTIinventory:GetMoneyItems() end)
+            if ok and type(names) == 'table' then
+                for _, n in ipairs(names) do keep[#keep + 1] = n end
+            end
+        end
     end
     return keep
 end

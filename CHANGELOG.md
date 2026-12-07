@@ -2,6 +2,16 @@
 
 *MULTIcore was founded and created by RINGO (RINGOscripting).*
 
+## 2026-12-07 (cash as an item, needs testing)
+
+**These changes have not been tested in game yet. Please test them again and report anything that is off in the bug channel or a ticket.**
+
+### Fixed
+- **MULTImedic 0.2.1:** with cash as an item (MULTIinventory 1.2.0), you keep your cash items when you respawn, even when `Config.Respawn.LoseItems` is on. What you lose in cash is still set by MULTImedic's own cash rules. `KeepMoneyItems = false` turns this off.
+
+### Update
+Copy `MULTImedic` over yours, together with MULTIinventory 1.2.0 from MULTIcore-Server. Restart the server.
+
 ## 2026-11-30 (later: guns on the saddle, hotel starter room, wagons that stay put, needs testing again)
 
 **These changes have not been tested in game yet. Please test them again and report anything that is off in the bug channel or a ticket.**

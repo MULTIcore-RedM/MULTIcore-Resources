@@ -7,7 +7,7 @@ lua54 'yes'
 name 'MULTImedic'
 author 'RINGO (RINGOscripting)'    -- founder of MULTIcore
 description 'MULTIcore death and medic system: death screen, hospital respawn, medic revive, optional injuries. GPL v3.'
-version '0.2.0'
+version '0.2.1'
 
 -- MULTImedic stands in for rsg-medic (see README "rsg-medic compatibility").
 -- Do not run rsg-medic on the same server.
