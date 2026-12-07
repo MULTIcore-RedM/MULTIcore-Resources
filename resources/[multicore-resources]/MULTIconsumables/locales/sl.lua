@@ -4,7 +4,10 @@ Locales['sl'] = {
     -- using items
     ['busy'] = 'S nečim si že zaposlen.',
     ['need_item'] = 'Za to potrebuješ: %s.',
-    ["need_water"] = "Stopi v reko ali jezero, da jo napolniš.",
+    ["need_water"] = "Stopi v reko ali jezero ali k vodni črpalki, da jo napolniš.",
+    ["fill_canteens"] = "Napolni čutare",
+    ["refilled_many"] = "Napolnjenih čutar: %d.",
+    ["no_canteen"] = "Nimaš čutare, ki bi jo bilo treba napolniti.",
     ["refilled"] = "Čutara napolnjena.",
     ['cannot_now'] = 'Tega zdaj ne moreš storiti.',
     ['cured'] = 'Tonik pomiri tvojo željo.',

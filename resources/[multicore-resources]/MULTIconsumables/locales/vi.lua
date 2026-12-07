@@ -4,7 +4,10 @@ Locales['vi'] = {
     -- using items
     ['busy'] = 'Bạn đang bận làm việc khác.',
     ['need_item'] = 'Bạn cần %s để làm việc đó.',
-    ["need_water"] = "Hãy đứng trong sông hoặc hồ để đổ đầy.",
+    ["need_water"] = "Hãy đứng trong sông hoặc hồ, hoặc cạnh máy bơm nước, để đổ đầy.",
+    ["fill_canteens"] = "Đổ đầy bình nước",
+    ["refilled_many"] = "Đã đổ đầy %d bình nước.",
+    ["no_canteen"] = "Bạn không có bình nước nào cần đổ đầy.",
     ["refilled"] = "Đã đổ đầy bi đông.",
     ['cannot_now'] = 'Bây giờ bạn không thể làm việc đó.',
     ['cured'] = 'Thuốc bổ làm dịu cơn thèm của bạn.',

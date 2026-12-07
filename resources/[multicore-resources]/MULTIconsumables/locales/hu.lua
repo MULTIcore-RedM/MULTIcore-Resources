@@ -4,7 +4,10 @@ Locales['hu'] = {
     -- using items
     ['busy'] = 'Már valami mással vagy elfoglalva.',
     ['need_item'] = 'Ehhez kell egy %s.',
-    ["need_water"] = "Állj folyóba vagy tóba, hogy megtöltsd.",
+    ["need_water"] = "Állj folyóba vagy tóba, vagy egy vízpumpához, hogy megtöltsd.",
+    ["fill_canteens"] = "Kulacsok megtöltése",
+    ["refilled_many"] = "%d kulacs megtöltve.",
+    ["no_canteen"] = "Nincs olyan kulacsod, amit meg kellene tölteni.",
     ["refilled"] = "Kulacs megtöltve.",
     ['cannot_now'] = 'Ezt most nem teheted meg.',
     ['cured'] = 'A tonik csillapítja a sóvárgást.',

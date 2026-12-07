@@ -4,7 +4,10 @@ Locales['sv'] = {
     -- using items
     ['busy'] = 'Du är redan upptagen med något.',
     ['need_item'] = 'Du behöver en %s för det.',
-    ["need_water"] = "Stå i en flod eller sjö för att fylla den.",
+    ["need_water"] = "Stå i en flod eller sjö, eller vid en vattenpump, för att fylla den.",
+    ["fill_canteens"] = "Fyll fältflaskor",
+    ["refilled_many"] = "%d fältflaskor fyllda.",
+    ["no_canteen"] = "Du har ingen fältflaska som behöver fyllas.",
     ["refilled"] = "Fältflaskan fylld.",
     ['cannot_now'] = 'Du kan inte göra det just nu.',
     ['cured'] = 'Tonikan lindrar ditt sug.',

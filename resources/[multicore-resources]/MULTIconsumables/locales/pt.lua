@@ -4,7 +4,10 @@ Locales['pt'] = {
     -- using items
     ['busy'] = 'Já estás ocupado com outra coisa.',
     ['need_item'] = 'Para isso precisas de: %s.',
-    ["need_water"] = "Entra num rio ou lago para o encher.",
+    ["need_water"] = "Entra num rio ou lago, ou vai a uma bomba de água, para o encher.",
+    ["fill_canteens"] = "Encher cantis",
+    ["refilled_many"] = "%d cantis cheios.",
+    ["no_canteen"] = "Não tens nenhum cantil para encher.",
     ["refilled"] = "Cantil cheio.",
     ['cannot_now'] = 'Agora não podes fazer isso.',
     ['cured'] = 'O tónico acalma a tua ânsia.',

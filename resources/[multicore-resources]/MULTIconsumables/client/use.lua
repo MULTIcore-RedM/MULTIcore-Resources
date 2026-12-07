@@ -193,10 +193,53 @@ RegisterNetEvent('MULTIconsumables:client:use', function(name, token, animKey)
     CreateThread(function() run(name, token, animKey) end)
 end)
 
--- canteens: is the player standing in a river or lake (on foot)?
+-- canteens: can the player fill one here? (on foot, in a river or lake, or next to a water pump)
+local W = Config.Water or {}
+
+local function nearPump(ped)
+    if W.Pumps == false then return false end
+    local c = GetEntityCoords(ped)
+    local r = (tonumber(W.PumpDistance) or 2.0) + 0.0
+    for _, m in ipairs(W.PumpModels or {}) do
+        -- GET_CLOSEST_OBJECT_OF_TYPE (x, y, z, radius, model, mission, scriptHost, network)
+        local obj = GetClosestObjectOfType(c.x, c.y, c.z, r, joaat(m), false, false, false)
+        if obj and obj ~= 0 then return true end
+    end
+    return false
+end
+
 lib.callback.register('MULTIconsumables:inWater', function()
     local ped = PlayerPedId()
-    return IsEntityInWater(ped) and not IsPedOnMount(ped) and not IsPedInAnyVehicle(ped, false)
+    if IsPedOnMount(ped) or IsPedInAnyVehicle(ped, false) then return false end
+    if W.Rivers ~= false and IsEntityInWater(ped) then return true end
+    return nearPump(ped)
+end)
+
+-- hold Left Alt on a pump: "Fill canteens" (shows only while carrying a canteen that is not full)
+CreateThread(function()
+    if W.Pumps == false or W.PumpTarget == false then return end
+    local canteens = {}
+    for name, def in pairs(Config.Consumables or {}) do
+        if def.refill and def.refill ~= name then canteens[#canteens + 1] = name end
+    end
+    if #canteens == 0 then return end
+    exports.MULTItarget:addModel(W.PumpModels or {}, {
+        {
+            name = 'multiconsumables_fill_canteens',
+            label = _L('fill_canteens'),
+            icon = 'fa-solid fa-bottle-water',
+            distance = (tonumber(W.PumpDistance) or 2.0) + 0.5,
+            items = canteens,
+            anyItem = true,
+            canInteract = function()
+                local ped = PlayerPedId()
+                return not busy and not IsPedOnMount(ped) and not IsPedInAnyVehicle(ped, false) and not IsEntityDead(ped)
+            end,
+            onSelect = function()
+                TriggerServerEvent('MULTIconsumables:server:fillAtPump')
+            end,
+        },
+    })
 end)
 
 -- core / health / stamina changes from the server (food, medicine, withdrawal)

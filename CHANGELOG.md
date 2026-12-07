@@ -2,6 +2,16 @@
 
 *MULTIcore was founded and created by RINGO (RINGOscripting).*
 
+## 2026-12-07 (later: canteens at water pumps, needs testing)
+
+**These changes have not been tested in game yet. Please test them again and report anything that is off in the bug channel or a ticket.**
+
+### Added
+- **MULTIconsumables 0.3.0:** fill canteens at water pumps. Hold Left Alt on a pump and choose **Fill canteens** to fill every canteen in your satchel at once, or use a canteen next to a pump. Rivers and lakes still fill them too. Settings: `Config.Water` (rivers, pumps, pump models, distance, fill all at once). 32 languages.
+
+### Update
+Copy `MULTIconsumables` over yours. Restart the server.
+
 ## 2026-12-07 (cash as an item, needs testing)
 
 **These changes have not been tested in game yet. Please test them again and report anything that is off in the bug channel or a ticket.**

@@ -4,7 +4,10 @@ Locales['ja'] = {
     -- using items
     ['busy'] = 'もう別のことで手が離せない。',
     ['need_item'] = 'それには%sが必要だ。',
-    ["need_water"] = "川か湖に入って水を汲め。",
+    ["need_water"] = "川か湖に入るか、井戸ポンプのそばで水を汲め。",
+    ["fill_canteens"] = "水筒に水を汲む",
+    ["refilled_many"] = "水筒%d本に水を汲んだ。",
+    ["no_canteen"] = "水を汲む必要のある水筒を持っていない。",
     ["refilled"] = "水筒を満たした。",
     ['cannot_now'] = '今はそれができない。',
     ['cured'] = '強壮剤で渇望が和らいだ。',

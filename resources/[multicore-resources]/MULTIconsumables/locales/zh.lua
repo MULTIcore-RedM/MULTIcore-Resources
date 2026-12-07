@@ -4,7 +4,10 @@ Locales['zh'] = {
     -- using items
     ['busy'] = '你正忙着别的事。',
     ['need_item'] = '你需要%s才能做这个。',
-    ["need_water"] = "站到河里或湖里才能装水。",
+    ["need_water"] = "站到河里或湖里，或走到水泵旁，才能装水。",
+    ["fill_canteens"] = "给水壶装水",
+    ["refilled_many"] = "已装满 %d 个水壶。",
+    ["no_canteen"] = "你没有需要装水的水壶。",
     ["refilled"] = "水壶装满了。",
     ['cannot_now'] = '你现在不能这么做。',
     ['cured'] = '补剂缓解了你的瘾头。',

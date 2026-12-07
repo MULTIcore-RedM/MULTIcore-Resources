@@ -4,7 +4,10 @@ Locales['sk'] = {
     -- using items
     ['busy'] = 'Už sa niečomu venuješ.',
     ['need_item'] = 'Na to potrebuješ: %s.',
-    ["need_water"] = "Postav sa do rieky alebo jazera, aby si ju naplnil.",
+    ["need_water"] = "Postav sa do rieky alebo jazera, alebo k pumpe, aby si ju naplnil.",
+    ["fill_canteens"] = "Naplniť čutory",
+    ["refilled_many"] = "Naplnené čutory: %d.",
+    ["no_canteen"] = "Nemáš žiadnu čutoru, ktorú treba naplniť.",
     ["refilled"] = "Čutora naplnená.",
     ['cannot_now'] = 'Teraz to nemôžeš urobiť.',
     ['cured'] = 'Tonikum tlmí tvoju túžbu.',

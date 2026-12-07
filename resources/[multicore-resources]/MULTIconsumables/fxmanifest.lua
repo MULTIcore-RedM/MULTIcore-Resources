@@ -6,7 +6,7 @@ lua54 'yes'
 name 'MULTIconsumables'
 author 'RINGO (RINGOscripting)'    -- founder of MULTIcore
 description 'MULTIcore food, drink, tobacco and medicine: usable items with animations, a drunk system, addictions, overeating and smoking on the move. GPL v3.'
-version '0.2.1'
+version '0.3.0'
 license 'GPL-3.0'
 
 shared_scripts {

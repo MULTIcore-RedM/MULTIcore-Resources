@@ -4,7 +4,10 @@ Locales['id'] = {
     -- using items
     ['busy'] = 'Kamu sedang sibuk dengan hal lain.',
     ['need_item'] = 'Kamu butuh %s untuk itu.',
-    ["need_water"] = "Berdirilah di sungai atau danau untuk mengisinya.",
+    ["need_water"] = "Berdirilah di sungai atau danau, atau di pompa air, untuk mengisinya.",
+    ["fill_canteens"] = "Isi botol minum",
+    ["refilled_many"] = "%d botol minum terisi.",
+    ["no_canteen"] = "Kamu tidak punya botol minum yang perlu diisi.",
     ["refilled"] = "Kantong air terisi.",
     ['cannot_now'] = 'Kamu tidak bisa melakukannya sekarang.',
     ['cured'] = 'Tonik itu meredakan rasa candumu.',

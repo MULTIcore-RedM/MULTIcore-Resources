@@ -4,7 +4,10 @@ Locales['en'] = {
     -- using items
     ['busy'] = 'You are already busy with something.',
     ['need_item'] = 'You need a %s for that.',
-    ["need_water"] = "Stand in a river or lake to fill it.",
+    ["need_water"] = "Stand in a river or lake, or at a water pump, to fill it.",
+    ["fill_canteens"] = "Fill canteens",
+    ["refilled_many"] = "%d canteens filled.",
+    ["no_canteen"] = "You have no canteen that needs filling.",
     ["refilled"] = "Canteen filled.",
     ['cannot_now'] = 'You cannot do that right now.',
     ['cured'] = 'The tonic eases your cravings.',

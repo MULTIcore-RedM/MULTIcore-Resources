@@ -4,7 +4,10 @@ Locales['cs'] = {
     -- using items
     ['busy'] = 'Už jsi něčím zaneprázdněn.',
     ['need_item'] = 'Na to potřebuješ: %s.',
-    ["need_water"] = "Postav se do řeky nebo jezera, abys ji naplnil.",
+    ["need_water"] = "Postav se do řeky nebo jezera, nebo k pumpě, abys ji naplnil.",
+    ["fill_canteens"] = "Naplnit láhve",
+    ["refilled_many"] = "Naplněno láhví: %d.",
+    ["no_canteen"] = "Nemáš žádnou láhev, kterou je třeba naplnit.",
     ["refilled"] = "Čutora naplněna.",
     ['cannot_now'] = 'Teď to nemůžeš udělat.',
     ['cured'] = 'Tonikum tlumí tvou touhu.',

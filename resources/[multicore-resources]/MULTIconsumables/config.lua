@@ -27,6 +27,24 @@ Config.Use = {
 }
 
 ---------------------------------
+-- filling canteens (rivers, lakes and water pumps)
+-- A canteen is every item in config/consumables.lua with a `refill` (canteen0 ... canteen75 -> canteen100).
+-- Using one while standing in a river or lake, or next to a water pump, fills it. Hold Left Alt on a
+-- pump and choose "Fill canteens" to fill every canteen in the satchel at once.
+---------------------------------
+Config.Water = {
+    Rivers = true,                  -- default true (rivers and lakes fill canteens: stand in the water on foot)
+    Pumps = true,                   -- default true (water pumps fill canteens too)
+    PumpModels = {                  -- default (the game's pump props, from its prop list)
+        'p_waterpump01x',             -- hand pump (towns, ranches, camps)
+        'p_wellpumpnbx01x',           -- well pump
+    },
+    PumpDistance = 2.0,             -- default 2.0 (metres from the pump)
+    PumpTarget = true,              -- default true (hold Left Alt on a pump: "Fill canteens")
+    FillAll = true,                 -- default true (the pump option fills every canteen at once; false = one per use)
+}
+
+---------------------------------
 -- drunk system (per character, kept in the metadata as 'multi_drunk')
 ---------------------------------
 Config.Drunk = {

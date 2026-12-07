@@ -20,6 +20,9 @@ Food, drink, tobacco and medicine for MULTIcore, with a drunk system and addicti
   Each puff gives a share of its stress relief; it burns down after a few minutes.
 - **Smoking screen effects:** tobacco gives a light, short head rush; the example drugs (off by default)
   give strong screen effects, camera sway and a slow, unsteady walk.
+- **Canteens:** fill them at water pumps and in rivers and lakes. Using a canteen while standing in a river or
+  lake, or next to a pump, fills it. Hold **Left Alt** on a pump and choose **Fill canteens** to fill every canteen
+  in your satchel at once (crouch animation, about 6 s). Settings: `Config.Water` in `config.lua`.
 
 ## Setup
 1. Put `MULTIconsumables` in `resources/[multicore]`.
@@ -39,6 +42,7 @@ Food, drink, tobacco and medicine for MULTIcore, with a drunk system and addicti
   `registerUsableItem`, or a normal `RegisterUsable`. So running rsg-consume keeps its bread, beer and coffee,
   and nothing runs twice.
 - Pipe tobacco needs a pipe in the satchel (the pipe is kept).
+- A canteen fills instead of being drunk while you stand in a river or lake or at a water pump (`Config.Water`).
 - Nothing can be used while dead, passed out, or during another use.
 
 ## Config
@@ -52,6 +56,7 @@ Everything is in `config.lua` and `config/*.lua`, every option commented:
   heals more, with thyme relieves stress, with mint restores stamina. A line in `config/consumables.lua` wins.
 - `config/anims.lua`: the animations and props.
 - `config/items.lua`: the items this resource adds (registered at start if your registry lacks them).
+- `Config.Water` (in `config.lua`): where canteens fill (rivers and lakes, water pumps and their models, the pump option).
 - `Config.Overeat`, `Config.SmokeFx`, `Config.Smoking` (in `config.lua`): overeating, smoking screen effects and
   smoking in the mouth. Each has an `Enabled` switch; with all three off everything works as in 0.1.0.
 - `Config.DrugExamples` (in `config/consumables_library.lua`, off): example drug items `opium` (pipe),

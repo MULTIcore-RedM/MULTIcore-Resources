@@ -182,6 +182,71 @@ RegisterNetEvent('MULTIconsumables:server:finished', function(token, completed)
 end)
 
 ---------------------------------
+-- filling canteens at a water pump (MULTItarget option, Config.Water)
+---------------------------------
+local function canteenNames()
+    local out = {}
+    for name, def in pairs(Config.Consumables) do
+        if def.refill and def.refill ~= name then out[#out + 1] = name end
+    end
+    table.sort(out)   -- emptiest first (canteen0, canteen25 ...)
+    return out
+end
+
+RegisterNetEvent('MULTIconsumables:server:fillAtPump', function()
+    local src = tonumber(source)
+    local W = Config.Water or {}
+    if not src or W.Pumps == false then return end
+    if (MC.Busy[src] or 0) > GetGameTimer() then MC.Notify(src, 'busy', 'error') return end
+    local s, P = MC.Get(src)
+    if not s then return end
+    local meta = P.PlayerData.metadata or {}
+    if MC.Blackout[src] or (Config.Use.BlockWhenDead and (meta.isdead or meta.inlaststand)) then
+        MC.Notify(src, 'cannot_now', 'error')
+        return
+    end
+    MC.Busy[src] = GetGameTimer() + 2000   -- no second request while the answer comes back
+    CreateThread(function()
+        -- the player's game says whether they really stand at a pump (or in water) on foot
+        if lib.callback.await('MULTIconsumables:inWater', src) ~= true then
+            MC.Busy[src] = 0
+            MC.Notify(src, 'need_water', 'error')
+            return
+        end
+        local inv = MI:PlayerInv(src)
+        local filled, first = 0, nil
+        for _, name in ipairs(canteenNames()) do
+            local full = Config.Consumables[name].refill
+            local stacks = MI:FindItems(inv, name) or {}
+            for _, st in ipairs(stacks) do
+                local n = math.max(1, tonumber(st.amount) or 1)
+                for _ = 1, n do
+                    if W.FillAll == false and filled >= 1 then break end
+                    local removed = MI:RemoveItem(inv, name, 1, st.slot, nil, 'MULTIconsumables')
+                    if removed then
+                        local added = MI:AddItem(inv, full, 1, nil, st.slot, 'MULTIconsumables')
+                        if not added then MI:AddItem(inv, full, 1, nil, nil, 'MULTIconsumables') end
+                        filled = filled + 1
+                        first = first or name
+                    end
+                end
+            end
+        end
+        if filled == 0 then
+            MC.Busy[src] = 0
+            MC.Notify(src, 'no_canteen', 'error')
+            return
+        end
+        if filled == 1 then MC.Notify(src, 'refilled', 'success') else MC.Notify(src, 'refilled_many', 'success', filled) end
+        local ra = Config.Anims.refill
+        MC.Busy[src] = GetGameTimer() + (ra and ra.ms or 0) + Config.Use.CooldownMs
+        tokens = tokens + 1
+        TriggerClientEvent('MULTIconsumables:client:use', src, first, tokens, 'refill')
+        MC.Debug('%s filled %d canteen(s) at a pump', src, filled)
+    end)
+end)
+
+---------------------------------
 -- registration with MULTIinventory
 ---------------------------------
 local function onUse(src, stack)

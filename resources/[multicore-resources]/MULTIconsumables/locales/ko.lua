@@ -4,7 +4,10 @@ Locales['ko'] = {
     -- using items
     ['busy'] = '이미 다른 일을 하고 있습니다.',
     ['need_item'] = '그러려면 %s이(가) 필요합니다.',
-    ["need_water"] = "강이나 호수에 들어가서 채우세요.",
+    ["need_water"] = "강이나 호수에 들어가거나 물 펌프 옆에서 채우세요.",
+    ["fill_canteens"] = "수통 채우기",
+    ["refilled_many"] = "수통 %d개를 채웠습니다.",
+    ["no_canteen"] = "채울 수통이 없습니다.",
     ["refilled"] = "수통을 채웠습니다.",
     ['cannot_now'] = '지금은 그렇게 할 수 없습니다.',
     ['cured'] = '강장제 덕분에 갈망이 가라앉습니다.',

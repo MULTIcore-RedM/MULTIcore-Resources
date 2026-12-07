@@ -4,7 +4,10 @@ Locales['ro'] = {
     -- using items
     ['busy'] = 'Ești deja ocupat cu ceva.',
     ['need_item'] = 'Ai nevoie de: %s.',
-    ["need_water"] = "Stai într-un râu sau lac ca s-o umpli.",
+    ["need_water"] = "Stai într-un râu sau lac, sau lângă o pompă de apă, ca s-o umpli.",
+    ["fill_canteens"] = "Umple bidoanele",
+    ["refilled_many"] = "%d bidoane umplute.",
+    ["no_canteen"] = "Nu ai niciun bidon care trebuie umplut.",
     ["refilled"] = "Bidonul e plin.",
     ['cannot_now'] = 'Nu poți face asta acum.',
     ['cured'] = 'Tonicul îți alină pofta.',

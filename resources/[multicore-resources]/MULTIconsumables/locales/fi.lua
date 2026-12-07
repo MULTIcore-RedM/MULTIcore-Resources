@@ -4,7 +4,10 @@ Locales['fi'] = {
     -- using items
     ['busy'] = 'Olet jo kiireinen muun kanssa.',
     ['need_item'] = 'Tarvitset siihen: %s.',
-    ["need_water"] = "Seiso joessa tai järvessä täyttääksesi sen.",
+    ["need_water"] = "Seiso joessa tai järvessä tai vesipumpun luona täyttääksesi sen.",
+    ["fill_canteens"] = "Täytä kenttäpullot",
+    ["refilled_many"] = "%d kenttäpulloa täytetty.",
+    ["no_canteen"] = "Sinulla ei ole täytettävää kenttäpulloa.",
     ["refilled"] = "Kenttäpullo täytetty.",
     ['cannot_now'] = 'Et voi tehdä sitä juuri nyt.',
     ['cured'] = 'Tonikki helpottaa himoa.',
