@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>MULTIpoker</title>
+    <link rel="stylesheet" href="nui://MULTIcore/html/theme/multi.css">
+    <script src="nui://MULTIcore/html/theme/preset.js"></script>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="custom.css">
+</head>
+<body>
+<!-- MULTIpoker table screen (GPL v3, part of MULTIcore by RINGO (RINGOscripting)).
+     Every visible word comes from the locale table Lua sends (data-l = key). -->
+<div id="app" class="mc-root">
+
+    <!-- buy-in / add chips -->
+    <div id="buy" class="mp-modal-wrap mc-hidden">
+        <section class="mc-panel mp-modal mc-fade">
+            <img class="mc-brand mc-brand-above" src="nui://MULTIcore/html/theme/img/mc-mark.png" alt="">
+            <header class="mp-head">
+                <div class="mc-subtitle" data-l="ui_poker"></div>
+                <h1 class="mc-title" id="bTitle"></h1>
+            </header>
+            <div class="mp-divider"><span>&#10022;</span></div>
+            <div class="mp-line"><span data-l="ui_blinds"></span><span class="mc-money" id="bBlinds"></span></div>
+            <div class="mp-line"><span id="bRangeLabel" data-l="ui_buyin"></span><span class="mc-money" id="bRange"></span></div>
+            <div class="mp-line" id="bCashLine"><span data-l="ui_cash"></span><span class="mc-money" id="bCash"></span></div>
+            <div class="mp-line" id="bChipsLine"><span data-l="ui_chips"></span><span class="mc-money" id="bChips"></span></div>
+            <div class="mp-amount">
+                <span data-l="ui_amount"></span>
+                <div class="mp-stepper">
+                    <button class="mp-step" id="bMinus" type="button">&#8249;</button>
+                    <input id="bAmount" class="mc-input" type="number" min="0" step="0.01">
+                    <button class="mp-step" id="bPlus" type="button">&#8250;</button>
+                </div>
+            </div>
+            <input id="bSlider" class="mp-range" type="range" min="0" max="100" step="1">
+            <div class="mp-cant mc-hidden" id="bCant" data-l="ui_cant_afford"></div>
+            <div class="mc-btn-row mp-btns">
+                <button class="mc-btn" id="bCancel" type="button" data-l="ui_cancel"></button>
+                <button class="mc-btn primary" id="bGo" type="button"></button>
+            </div>
+        </section>
+    </div>
+
+    <!-- the table -->
+    <div id="table" class="mp-screen mc-hidden">
+        <div class="mp-felt-wrap">
+            <div class="mp-felt">
+                <div class="mp-center">
+                    <div class="mp-tname" id="tName"></div>
+                    <div class="mp-pot"><span data-l="ui_pot"></span> <span class="mc-money" id="tPot"></span></div>
+                    <div class="mp-board" id="tBoard"></div>
+                    <div class="mp-msg" id="tMsg"></div>
+                </div>
+            </div>
+            <div id="tSeats"></div>
+        </div>
+
+        <section class="mc-panel mp-bar" id="bar">
+            <div class="mp-timer" id="myTimer"><i></i></div>
+            <div class="mp-bar-in">
+                <div class="mp-mine">
+                    <div class="mp-mycards" id="myCards"></div>
+                    <div class="mp-mykind" id="myKind"></div>
+                    <div class="mp-mychips"><span data-l="ui_chips"></span> <span class="mc-money" id="myChips"></span></div>
+                </div>
+                <div class="mp-acts">
+                    <div class="mp-act-row">
+                        <button class="mc-btn danger" id="aFold" type="button" data-l="ui_fold"></button>
+                        <button class="mc-btn" id="aCall" type="button"></button>
+                        <button class="mc-btn primary" id="aRaise" type="button"></button>
+                        <button class="mc-btn" id="aAllin" type="button" data-l="ui_allin"></button>
+                    </div>
+                    <div class="mp-raise-row" id="raiseRow">
+                        <button class="mc-btn small" id="rMin" type="button" data-l="ui_min"></button>
+                        <button class="mc-btn small" id="rHalf" type="button" data-l="ui_half_pot"></button>
+                        <button class="mc-btn small" id="rPot" type="button" data-l="ui_pot"></button>
+                        <button class="mp-step" id="rMinus" type="button">&#8249;</button>
+                        <input id="rSlider" class="mp-range" type="range" min="0" max="100" step="1">
+                        <button class="mp-step" id="rPlus" type="button">&#8250;</button>
+                        <input id="rAmount" class="mc-input" type="number" min="0" step="0.01">
+                    </div>
+                    <div class="mp-wait" id="waitMsg"></div>
+                </div>
+                <div class="mp-side">
+                    <button class="mc-btn small" id="sSitOut" type="button"></button>
+                    <button class="mc-btn small" id="sAdd" type="button" data-l="ui_add_chips"></button>
+                    <button class="mc-btn small danger" id="sLeave" type="button" data-l="ui_leave"></button>
+                </div>
+            </div>
+        </section>
+
+        <div class="mc-prompts mp-prompts" id="keys">
+            <span><span class="mc-key">F</span><span data-l="ui_fold"></span></span>
+            <span><span class="mc-key">C</span><span data-l="ui_check_call"></span></span>
+            <span><span class="mc-key">R</span><span data-l="ui_bet_raise"></span></span>
+            <span><span class="mc-key">&#8596;</span><span data-l="ui_amount"></span></span>
+            <span><span class="mc-key">Esc</span><span data-l="ui_free_mouse"></span></span>
+        </div>
+        <div class="mc-prompts mp-prompts mc-hidden" id="hint">
+            <span><span class="mc-key" id="hintKey"></span><span data-l="ui_use_table"></span></span>
+        </div>
+    </div>
+
+    <!-- leave the table? -->
+    <div id="ask" class="mp-modal-wrap mc-hidden">
+        <section class="mc-panel mp-modal mp-ask mc-fade">
+            <h2 class="mc-heading" data-l="ui_leave"></h2>
+            <div class="mp-ink"></div>
+            <p class="mc-hand" data-l="ui_leave_ask"></p>
+            <p class="mp-warn mc-hidden" id="askHand" data-l="ui_leave_hand"></p>
+            <div class="mc-btn-row mp-btns">
+                <button class="mc-btn" id="askNo" type="button" data-l="ui_stay"></button>
+                <button class="mc-btn danger" id="askYes" type="button" data-l="ui_leave"></button>
+            </div>
+        </section>
+    </div>
+</div>
+<script src="app.js"></script>
+</body>
+</html>

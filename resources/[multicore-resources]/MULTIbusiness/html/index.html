@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>MULTIbusiness</title>
+    <link rel="stylesheet" href="nui://MULTIcore/html/theme/multi.css">
+    <script src="nui://MULTIcore/html/theme/preset.js"></script>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="manage.css">
+    <link rel="stylesheet" href="custom.css">
+</head>
+<body>
+<!-- MULTIbusiness screens (GPL v3, part of MULTIcore by RINGO (RINGOscripting)).
+     #store: the shop screen customers see, in the game's store look (from MULTIstores).
+     #manage: the owner and staff screen, in the leather and gold look.
+     Every visible word comes from the locale table Lua sends (data-l = key). -->
+<div id="app" class="mc-root">
+    <!-- ======================= shop screen ======================= -->
+    <div id="store" class="mb-store mc-hidden">
+        <section class="mc-panel mb-col mc-fade">
+            <img class="mc-brand mc-brand-above" src="nui://MULTIcore/html/theme/img/mc-mark.png" alt="">
+            <header class="mb-head">
+                <div class="mc-subtitle" id="type"></div>
+                <h1 class="mc-title" id="title"></h1>
+                <div class="mb-cash"><span data-l="ui_cash"></span><span class="mc-money" id="cash"></span></div>
+            </header>
+
+            <nav class="mc-tabs mb-tabs" id="tabs"></nav>
+
+            <div class="mb-list mc-scroll" id="list"></div>
+
+            <footer class="mb-detail" id="detail">
+                <hr class="mc-rule">
+                <div class="mb-dname" id="dName"></div>
+                <div class="mb-ddesc mc-hand" id="dDesc"></div>
+                <div class="mb-line" id="dEachLine"><span data-l="ui_price_each" id="dEachLabel"></span><span class="mc-money" id="dEach"></span></div>
+                <div class="mb-line mb-amount">
+                    <span data-l="ui_amount"></span>
+                    <div class="mb-stepper">
+                        <button class="mb-step" id="dMinus" type="button">&#8249;</button>
+                        <input id="dAmount" class="mc-input" type="number" min="1" value="1">
+                        <button class="mb-step" id="dPlus" type="button">&#8250;</button>
+                    </div>
+                </div>
+                <div class="mb-line mb-total" id="dTotalLine"><span id="dTotalLabel" data-l="ui_total"></span><span class="mc-money" id="dTotal"></span></div>
+                <div class="mb-act">
+                    <span class="mb-cant mc-hidden" id="dCant" data-l="ui_cant_afford"></span>
+                    <button class="mc-btn primary mb-go" id="dGo" type="button"></button>
+                </div>
+                <button class="mc-btn mb-manage-btn mc-hidden" id="dManage" type="button" data-l="ui_manage"></button>
+            </footer>
+        </section>
+
+        <div class="mc-prompts mb-prompts">
+            <span><span class="mc-key">Enter</span><span id="pGo"></span></span>
+            <span><span class="mc-key">&#8597;</span><span data-l="ui_select"></span></span>
+            <span><span class="mc-key">&#8596;</span><span data-l="ui_amount"></span></span>
+            <span><span class="mc-key">Tab</span><span data-l="ui_category"></span></span>
+            <span class="mb-pm mc-hidden" id="pManage"><span class="mc-key">M</span><span data-l="ui_manage"></span></span>
+            <span><span class="mc-key">Esc</span><span data-l="ui_close"></span></span>
+        </div>
+    </div>
+
+    <!-- ======================= manage screen ======================= -->
+    <div id="manage" class="bz hidden">
+        <div id="vignette"></div>
+        <section class="bz-panel">
+            <header class="bz-head">
+                <button class="bz-round" id="mBack" type="button" data-t="ui_back">&#8249;</button>
+                <div class="bz-titles">
+                    <h1 id="mTitle"></h1>
+                    <div class="bz-sub" id="mSub"></div>
+                </div>
+                <button class="bz-round seal" id="mClose" type="button" data-t="ui_close">&#10005;</button>
+            </header>
+            <div class="bz-stats">
+                <div class="bz-stat"><span data-l="ui_till"></span><b id="mTill"></b></div>
+                <div class="bz-stat"><span data-l="ui_cash"></span><b id="mCash"></b></div>
+                <div class="bz-stat"><span data-l="ui_lines"></span><b id="mLines"></b></div>
+            </div>
+            <nav class="bz-tabs" id="mTabs"></nav>
+            <div class="bz-divider"><span>&#10022;</span></div>
+            <div class="bz-body" id="mBody"></div>
+            <footer class="bz-keys">
+                <span><i>Tab</i><span data-l="ui_section"></span></span>
+                <span><i>Esc</i><span data-l="ui_back"></span></span>
+            </footer>
+        </section>
+
+        <div class="bz-modal-wrap hidden" id="mModal">
+            <div class="bz-modal">
+                <h2 id="mModalTitle"></h2>
+                <div class="ink-divider"></div>
+                <p id="mModalText"></p>
+                <div class="bz-modal-act">
+                    <button class="wood-btn muted" id="mModalNo" type="button" data-l="ui_cancel"></button>
+                    <button class="wood-btn" id="mModalYes" type="button" data-l="ui_confirm"></button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="toasts" class="bz-toasts"></div>
+</div>
+<script src="app.js"></script>
+<script src="manage.js"></script>
+</body>
+</html>

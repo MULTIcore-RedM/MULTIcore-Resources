@@ -1107,6 +1107,8 @@ CreateThread(function()
     end
     for name, def in pairs(touched) do RSGCore.Functions.UpdateJob(name, def) end
     MJ.TablesReady = true
+    -- RSG v3 scripts wait for this before SaveJobDefinition / GetJobDefinition (server/compat.lua)
+    TriggerEvent('rsg-multijob:server:jobsLoaded')
     -- players already online (resource restart)
     for _, s in ipairs(RSGCore.Functions.GetPlayers() or {}) do
         CreateThread(function() MJ.Reconcile(s) end)

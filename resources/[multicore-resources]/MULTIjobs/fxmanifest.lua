@@ -7,7 +7,7 @@ lua54 'yes'
 name 'MULTIjobs'
 author 'RINGO (RINGOscripting)'    -- founder of MULTIcore
 description 'MULTIcore jobs and gangs: job centre, multi-job, boss menu, gang menu, duty. GPL v3.'
-version '0.1.0'
+version '0.2.0'
 
 -- MULTIjobs stands in for these three RSG v2 resources (see README "RSG compatibility").
 -- Do not run rsg-bossmenu, rsg-gangmenu or rsg-multijob on the same server.

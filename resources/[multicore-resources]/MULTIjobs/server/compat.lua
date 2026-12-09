@@ -265,6 +265,14 @@ local function addHeld(identifier, job, grade, bypassMax)
     return true, nil
 end
 
+-- the saved `job` column of a character dropped to unemployed
+local function unemployedJson()
+    local def = RSGCore.Shared.Jobs.unemployed
+    local g = def and def.grades['0'] or {}
+    return json.encode({ name = 'unemployed', label = def and def.label or 'Civilian', type = 'none', onduty = true, payment = g.payment or 0,
+        isboss = false, grade = { name = g.name or 'Unemployed', level = 0, payment = g.payment or 0, isboss = false } })
+end
+
 --- rsg-multijob RemoveJob(identifier, job) -> ok, reason
 local function removeHeld(identifier, job)
     if type(job) ~= 'string' then return false, 'invalid_job' end
@@ -288,11 +296,8 @@ local function removeHeld(identifier, job)
     held[job] = nil
     local cols, vals = { '`metadata` = ?' }, { json.encode(md) }
     if active.name == job then
-        local def = RSGCore.Shared.Jobs.unemployed
-        local g = def and def.grades['0'] or {}
         cols[#cols + 1] = '`job` = ?'
-        vals[#vals + 1] = json.encode({ name = 'unemployed', label = def and def.label or 'Civilian', type = 'none', onduty = true, payment = g.payment or 0,
-            isboss = false, grade = { name = g.name or 'Unemployed', level = 0, payment = g.payment or 0, isboss = false } })
+        vals[#vals + 1] = unemployedJson()
     end
     vals[#vals + 1] = cid
     MySQL.update.await(('UPDATE `players` SET %s WHERE `citizenid` = ?'):format(table.concat(cols, ', ')), vals)
@@ -317,6 +322,215 @@ exportAs('rsg-multijob', 'AddJobToPlayer', function(cid, job, grade) return addH
 exports('AddJob', addHeld)
 exports('RemoveJob', removeHeld)
 exports('GetJobs', getJobs)
+
+---------------------------------
+-- RSG v3: rsg-core 3.x has the multi-job built in and answers these under rsg-core
+-- (exports['rsg-core']:AddPlayerJob ...). Names, arguments and results follow
+-- rsg-core 3.8.1's server/multijob (GPL v3); the work is done by the functions above.
+-- identifier = server id (online) or citizenid (online or offline).
+-- They are MULTIjobs exports too (MULTIcore's RSGCore.Functions.AddPlayerJob ... call them).
+---------------------------------
+local function countOf(t)
+    local n = 0
+    for _ in pairs(t or {}) do n = n + 1 end
+    return n
+end
+
+-- a job a character may hold in the list
+local function holdable(job)
+    return type(job) == 'string' and job ~= 'unemployed' and not Config.MultiJob.NotListed[job] and RSGCore.Shared.Jobs[job] ~= nil
+end
+
+local function maxOf(P)
+    return P and MJ.MaxJobs(P.PlayerData.source) or Config.MultiJob.FallbackMaxJobs
+end
+
+--- AddPlayerJob(identifier, job, grade, bypassMax?) -> ok, reason
+--- 'invalid_job' | 'invalid_grade' | 'player_not_found' | 'max_jobs'. Re-grades a job already held.
+local function addPlayerJob(identifier, job, grade, bypassMax)
+    if job == 'unemployed' then return false, 'invalid_job' end
+    return addHeld(identifier, job, grade, bypassMax == true)
+end
+
+--- RemovePlayerJob(identifier, job) -> ok, reason   'invalid_job' | 'player_not_found' | 'job_not_held'
+local function removePlayerJob(identifier, job)
+    if type(job) ~= 'string' or job == '' then return false, 'invalid_job' end
+    return removeHeld(identifier, job)
+end
+
+--- HasPlayerJob(identifier, job) -> held, grade
+local function hasPlayerJob(identifier, job)
+    if type(job) ~= 'string' then return false, nil end
+    local cid = resolve(identifier)
+    if not cid then return false, nil end
+    local held = heldByCid(cid)
+    local h = held and held[job]
+    if not h then return false, nil end
+    return true, tonumber(h.grade) or 0
+end
+
+--- CanTakePlayerJob(identifier, job, bypassMax?) -> ok, reason
+--- 'invalid_job' | 'player_not_found' | 'already_held' | 'max_jobs'
+local function canTakePlayerJob(identifier, job, bypassMax)
+    if not holdable(job) then return false, 'invalid_job' end
+    local cid = resolve(identifier)
+    if not cid then return false, 'player_not_found' end
+    local held, P = heldByCid(cid)
+    if not held then return false, 'player_not_found' end
+    if held[job] then return false, 'already_held' end
+    if not bypassMax and countOf(held) >= maxOf(P) then return false, 'max_jobs' end
+    return true, nil
+end
+
+--- GetPlayerJobCount(identifier) -> count, max
+local function getPlayerJobCount(identifier)
+    local cid = resolve(identifier)
+    local held, P
+    if cid then held, P = heldByCid(cid) end
+    return held and countOf(held) or 0, maxOf(P)
+end
+
+-- job definitions: checked as rsg-core 3.8.1 checks them (same adm_err_* keys)
+local MAX_GRADES, MAX_PAYMENT = 25, 1000000
+
+local function trim(s)
+    if type(s) ~= 'string' then return '' end
+    return (s:gsub('^%s+', ''):gsub('%s+$', ''))
+end
+
+local function cleanJob(input)
+    if type(input) ~= 'table' then return nil, 'adm_err_invalid' end
+    local name = trim(input.name):lower()
+    if #name < 2 or #name > 50 or not name:match('^[a-z0-9_]+$') then return nil, 'adm_err_name' end
+    local label = trim(input.label)
+    if label == '' or #label > 100 then return nil, 'adm_err_label' end
+    local jtype = trim(input.type)
+    if #jtype > 50 or (jtype ~= '' and not jtype:match('^[%w_%-]+$')) then return nil, 'adm_err_type' end
+    local icon = trim(input.icon)
+    if #icon > 100 or not icon:match('^[%w%s%-]*$') then return nil, 'adm_err_icon' end
+    if type(input.grades) ~= 'table' then return nil, 'adm_err_grades' end
+
+    -- grades as an array (index 1 = grade 0) or keyed '0', '1', ... with no gaps
+    local byLevel, n = {}, 0
+    if input.grades[1] ~= nil then
+        for i, g in ipairs(input.grades) do
+            byLevel[i - 1] = g
+            n = n + 1
+        end
+    else
+        for k, g in pairs(input.grades) do
+            local lvl = tonumber(k)
+            if not lvl or lvl ~= math.floor(lvl) or lvl < 0 then return nil, 'adm_err_grades' end
+            byLevel[lvl] = g
+            n = n + 1
+        end
+    end
+    if n < 1 or n > MAX_GRADES then return nil, 'adm_err_grades' end
+
+    local grades = {}
+    for lvl = 0, n - 1 do
+        local g = byLevel[lvl]
+        if type(g) ~= 'table' then return nil, 'adm_err_grades' end
+        local gname = trim(g.name)
+        if gname == '' or #gname > 50 then return nil, 'adm_err_grade_name' end
+        local pay = tonumber(g.payment) or 0
+        if pay ~= pay or pay < 0 or pay > MAX_PAYMENT then return nil, 'adm_err_payment' end
+        grades[tostring(lvl)] = { name = gname, payment = pay, isboss = (g.isboss == true or g.isboss == 1) or nil }
+    end
+
+    return {
+        name = name,
+        label = label,
+        type = jtype ~= '' and jtype or nil,
+        icon = icon ~= '' and icon or nil,
+        defaultDuty = input.defaultDuty == true or input.defaultDuty == 1,
+        offDutyPay = input.offDutyPay == true or input.offDutyPay == 1,
+        grades = grades,
+    }, nil
+end
+
+--- SaveJobDefinition(def) -> def, err   creates or updates a job in RSGCore.Shared.Jobs (synced to
+--- every client). Lasts until the next restart: jobs to keep belong in MULTIcore's shared/jobs.lua.
+local function saveJobDefinition(input)
+    if not MJ.TablesReady then return nil, 'not_loaded' end
+    local def, err = cleanJob(input)
+    if not def then return nil, err end
+    local job = {
+        name = def.name, label = def.label, type = def.type, icon = def.icon,
+        defaultDuty = def.defaultDuty, offDutyPay = def.offDutyPay, grades = def.grades,
+    }
+    local ok
+    if RSGCore.Shared.Jobs[def.name] then
+        ok = RSGCore.Functions.UpdateJob(def.name, job)
+    else
+        ok = RSGCore.Functions.AddJob(def.name, job)
+    end
+    if not ok then return nil, 'adm_err_invalid' end
+    print(('[MULTIjobs] saved job "%s" via %s'):format(def.name, GetInvokingResource() or GetCurrentResourceName()))
+    return def, nil
+end
+
+--- DeleteJobDefinition(name) -> ok, err, holders   removes a job; whoever holds it (online or
+--- offline) drops it, and anyone working it becomes unemployed.
+local function deleteJobDefinition(name)
+    if not MJ.TablesReady then return false, 'not_loaded', 0 end
+    if type(name) ~= 'string' then return false, 'adm_err_missing', 0 end
+    if name == 'unemployed' then return false, 'adm_err_unemployed', 0 end
+    if not RSGCore.Shared.Jobs[name] then return false, 'adm_err_missing', 0 end
+
+    local holders, online = 0, {}
+    for _, src in ipairs(RSGCore.Functions.GetPlayers() or {}) do
+        local P = RSGCore.Functions.GetPlayer(src)
+        if P then
+            online[#online + 1] = P.PlayerData.citizenid
+            local v = P.PlayerData.metadata.vorp
+            if (v and type(v.multijobs) == 'table' and v.multijobs[name]) or P.PlayerData.job.name == name then
+                MJ.Quit(src, name)
+                holders = holders + 1
+            end
+        end
+    end
+
+    -- offline characters working it: unemployed (their held list skips a job that no longer exists)
+    local sql = "UPDATE `players` SET `job` = ? WHERE JSON_UNQUOTE(JSON_EXTRACT(`job`, '$.name')) = ?"
+    local params = { unemployedJson(), name }
+    if #online > 0 then
+        sql = sql .. (' AND `citizenid` NOT IN (%s)'):format(('?,'):rep(#online):sub(1, -2))
+        for _, cid in ipairs(online) do params[#params + 1] = cid end
+    end
+    holders = holders + (MySQL.update.await(sql, params) or 0)
+    if Config.MultiJob.MirrorPlayerJobsTable then
+        MySQL.update.await('DELETE FROM `player_jobs` WHERE `job` = ?', { name })
+    end
+
+    RSGCore.Functions.RemoveJob(name)
+    print(('[MULTIjobs] deleted job "%s" via %s'):format(name, GetInvokingResource() or GetCurrentResourceName()))
+    return true, nil, holders
+end
+
+local v3 = {
+    AddPlayerJob = addPlayerJob,
+    RemovePlayerJob = removePlayerJob,
+    GetPlayerJobs = getJobs,
+    HasPlayerJob = hasPlayerJob,
+    CanTakePlayerJob = canTakePlayerJob,
+    GetPlayerJobCount = getPlayerJobCount,
+    GetJobDefinition = function(name) return type(name) == 'string' and RSGCore.Shared.Jobs[name] or nil end,
+    GetJobDefinitions = function() return RSGCore.Shared.Jobs end,
+    SaveJobDefinition = saveJobDefinition,
+    DeleteJobDefinition = deleteJobDefinition,
+}
+for name, fn in pairs(v3) do
+    exportAs('rsg-core', name, fn)
+    exports(name, fn)
+end
+
+-- the rsg-multijob names rsg-core 3.x keeps for older scripts
+exportAs('rsg-multijob', 'HasJob', hasPlayerJob)
+exportAs('rsg-multijob', 'CanTakeJob', canTakePlayerJob)
+exportAs('rsg-multijob', 'GetJobCount', getPlayerJobCount)
+exportAs('rsg-multijob', 'GetJobDefinition', v3.GetJobDefinition)
+exportAs('rsg-multijob', 'GetJobDefinitions', v3.GetJobDefinitions)
 
 RegisterNetEvent('rsg-multijob:server:changeJob', function(job)
     local src = source

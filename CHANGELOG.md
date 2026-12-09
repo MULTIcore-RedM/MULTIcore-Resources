@@ -2,7 +2,7 @@
 
 *MULTIcore was founded and created by RINGO (RINGOscripting).*
 
-## 2026-12-09 (latest: bank robbery, injuries, scrap yard worker, ragdoll key, needs testing)
+## 2026-12-09 (latest: bank robbery, injuries, scrap yard worker, ragdoll key, RSG v3 jobs, needs testing)
 
 **The injury, scrap yard, kitchen and ragdoll changes have not been tested in game yet. Please report anything that is off in the bug channel or a ticket.**
 
@@ -13,10 +13,23 @@
 - **MULTIcrafting 0.1.1:** every saloon kitchen line in `config/stations.lua` now shows `enabled = true`. Set it to `false` to switch that kitchen off.
 
 ### Added
+- **MULTIjobs 0.2.0:** answers RSG v3's job calls (`AddPlayerJob`, `RemovePlayerJob`, `GetPlayerJobs`, `HasPlayerJob`, `CanTakePlayerJob`, `GetPlayerJobCount`, `GetJobDefinition(s)`, `SaveJobDefinition`, `DeleteJobDefinition`), so RSG v3 scripts can use MULTIcore's jobs (with MULTIcore 0.2.0 from MULTIcore-Server).
 - **MULTIemotes 0.1.2:** a ragdoll key: press Z to fall over and lie limp, press Z again to get up. Settings in `Config.Ragdoll` (key, hold or press, cooldown).
 
 ### Update
-Replace `MULTIrobberies`, `MULTImedic`, `MULTIwagons`, `MULTIcrafting` and `MULTIemotes` in `resources/[multicore-resources]`. If you keep your own `config.lua`, add `'sr_start'` to `Config.Bank.SafeModels` and set `SpotHeight = 3.0`. Restart the server.
+Replace `MULTIrobberies`, `MULTImedic`, `MULTIwagons`, `MULTIcrafting`, `MULTIemotes` and `MULTIjobs` in `resources/[multicore-resources]`. If you keep your own `config.lua`, add `'sr_start'` to `Config.Bank.SafeModels` and set `SpotHeight = 3.0`. Restart the server.
+
+## 2026-12-09 (new player shops, poker, stagecoach and ferry, needs testing)
+
+**These scripts have not been tested in game yet. Please test them and report anything that is off in the bug channel or a ticket.**
+
+### Added
+- **MULTIbusiness 0.1.0:** player-owned shops. Buy a storefront in Valentine, Rhodes, Saint Denis, Blackwater, Strawberry or Annesburg, stock it from your satchel, set your prices and what the shop buys from other players. Customers pay into the shop's till. Hire up to 3 staff with their own rights, sell the business to another player, and pay a weekly upkeep (or the shop goes back on the market). NPC customers buy now and then, never above store prices. Admin: `/businesslist`, `/businessreset <id>`. 32 languages.
+- **MULTIpoker 0.1.0:** Texas Hold'em at the saloon poker tables in Valentine, Rhodes, La Bastille (Saint Denis), Blackwater, Tumbleweed, Old Light (Van Horn) and Annesburg. 2 to 6 players, buy in with cash, side pots, 30-second turns. Chips go back to cash when you leave, disconnect or the server restarts. 32 languages.
+- **MULTItravel 0.1.0:** stagecoach rides between nine towns: pay the coach agent and ride with an NPC driver, or press J to skip the ride. And the ferry Blackwater - Rhodes - Saint Denis and back on a timetable, with a 5-minute stop at Rhodes. Admin: `/travelpos` prints your spot for the config. 32 languages.
+
+### Update
+Copy `MULTIbusiness`, `MULTIpoker` and `MULTItravel` into `resources/[multicore-resources]` and add their `ensure` lines from MULTIcore-Server's `server.cfg.example` (after `MULTIrobberies`). Each makes its own database tables on the first start. Restart the server.
 
 ## 2026-12-07 (later: canteens at water pumps, needs testing)
 

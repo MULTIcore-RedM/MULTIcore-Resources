@@ -117,6 +117,9 @@ Client: `exports.MULTIjobs:Open('centre' | 'myjobs' | 'boss' | 'gang', tab)`.
 | `rsg-multijob:client:openmenu`, `rsg-multijob:client:refreshJobs` | client events | My jobs |
 | `player_jobs` table | SQL | kept in step; rows deleted by other scripts (e.g. rsg-mdt) while a character is offline are taken over at login |
 | `/removejob` | admin command | |
+| `exports['rsg-core']:AddPlayerJob / RemovePlayerJob / GetPlayerJobs / HasPlayerJob / CanTakePlayerJob / GetPlayerJobCount` | export (RSG v3) | the held list, RSG v3 names and returns; also `RSGCore.Functions.*` and `exports['rsg-multijob']:HasJob / CanTakeJob / GetJobCount` |
+| `exports['rsg-core']:GetJobDefinition(s) / SaveJobDefinition / DeleteJobDefinition` | export (RSG v3) | jobs in `RSGCore.Shared.Jobs`; a saved job lasts until the next restart (keep jobs in MULTIcore's `shared/jobs.lua`) |
+| `rsg-multijob:server:jobsLoaded` | server event (RSG v3) | fired once MULTIjobs is ready |
 
 VORP: `character.setJob / setJobGrade / setJobLabel / setMultiJob / removeMultiJob / multiJobs / getMultiJobsCount` (MULTIcore's VORP face) work on the same data; `vorp:playerJobChange` and `vorp:playerJobGradeChange` fire for every change made in these menus.
 

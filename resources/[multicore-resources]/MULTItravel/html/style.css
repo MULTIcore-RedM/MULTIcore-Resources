@@ -1,0 +1,112 @@
+/* MULTItravel screens (GPL v3, part of MULTIcore by RINGO (RINGOscripting)).
+   The base-game look from MULTIcore's theme, like MULTIstores: a black column
+   on the left, white lettering, the selected row framed in white.
+   Restyle in custom.css. */
+
+html, body { margin: 0; padding: 0; width: 100%; height: 100%; background: transparent; overflow: hidden; user-select: none; }
+
+.mt-screen { position: fixed; inset: 0; }
+
+/* the column */
+.mt-col {
+    position: absolute; left: 5vw; top: 6vh; bottom: 10vh;
+    width: calc(470px * var(--mc-scale));
+    display: flex; flex-direction: column;
+    padding: 22px 22px 16px;
+}
+.mt-head { text-align: center; }
+.mt-head .mc-subtitle { margin-bottom: 2px; }
+.mt-head .mc-title { white-space: nowrap; overflow: hidden; }
+.mt-cash {
+    display: flex; justify-content: center; align-items: baseline; gap: 8px; margin-top: 6px;
+    font-family: var(--mc-font-ui); font-size: var(--mc-size-small); text-transform: uppercase;
+    letter-spacing: 0.06em; color: var(--mc-ink-dim);
+}
+.mt-cash .mc-money { font-size: calc(20px * var(--mc-scale)); color: var(--mc-ink); }
+
+.mt-section {
+    margin: 12px 0 6px; font-family: var(--mc-font-ui); font-size: var(--mc-size-small);
+    text-transform: uppercase; letter-spacing: 0.12em; color: var(--mc-ink-dim);
+    display: flex; align-items: center; gap: 10px;
+}
+.mt-section::before, .mt-section::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, transparent, var(--mc-line-strong), transparent); }
+
+/* the ferry: where it is, the timetable, your ticket */
+.mt-where { margin-top: 10px; text-align: center; color: var(--mc-ink); font-size: var(--mc-size-small); min-height: 2.6em; }
+.mt-times { display: flex; flex-direction: column; gap: 2px; }
+.mt-time {
+    display: flex; justify-content: space-between; padding: 3px 10px;
+    font-family: var(--mc-font-ui); font-size: var(--mc-size-small); letter-spacing: 0.04em; color: var(--mc-ink);
+}
+.mt-time .mt-in { color: var(--mc-ink-dim); font-variant-numeric: tabular-nums; }
+.mt-ticket {
+    display: flex; align-items: center; gap: 10px; margin-top: 10px; padding: 8px 10px;
+    border: 1px solid var(--mc-line-strong);
+}
+.mt-ticket-text { flex: 1; min-width: 0; }
+.mt-ticket-name { font-family: var(--mc-font-ui); font-weight: 500; font-size: var(--mc-size-ui); text-transform: uppercase; letter-spacing: 0.04em; }
+.mt-ticket-sub { color: var(--mc-ink-dim); font-size: var(--mc-size-small); }
+
+/* destination rows (the theme's .mc-row gives the black row and the white frame when selected) */
+.mt-list { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 2px; padding-right: 6px; }
+.mc-row.mt-row {
+    display: grid; grid-template-columns: 1fr auto;
+    gap: 12px; padding: 8px 12px; min-height: calc(48px * var(--mc-scale)); align-items: center;
+}
+.mt-text { min-width: 0; }
+.mt-label { font-family: var(--mc-font-ui); font-weight: 500; font-size: var(--mc-size-ui); color: var(--mc-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mt-sub { font-family: var(--mc-font-body); font-size: var(--mc-size-small); color: var(--mc-ink-dim); font-style: italic; }
+.mt-price { font-size: calc(21px * var(--mc-scale)); text-align: right; }
+.mt-row.cant .mt-price { color: var(--mc-red); }
+.mt-empty { padding: 24px 10px; text-align: center; color: var(--mc-ink-dim); font-family: var(--mc-font-hand); font-style: italic; }
+
+/* the selected destination */
+.mt-detail { padding-top: 2px; }
+.mt-detail .mc-rule { margin: 8px 0 8px; }
+.mt-dname { font-family: var(--mc-font-ui); font-weight: 500; font-size: var(--mc-size-heading); text-transform: uppercase; letter-spacing: 0.05em; }
+.mt-dnote { color: var(--mc-ink-dim); font-size: var(--mc-size-small); min-height: 1.3em; margin: 2px 0 6px; }
+.mt-line {
+    display: flex; justify-content: space-between; align-items: center; margin: 4px 0;
+    font-family: var(--mc-font-ui); font-size: var(--mc-size-small); text-transform: uppercase; letter-spacing: 0.05em; color: var(--mc-ink-dim);
+}
+.mt-total .mc-money { font-size: calc(26px * var(--mc-scale)); }
+.mt-total.cant .mc-money { color: var(--mc-red); }
+.mt-act { display: flex; align-items: center; justify-content: flex-end; gap: 12px; margin-top: 8px; }
+.mt-cant { color: var(--mc-red); font-family: var(--mc-font-ui); font-size: var(--mc-size-small); text-transform: uppercase; letter-spacing: 0.05em; margin-right: auto; }
+.mt-go { min-width: 150px; }
+.mt-detail.none .mt-line, .mt-detail.none .mt-act { visibility: hidden; }
+
+.mt-prompts { position: absolute; left: 5vw; bottom: 4vh; }
+
+/* on the coach: a small card at the bottom */
+.mt-ride {
+    position: fixed; left: 50%; bottom: 6vh; transform: translateX(-50%);
+    min-width: calc(320px * var(--mc-scale)); padding: 10px 22px 12px; text-align: center;
+}
+.mt-ride-title { font-family: var(--mc-font-ui); font-weight: 500; font-size: var(--mc-size-heading); text-transform: uppercase; letter-spacing: 0.06em; }
+.mt-ride-sub { color: var(--mc-ink-dim); font-size: var(--mc-size-small); margin-top: 2px; }
+.mt-ride-skip {
+    display: flex; justify-content: center; align-items: center; gap: 8px; margin-top: 8px;
+    font-family: var(--mc-font-ui); font-size: var(--mc-size-small); text-transform: uppercase; letter-spacing: 0.06em;
+}
+
+/* on the ferry: the black travel card */
+.mt-travel { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: #000; }
+.mt-travel-card { width: calc(460px * var(--mc-scale)); text-align: center; }
+.mt-travel-title { font-family: var(--mc-font-title); font-size: var(--mc-size-title); color: var(--mc-ink); text-shadow: var(--mc-text-shadow); margin-top: 4px; }
+.mt-bar {
+    height: 8px; margin: 14px 0 8px; background: rgba(0, 0, 0, 0.45);
+    border: 1px solid var(--mc-line-strong); border-radius: 4px; overflow: hidden;
+    box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.8);
+}
+.mt-bar-fill { height: 100%; width: 0; background: linear-gradient(90deg, #7fcf82, #6fbf73); border-radius: 4px 0 0 4px; transition: width 0.35s ease; }
+.mt-travel-left { color: var(--mc-ink-dim); font-size: var(--mc-size-small); }
+
+/* near a dock: one line at the top */
+.mt-countdown {
+    position: fixed; top: 4vh; left: 50%; transform: translateX(-50%);
+    padding: 6px 18px; background: rgba(0, 0, 0, var(--mc-panel, 0.82));
+    border: 1px solid var(--mc-line); font-family: var(--mc-font-ui); font-size: var(--mc-size-ui);
+    letter-spacing: 0.05em; color: var(--mc-ink); text-shadow: var(--mc-text-shadow); white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}

@@ -1,0 +1,8 @@
+/* ============================================================
+   MULTIpoker: your own styles (loaded last, after the theme and style.css)
+   Empty on purpose. Examples:
+
+   :root { --mp-felt-a: #3a1d1d; --mp-felt-b: #1a0b0b; }   red felt
+   .mp-felt-wrap { top: 2vh; }                          table higher up
+   .mp-prompts { display: none; }                       hide the key prompts
+   ============================================================ */

@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>MULTItravel</title>
+    <link rel="stylesheet" href="nui://MULTIcore/html/theme/multi.css">
+    <script src="nui://MULTIcore/html/theme/preset.js"></script>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="custom.css">
+</head>
+<body>
+<!-- MULTItravel screens (GPL v3, part of MULTIcore by RINGO (RINGOscripting)).
+     Every visible word comes from the locale table Lua sends (data-l = key). -->
+<div id="app" class="mc-root">
+
+    <!-- the ticket screen (coach stop or ferry dock) -->
+    <div id="screen" class="mt-screen mc-hidden">
+        <section class="mc-panel mt-col mc-fade">
+            <img class="mc-brand mc-brand-above" src="nui://MULTIcore/html/theme/img/mc-mark.png" alt="">
+            <header class="mt-head">
+                <div class="mc-subtitle" id="kind"></div>
+                <h1 class="mc-title" id="title"></h1>
+                <div class="mt-cash"><span data-l="ui_cash"></span><span class="mc-money" id="cash"></span></div>
+            </header>
+
+            <div id="ferryInfo" class="mt-ferry mc-hidden">
+                <div class="mt-where mc-hand" id="where"></div>
+                <div class="mt-section" data-l="ui_timetable"></div>
+                <div class="mt-times" id="times"></div>
+                <div class="mt-ticket mc-hidden" id="ticket">
+                    <div class="mt-ticket-text">
+                        <div class="mt-ticket-name" id="tName"></div>
+                        <div class="mt-ticket-sub mc-hand" id="tSub"></div>
+                    </div>
+                    <button class="mc-btn small" id="tBack" type="button" data-l="ui_give_back"></button>
+                </div>
+            </div>
+
+            <div class="mt-section" data-l="ui_destinations"></div>
+            <div class="mt-list mc-scroll" id="list"></div>
+
+            <footer class="mt-detail" id="detail">
+                <hr class="mc-rule">
+                <div class="mt-dname" id="dName"></div>
+                <div class="mt-dnote mc-hand" id="dNote"></div>
+                <div class="mt-line mt-total" id="dTotalLine"><span data-l="ui_fare"></span><span class="mc-money" id="dPrice"></span></div>
+                <div class="mt-act">
+                    <span class="mt-cant mc-hidden" id="dCant"></span>
+                    <button class="mc-btn primary mt-go" id="dGo" type="button" data-l="ui_buy"></button>
+                </div>
+            </footer>
+        </section>
+
+        <div class="mc-prompts mt-prompts">
+            <span><span class="mc-key">Enter</span><span data-l="ui_buy"></span></span>
+            <span><span class="mc-key">&#8597;</span><span data-l="ui_select"></span></span>
+            <span><span class="mc-key">Esc</span><span data-l="ui_close"></span></span>
+        </div>
+    </div>
+
+    <!-- on the coach -->
+    <div id="ride" class="mc-panel mt-ride mc-hidden">
+        <div class="mc-subtitle" data-l="ui_coach"></div>
+        <div class="mt-ride-title" id="rTitle"></div>
+        <div class="mt-ride-sub mc-hand" id="rSub"></div>
+        <div class="mt-ride-skip mc-hidden" id="rSkip"><span class="mc-key" id="rKey"></span><span data-l="ui_ride_skip"></span></div>
+    </div>
+
+    <!-- on the ferry: the screen is black, this card is all there is -->
+    <div id="travel" class="mt-travel mc-hidden">
+        <div class="mt-travel-card">
+            <div class="mc-subtitle" data-l="ui_ferry"></div>
+            <div class="mt-travel-title" id="vTitle"></div>
+            <hr class="mc-rule">
+            <div class="mt-bar"><div class="mt-bar-fill" id="vFill"></div></div>
+            <div class="mt-travel-left mc-hand" id="vLeft"></div>
+        </div>
+    </div>
+
+    <!-- near a dock -->
+    <div id="countdown" class="mt-countdown mc-hidden"></div>
+</div>
+<script src="app.js"></script>
+</body>
+</html>

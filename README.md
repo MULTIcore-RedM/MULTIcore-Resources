@@ -46,6 +46,9 @@ To add these by hand to a server you set up yourself: copy `resources/[multicore
 | MULTIvendor | Vendor NPCs who buy goods from your satchel |
 | MULTIwagons | Owned wagons |
 | MULTIrobberies | Store tills and bank vaults: lockpick, pipe charge, safes |
+| MULTIbusiness | Player-owned shops: buy a storefront, stock it from your satchel, set prices and buy orders, till, staff, weekly upkeep |
+| MULTIpoker | Texas Hold'em at saloon tables, 2 to 6 players, played for cash |
+| MULTItravel | Stagecoach rides between towns, and the ferry Blackwater - Rhodes - Saint Denis with a 5-minute stop at Rhodes |
 
 ## resources/[multicore-addons]
 
