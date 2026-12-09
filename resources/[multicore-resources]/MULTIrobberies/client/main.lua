@@ -324,7 +324,7 @@ local function safeSpots(b)
         dir = len > 0.1 and dir / len or vector3(0.0, 0.0, 0.0)
     end
     -- the door's position is its foot: chest height, inside the vault
-    list[1] = { coords = c + dir * 2.0 + vector3(0.0, 0.0, Config.Bank.SpotHeight or 1.0), index = nil }   -- nil: the next safe not yet emptied
+    list[1] = { coords = c + dir * 2.0 + vector3(0.0, 0.0, Config.Bank.SpotHeight or 3.0), index = nil }   -- nil: the next safe not yet emptied
     return list
 end
 

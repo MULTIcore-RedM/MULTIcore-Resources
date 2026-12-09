@@ -2,6 +2,14 @@
 
 *MULTIcore was founded and created by RINGO (RINGOscripting).*
 
+## 2026-12-09 (latest: bank robbery fix)
+
+### Fixed
+- **MULTIrobberies 0.2.2:** the bank robbery could not be started at some vaults. The vault safe model `sr_start` was missing from `Config.Bank.SafeModels`, and a safe spot found without a safe prop sat too low (`SpotHeight` is now 3.0, was 1.0). Thanks to the server owner who reported it.
+
+### Update
+Replace `MULTIrobberies` in `resources/[multicore-resources]`. If you keep your own `config.lua`, add `'sr_start'` to `Config.Bank.SafeModels` and set `SpotHeight = 3.0`. Restart the server.
+
 ## 2026-12-07 (later: canteens at water pumps, needs testing)
 
 **These changes have not been tested in game yet. Please test them again and report anything that is off in the bug channel or a ticket.**
