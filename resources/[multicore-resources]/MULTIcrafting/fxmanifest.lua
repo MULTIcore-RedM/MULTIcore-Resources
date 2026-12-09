@@ -6,7 +6,7 @@ lua54 'yes'
 name 'MULTIcrafting'
 author 'RINGO (RINGOscripting)'    -- founder of MULTIcore
 description 'MULTIcore basic crafting: campfires, kitchens, workbenches and hand crafting from the satchel. GPL v3.'
-version '0.1.0'
+version '0.1.1'
 license 'GPL-3.0'
 
 ui_page 'html/index.html'

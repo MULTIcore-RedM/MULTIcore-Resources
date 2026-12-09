@@ -7,7 +7,7 @@ lua54 'yes'
 name 'MULTIemotes'
 author 'RINGO (RINGOscripting)'    -- founder of MULTIcore
 description 'MULTIcore emotes: emote menu (game emotes, scenarios, animations), favourites, walk styles. GPL v3.'
-version '0.1.1'
+version '0.1.2'
 
 -- MULTIemotes stands in for RSG v2's rsg-animations (see README "rsg-animations compatibility").
 -- Do not run rsg-animations on the same server.
@@ -25,6 +25,7 @@ shared_scripts {
 client_scripts {
     'client/main.lua',
     'client/gestures.lua',
+    'client/ragdoll.lua',
     'client/walk.lua',
     'client/menu.lua',
     'client/compat.lua',

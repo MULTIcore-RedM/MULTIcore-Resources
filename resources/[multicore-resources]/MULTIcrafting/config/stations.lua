@@ -16,14 +16,14 @@
 -- ============================================================
 
 Config.Stations = {
-    -- saloon kitchens
-    { id = 'kitchen_valentine',  type = 'cooking', coords = vector3(-313.44, 806.14, 118.98) },
-    { id = 'kitchen_rhodes',     type = 'cooking', coords = vector3(1340.25, -1374.71, 80.48) },
-    { id = 'kitchen_bastille',   type = 'cooking', coords = vector3(2639.87, -1226.13, 53.38) },
-    { id = 'kitchen_blackwater', type = 'cooking', coords = vector3(-817.69, -1319.29, 43.68) },
-    { id = 'kitchen_tumbleweed', type = 'cooking', coords = vector3(-5518.50, -2906.52, -1.75) },
-    { id = 'kitchen_annesburg',  type = 'cooking', coords = vector3(2964.36, 1358.28, 44.86) },
-    { id = 'kitchen_oldlight',   type = 'cooking', coords = vector3(2948.17, 528.08, 45.34) },
+    -- saloon kitchens (enabled = false switches one off)
+    { id = 'kitchen_valentine',  type = 'cooking', coords = vector3(-313.44, 806.14, 118.98), enabled = true },
+    { id = 'kitchen_rhodes',     type = 'cooking', coords = vector3(1340.25, -1374.71, 80.48), enabled = true },
+    { id = 'kitchen_bastille',   type = 'cooking', coords = vector3(2639.87, -1226.13, 53.38), enabled = true },
+    { id = 'kitchen_blackwater', type = 'cooking', coords = vector3(-817.69, -1319.29, 43.68), enabled = true },
+    { id = 'kitchen_tumbleweed', type = 'cooking', coords = vector3(-5518.50, -2906.52, -1.75), enabled = true },
+    { id = 'kitchen_annesburg',  type = 'cooking', coords = vector3(2964.36, 1358.28, 44.86), enabled = true },
+    { id = 'kitchen_oldlight',   type = 'cooking', coords = vector3(2948.17, 528.08, 45.34), enabled = true },
 
     -- gunsmith benches (the recipes there are for the gunsmith job; set job = 'gunsmith' to lock the bench itself)
     { id = 'bench_gunsmith_valentine',  type = 'gunsmith', coords = vector3(-281.17, 778.94, 119.50) },

@@ -215,8 +215,12 @@ Config.Injuries = {
         bleeding = 0.2,             -- broken -> bleeding
     },
     DeathInjuries = true,           -- give random injuries on death (cleared by respawn or a medic revive)
-    LimpOnLegs = true,              -- an injured / broken leg makes the player walk only
+    LimpOnLegs = true,              -- an injured / broken leg makes the player limp and walk only
     LimpMaxMoveBlend = 1.0,         -- top move speed while limping (1 = walk, 2 = run, 3 = sprint)
+    LimpWalkStyle = 'injured_general', -- walk style while limping (game loco name, also MULTIemotes' "injured" style;
+                                    -- other players see it too); '' = no limp animation, only the speed cap
+    LimpReapplyMs = 3000,           -- put the walk style on again this often (a ragdoll, respawn or look reload resets it)
+    ArmAimShake = 0.4,              -- shaky aim (HAND_SHAKE camera shake) while aiming with a broken or bleeding arm; 0 = off
     BleedDamage = 5,                -- health lost per bleed tick
     BleedInterval = 10,             -- seconds between bleed ticks
     Parts = { 'head', 'torso', 'left_arm', 'right_arm', 'left_leg', 'right_leg' }, -- rsg-medic body part names

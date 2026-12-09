@@ -49,6 +49,16 @@ Config.Point = {
     Flag = 31,
 }
 
+-- ragdoll key (client/ragdoll.lua): fall over and lie limp. Not while mounted, in a wagon, swimming,
+-- cuffed, hogtied, dead or in an emote.
+Config.Ragdoll = {
+    Enabled = true,                 -- false = no ragdoll key
+    Key = 'Z',                      -- default 'Z' (name from MULTIcore's shared/keybinds.lua or a control hash)
+    Hold = false,                   -- false = press to fall over, press again to get up; true = stay down while the key is held
+    CooldownMs = 1000,              -- wait after getting up before the player can fall over again (ms)
+    Holster = true,                 -- put the weapon away when falling over
+}
+
 ---------------------------------
 -- when emotes may be played
 ---------------------------------

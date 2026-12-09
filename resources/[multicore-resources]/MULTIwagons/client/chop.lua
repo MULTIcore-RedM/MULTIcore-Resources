@@ -12,6 +12,8 @@ MWC.ChopBusy = false
 
 local chopBlips = {}
 local zones, prompts = {}, {}
+local chopPeds = {}      -- [location index] = scrap worker ped
+local interactMode = nil
 
 local function ChopDebug(...)
     if Config.Chop.Debug then print('[MULTIwagons:chop]', ...) end
@@ -231,21 +233,96 @@ if Config.Chop.Debug then
     end, false)
 end
 
+local function chopOption(i)
+    return {
+        name = 'multiwagons_chop_' .. i, label = _L('chop_prompt'), icon = 'fa-solid fa-hammer',
+        distance = Config.TargetDistance + 1.0,
+        canInteract = function() return not MWC.ChopBusy end,
+        onSelect = useChopShop,
+    }
+end
+
+-- ---------------------------------------------------------------
+-- scrap worker (same as the dealer clerks in client/dealers.lua)
+-- ---------------------------------------------------------------
+
+local function fadeOutAndDeleteChopPed(ped)
+    if not ped or not DoesEntityExist(ped) then return end
+    CreateThread(function()
+        for i = 255, 0, -51 do
+            Wait(50)
+            SetEntityAlpha(ped, i, false)
+        end
+        SetEntityAsMissionEntity(ped, true, true)
+        DeletePed(ped)
+    end)
+end
+
+local function spawnChopPed(npcModel, coords, i)
+    if not lib.requestModel(npcModel, 5000) then
+        ChopDebug('could not load the scrap worker model ' .. tostring(npcModel))
+        return nil
+    end
+    local ped = CreatePed(npcModel, coords.x, coords.y, coords.z - 1.0, coords.w, false, false, 0, 0)
+    if not ped or ped == 0 then
+        SetModelAsNoLongerNeeded(npcModel)
+        return nil
+    end
+    SetEntityAlpha(ped, 0, false)
+    SetRandomOutfitVariation(ped, true)
+    PlaceEntityOnGroundProperly(ped, true)
+    SetEntityInvincible(ped, true)
+    FreezeEntityPosition(ped, true)
+    SetBlockingOfNonTemporaryEvents(ped, true)
+    SetPedCanBeTargetted(ped, false)
+
+    CreateThread(function()
+        for a = 0, 255, 51 do
+            Wait(50)
+            SetEntityAlpha(ped, a, false)
+        end
+    end)
+
+    if interactMode == 'target' then MCI.AddEntity(ped, { chopOption(i) }) end
+    SetModelAsNoLongerNeeded(npcModel)
+    return ped
+end
+
+for i, loc in ipairs(GetChopLocations()) do
+    if loc.npcmodel then
+        local npcCoords = loc.npccoords or vector4(loc.coords.x, loc.coords.y, loc.coords.z, 0.0)
+        lib.points.new({
+            coords = npcCoords.xyz,
+            distance = Config.Chop.NpcSpawnDistance or 50.0,
+            onEnter = function()
+                if not chopPeds[i] then
+                    chopPeds[i] = spawnChopPed(loc.npcmodel, npcCoords, i)
+                end
+            end,
+            onExit = function()
+                local ped = chopPeds[i]
+                if ped then
+                    MCI.RemoveEntity(ped)
+                    fadeOutAndDeleteChopPed(ped)
+                    chopPeds[i] = nil
+                end
+            end,
+        })
+    end
+end
+
 CreateThread(CreateChopBlips)
 
 MCI.Run(Config.Interact, function(mode)
+    interactMode = mode
     for i, loc in ipairs(GetChopLocations()) do
         local name = 'multiwagons_chop_' .. i
         if mode == 'target' then
             zones[#zones + 1] = MCI.AddZone({
                 coords = loc.coords, radius = Config.Chop.TargetRadius or 2.0,
-                options = { {
-                    name = name, label = _L('chop_prompt'), icon = 'fa-solid fa-hammer',
-                    distance = Config.TargetDistance + 1.0,
-                    canInteract = function() return not MWC.ChopBusy end,
-                    onSelect = useChopShop,
-                } },
+                options = { chopOption(i) },
             })
+            if chopPeds[i] then MCI.AddEntity(chopPeds[i], { chopOption(i) }) end
         else
             MCI.AddPrompt(name, loc.coords, Config.PromptKey, _L('chop_prompt'),
                 { type = 'client', event = 'MULTIwagons:client:useChop', args = {} }, Config.Chop.InteractDistance)
@@ -255,12 +332,18 @@ MCI.Run(Config.Interact, function(mode)
 end, function()
     for _, id in ipairs(zones) do MCI.RemoveZone(id) end
     zones = {}
+    for _, ped in pairs(chopPeds) do MCI.RemoveEntity(ped) end
     for _, name in ipairs(prompts) do MCI.RemovePrompt(name) end
     prompts = {}
+    interactMode = nil
 end)
 
 AddEventHandler('onResourceStop', function(resourceName)
     if GetCurrentResourceName() ~= resourceName then return end
+    for _, ped in pairs(chopPeds) do
+        if DoesEntityExist(ped) then DeletePed(ped) end
+    end
+    chopPeds = {}
     for _, blip in pairs(chopBlips) do
         if DoesBlipExist(blip) then RemoveBlip(blip) end
     end

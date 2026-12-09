@@ -10,7 +10,7 @@ Death, respawn and medics for MULTIcore. GPL v3. Stands in for **rsg-medic** (`p
 - **Medic revive and treatment** with an animation (scenario `WORLD_HUMAN_CROUCH_INSPECT`), through MULTItarget on players or the `/medrevive` and `/medtreat` commands. The server checks the job, duty, distance (OneSync), the patient's state and how long the action took.
 - **Admins:** MULTIadmin's revive / heal already go through MULTIcore's core revive; MULTImedic hears them and clears the death state. `/revive [id]`, `/heal [id]`, `/kill id` as rsg-medic had them.
 - **Logging out while dead** brings the player back down on the next login.
-- **Simple injuries** (off by default): big hits can hurt a body part; a hurt leg means walking only, a bleeding part costs health now and then. Medics' treatment, respawn and revive heal them.
+- **Simple injuries** (off by default): big hits can hurt a body part; a hurt leg means a limping walk (seen by other players too) and walking only, a broken arm shakes the aim, a bleeding part costs health now and then. Medics' treatment, respawn and revive heal them.
 
 ## Setup
 1. Put `MULTImedic` in `resources/[multicore]`.

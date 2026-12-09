@@ -2,13 +2,21 @@
 
 *MULTIcore was founded and created by RINGO (RINGOscripting).*
 
-## 2026-12-09 (latest: bank robbery fix)
+## 2026-12-09 (latest: bank robbery, injuries, scrap yard worker, ragdoll key, needs testing)
+
+**The injury, scrap yard, kitchen and ragdoll changes have not been tested in game yet. Please report anything that is off in the bug channel or a ticket.**
 
 ### Fixed
 - **MULTIrobberies 0.2.2:** the bank robbery could not be started at some vaults. The vault safe model `sr_start` was missing from `Config.Bank.SafeModels`, and a safe spot found without a safe prop sat too low (`SpotHeight` is now 3.0, was 1.0). Thanks to the server owner who reported it.
+- **MULTImedic 0.2.2:** a broken or hurt leg now makes the player limp (an injured walk style that other players see too), and a broken arm gives shaky aim. Stamina no longer gets stuck at about a third while a leg is hurt. Both only apply with `Config.Injuries.Enabled = true` (off by default). New options in `Config.Injuries`: `LimpWalkStyle`, `LimpReapplyMs`, `ArmAimShake`.
+- **MULTIwagons 2.1.1:** the scrap yard now has a worker NPC (he was missing).
+- **MULTIcrafting 0.1.1:** every saloon kitchen line in `config/stations.lua` now shows `enabled = true`. Set it to `false` to switch that kitchen off.
+
+### Added
+- **MULTIemotes 0.1.2:** a ragdoll key: press Z to fall over and lie limp, press Z again to get up. Settings in `Config.Ragdoll` (key, hold or press, cooldown).
 
 ### Update
-Replace `MULTIrobberies` in `resources/[multicore-resources]`. If you keep your own `config.lua`, add `'sr_start'` to `Config.Bank.SafeModels` and set `SpotHeight = 3.0`. Restart the server.
+Replace `MULTIrobberies`, `MULTImedic`, `MULTIwagons`, `MULTIcrafting` and `MULTIemotes` in `resources/[multicore-resources]`. If you keep your own `config.lua`, add `'sr_start'` to `Config.Bank.SafeModels` and set `SpotHeight = 3.0`. Restart the server.
 
 ## 2026-12-07 (later: canteens at water pumps, needs testing)
 

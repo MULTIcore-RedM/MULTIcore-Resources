@@ -799,13 +799,17 @@ Config.AnimalsStorage = {
 ---------------------------------
 Config.Chop = {
     Enabled = true,                 -- default true (false = no chop shop)
-    -- Chop shop places (own coords + blip each).
+    -- Chop shop places (own coords + blip each). npcmodel / npccoords = the scrap worker
+    -- (leave npcmodel out for no worker; npccoords left out = stands on coords).
     Locations = {
         {
             coords = vector3(1869.22, 1982.52, 246.8),
             blip = true,
+            npcmodel = `s_m_m_cghworker_01`,                    -- Model of the scrap worker
+            npccoords = vector4(1869.22, 1982.52, 246.8, 0.0),  -- Coordinates of the scrap worker (x, y, z, heading)
         },
     },
+    NpcSpawnDistance = 50.0,        -- default 50.0 (the scrap worker shows when a player is this close)
 
     InteractDistance = 10.0,        -- default 10.0 (how close to the place the prompt shows; prompt mode)
     TargetRadius = 2.0,             -- default 2.0 (size of the MULTItarget sphere on the place; target mode)

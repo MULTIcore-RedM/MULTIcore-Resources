@@ -7,7 +7,7 @@ lua54 'yes'
 name 'MULTIwagons'
 author 'Phil (original wagon script), Mack (wagon extras, liveries, cargo and lanterns); MULTIcore by RINGO (RINGOscripting)'
 description 'Owned wagons for MULTIcore: dealers with a showroom, buy / name / change / sell, call your wagon, storage, carcass storage and a chop shop.'
-version '2.1.0'
+version '2.1.1'
 license 'GPL-3.0-or-later'
 
 -- answers to the old wagon script's name (its table, events and callbacks, see server/compat.lua).
