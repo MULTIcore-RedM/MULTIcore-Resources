@@ -28,8 +28,8 @@ Locales['ja'] = {
     ['err_money'] = "金額を入力（例: 12.50）",
     ['err_no_special'] = "特殊文字は使えない",
     -- console lines for the server owner
-    ['warn_running'] = "%s が動作中 - server.cfg から \"ensure %s\" を削除してくれ。MULTIhelpers が代わりを務める。",
-    ['warn_started'] = "%s が MULTIhelpers と一緒に起動した - server.cfg から \"ensure %s\" を削除してくれ。",
+    ['warn_running'] = "%s が動作中のため、MULTIhelpers は本物のリソースに任せます。変更は不要です。",
+    ['warn_started'] = "%s が起動したため、MULTIhelpers は本物のリソースに引き渡します。変更は不要です。",
     ['callback_error'] = "コールバックエラー: %s",
     -- skill bar (syn_minigame) and QB progress bar
     ['skill_hint'] = "マークされた範囲で %s を押せ",

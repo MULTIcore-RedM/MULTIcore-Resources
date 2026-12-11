@@ -28,8 +28,8 @@ Locales['hu'] = {
     ['err_money'] = "Egy összeg, pl. 12.50",
     ['err_no_special'] = "Különleges karakterek nélkül",
     -- console lines for the server owner
-    ['warn_running'] = "%s fut - töröld az \"ensure %s\" sort a server.cfg-ből, a MULTIhelpers helyettesíti.",
-    ['warn_started'] = "%s elindult a MULTIhelpers mellett - töröld az \"ensure %s\" sort a server.cfg-ből.",
+    ['warn_running'] = "%s fut, a MULTIhelpers átengedi a valódi resource-nak. Nincs mit módosítani.",
+    ['warn_started'] = "%s elindult, a MULTIhelpers visszaadja a valódi resource-nak. Nincs mit módosítani.",
     ['callback_error'] = "callback hiba: %s",
     -- skill bar (syn_minigame) and QB progress bar
     ['skill_hint'] = "Nyomd meg: %s, a jelölt sávban",

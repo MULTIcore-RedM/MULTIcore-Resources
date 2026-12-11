@@ -2,7 +2,16 @@
 
 *MULTIcore was founded and created by RINGO (RINGOscripting).*
 
-## 2026-12-11 (latest: MULTInpcs)
+## 2026-12-11b (latest: clearer MULTIhelpers lines)
+
+### Fixed
+- **MULTIhelpers 0.2.1:** when the real `feather-menu`, `feather-progressbar`, `vorp_progressbar` or `bcc-minigames` runs (MULTIcore ships them for BCC scripts), the F8 console said to remove its `ensure` line, several times in red. Keep those lines. MULTIhelpers steps aside for the real resource, as it did before, and now prints one plain line per resource saying nothing needs changing. 32 languages.
+
+### Update
+1. Copy `MULTIhelpers` into `resources/[multicore-resources]`.
+2. Restart the server.
+
+## 2026-12-11 (MULTInpcs)
 
 **Checked on our test server (starts without errors). Not tried in game yet. Please report anything that is off in the bug channel or a ticket.**
 

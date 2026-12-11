@@ -28,8 +28,8 @@ Locales['bg'] = {
     ['err_money'] = "Сума, напр. 12.50",
     ['err_no_special'] = "Без специални знаци",
     -- console lines for the server owner
-    ['warn_running'] = "%s работи - махнете \"ensure %s\" от server.cfg, MULTIhelpers го замества.",
-    ['warn_started'] = "%s е стартиран до MULTIhelpers - махнете \"ensure %s\" от server.cfg.",
+    ['warn_running'] = "%s работи, MULTIhelpers го оставя на истинския ресурс. Няма нужда от промени.",
+    ['warn_started'] = "%s е стартиран, MULTIhelpers го връща на истинския ресурс. Няма нужда от промени.",
     ['callback_error'] = "грешка в callback: %s",
     -- skill bar (syn_minigame) and QB progress bar
     ['skill_hint'] = "Натисни %s в отбелязаната зона",

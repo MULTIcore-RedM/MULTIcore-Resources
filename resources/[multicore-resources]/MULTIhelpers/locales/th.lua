@@ -28,8 +28,8 @@ Locales['th'] = {
     ['err_money'] = "จำนวนเงิน เช่น 12.50",
     ['err_no_special'] = "ห้ามใช้อักขระพิเศษ",
     -- console lines for the server owner
-    ['warn_running'] = "%s กำลังทำงาน - ลบ \"ensure %s\" ออกจาก server.cfg เพราะ MULTIhelpers ทำหน้าที่แทนแล้ว",
-    ['warn_started'] = "%s เริ่มทำงานพร้อมกับ MULTIhelpers - ลบ \"ensure %s\" ออกจาก server.cfg",
+    ['warn_running'] = "%s กำลังทำงาน MULTIhelpers ปล่อยให้ resource ตัวจริงทำงานแทน ไม่ต้องแก้ไขอะไร",
+    ['warn_started'] = "%s เริ่มทำงานแล้ว MULTIhelpers คืนหน้าที่ให้ resource ตัวจริง ไม่ต้องแก้ไขอะไร",
     ['callback_error'] = "callback ผิดพลาด: %s",
     -- skill bar (syn_minigame) and QB progress bar
     ['skill_hint'] = "กด %s ในช่วงที่ทำเครื่องหมายไว้",

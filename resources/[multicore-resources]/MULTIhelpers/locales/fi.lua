@@ -28,8 +28,8 @@ Locales['fi'] = {
     ['err_money'] = "Summa, esim. 12.50",
     ['err_no_special'] = "Ei erikoismerkkejä",
     -- console lines for the server owner
-    ['warn_running'] = "%s on käynnissä - poista \"ensure %s\" server.cfg-tiedostosta, MULTIhelpers korvaa sen.",
-    ['warn_started'] = "%s käynnistyi MULTIhelpersin rinnalla - poista \"ensure %s\" server.cfg-tiedostosta.",
+    ['warn_running'] = "%s on käynnissä, MULTIhelpers jättää sen oikealle resurssille. Ei muutettavaa.",
+    ['warn_started'] = "%s käynnistyi, MULTIhelpers palauttaa sen oikealle resurssille. Ei muutettavaa.",
     ['callback_error'] = "callback-virhe: %s",
     -- skill bar (syn_minigame) and QB progress bar
     ['skill_hint'] = "Paina %s merkityllä alueella",

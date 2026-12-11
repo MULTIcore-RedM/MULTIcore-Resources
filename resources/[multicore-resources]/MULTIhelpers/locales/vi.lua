@@ -28,8 +28,8 @@ Locales['vi'] = {
     ['err_money'] = "Một số tiền, ví dụ 12.50",
     ['err_no_special'] = "Không dùng ký tự đặc biệt",
     -- console lines for the server owner
-    ['warn_running'] = "%s đang chạy - hãy xóa \"ensure %s\" khỏi server.cfg, MULTIhelpers sẽ thay thế nó.",
-    ['warn_started'] = "%s khởi động cùng MULTIhelpers - hãy xóa \"ensure %s\" khỏi server.cfg.",
+    ['warn_running'] = "%s đang chạy, MULTIhelpers nhường nó cho resource thật. Không cần thay đổi gì.",
+    ['warn_started'] = "%s đã khởi động, MULTIhelpers trả lại nó cho resource thật. Không cần thay đổi gì.",
     ['callback_error'] = "lỗi callback: %s",
     -- skill bar (syn_minigame) and QB progress bar
     ['skill_hint'] = "Nhấn %s trong vùng được đánh dấu",

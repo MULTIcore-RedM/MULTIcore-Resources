@@ -28,8 +28,8 @@ Locales['sk'] = {
     ['err_money'] = "Suma, napr. 12.50",
     ['err_no_special'] = "Bez špeciálnych znakov",
     -- console lines for the server owner
-    ['warn_running'] = "%s beží - odstráň \"ensure %s\" zo server.cfg, MULTIhelpers ho nahrádza.",
-    ['warn_started'] = "%s sa spustil vedľa MULTIhelpers - odstráň \"ensure %s\" zo server.cfg.",
+    ['warn_running'] = "%s beží, MULTIhelpers ho necháva skutočnému resource. Netreba nič meniť.",
+    ['warn_started'] = "%s sa spustil, MULTIhelpers ho vracia skutočnému resource. Netreba nič meniť.",
     ['callback_error'] = "chyba callbacku: %s",
     -- skill bar (syn_minigame) and QB progress bar
     ['skill_hint'] = "Stlač %s v označenej zóne",

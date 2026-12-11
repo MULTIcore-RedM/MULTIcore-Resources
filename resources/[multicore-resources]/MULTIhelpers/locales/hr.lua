@@ -28,8 +28,8 @@ Locales['hr'] = {
     ['err_money'] = "Iznos, npr. 12.50",
     ['err_no_special'] = "Bez posebnih znakova",
     -- console lines for the server owner
-    ['warn_running'] = "%s je pokrenut - ukloni \"ensure %s\" iz server.cfg, MULTIhelpers ga zamjenjuje.",
-    ['warn_started'] = "%s je pokrenut uz MULTIhelpers - ukloni \"ensure %s\" iz server.cfg.",
+    ['warn_running'] = "%s je pokrenut, MULTIhelpers ga prepušta pravom resursu. Ništa ne treba mijenjati.",
+    ['warn_started'] = "%s je pokrenut, MULTIhelpers ga vraća pravom resursu. Ništa ne treba mijenjati.",
     ['callback_error'] = "greška callbacka: %s",
     -- skill bar (syn_minigame) and QB progress bar
     ['skill_hint'] = "Pritisni %s u označenom polju",

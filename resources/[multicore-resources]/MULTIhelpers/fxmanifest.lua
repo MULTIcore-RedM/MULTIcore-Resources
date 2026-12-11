@@ -7,7 +7,7 @@ lua54 'yes'
 name 'MULTIhelpers'
 author 'RINGO (RINGOscripting)'    -- founder of MULTIcore
 description 'MULTIcore stand-ins for the menu, input, progress bar, notification and minigame helper resources scripts depend on (own code, GPL v3).'
-version '0.2.0'
+version '0.2.1'
 
 -- Scripts that list these as dependencies, or call their exports and events, find this
 -- resource instead. Do not also start the real ones (if one starts, MULTIhelpers steps aside for it).

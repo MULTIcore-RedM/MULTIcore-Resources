@@ -43,7 +43,7 @@ ensure MULTIcore
 ensure MULTIhelpers
 ```
 
-Remove the `ensure` lines of every resource in the table above. If one of them starts anyway, MULTIhelpers steps aside for that name (its exports and events) and prints a warning in F8.
+You do not need the resources in the table above. If one of them runs anyway (MULTIcore ships the real `feather-menu`, `feather-progressbar`, `vorp_progressbar` and `bcc-minigames` for BCC scripts), MULTIhelpers steps aside for that name (its exports and events) and prints one info line in the console. Nothing to change.
 
 RINGOui also stands in for `vorp_progressbar`. Run only one of the two stand-ins for it.
 

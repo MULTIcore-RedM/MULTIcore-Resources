@@ -28,8 +28,8 @@ Locales['id'] = {
     ['err_money'] = "Jumlah uang, seperti 12.50",
     ['err_no_special'] = "Tanpa karakter khusus",
     -- console lines for the server owner
-    ['warn_running'] = "%s sedang berjalan - hapus \"ensure %s\" dari server.cfg, MULTIhelpers menggantikannya.",
-    ['warn_started'] = "%s dijalankan bersama MULTIhelpers - hapus \"ensure %s\" dari server.cfg.",
+    ['warn_running'] = "%s sedang berjalan, MULTIhelpers menyerahkannya ke resource asli. Tidak ada yang perlu diubah.",
+    ['warn_started'] = "%s dijalankan, MULTIhelpers mengembalikannya ke resource asli. Tidak ada yang perlu diubah.",
     ['callback_error'] = "galat callback: %s",
     -- skill bar (syn_minigame) and QB progress bar
     ['skill_hint'] = "Tekan %s di zona yang ditandai",

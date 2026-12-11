@@ -28,8 +28,8 @@ Locales['nl'] = {
     ['err_money'] = "Een bedrag, bv. 12.50",
     ['err_no_special'] = "Geen speciale tekens",
     -- console lines for the server owner
-    ['warn_running'] = "%s draait - haal \"ensure %s\" uit server.cfg, MULTIhelpers vervangt het.",
-    ['warn_started'] = "%s is naast MULTIhelpers gestart - haal \"ensure %s\" uit server.cfg.",
+    ['warn_running'] = "%s draait, MULTIhelpers laat het aan de echte resource over. Niets te veranderen.",
+    ['warn_started'] = "%s is gestart, MULTIhelpers geeft het terug aan de echte resource. Niets te veranderen.",
     ['callback_error'] = "fout in callback: %s",
     -- skill bar (syn_minigame) and QB progress bar
     ['skill_hint'] = "Druk op %s in het gemarkeerde vak",

@@ -28,8 +28,8 @@ Locales['tr'] = {
     ['err_money'] = "Bir tutar, ör. 12.50",
     ['err_no_special'] = "Özel karakter yok",
     -- console lines for the server owner
-    ['warn_running'] = "%s çalışıyor - server.cfg dosyasından \"ensure %s\" satırını kaldırın, MULTIhelpers onun yerini tutar.",
-    ['warn_started'] = "%s, MULTIhelpers ile birlikte başlatıldı - server.cfg dosyasından \"ensure %s\" satırını kaldırın.",
+    ['warn_running'] = "%s çalışıyor, MULTIhelpers onu gerçek kaynağa bırakıyor. Değiştirilecek bir şey yok.",
+    ['warn_started'] = "%s başlatıldı, MULTIhelpers onu gerçek kaynağa geri veriyor. Değiştirilecek bir şey yok.",
     ['callback_error'] = "callback hatası: %s",
     -- skill bar (syn_minigame) and QB progress bar
     ['skill_hint'] = "İşaretli alanda %s tuşuna bas",

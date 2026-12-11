@@ -28,8 +28,8 @@ Locales['da'] = {
     ['err_money'] = "Et beløb, f.eks. 12.50",
     ['err_no_special'] = "Ingen specialtegn",
     -- console lines for the server owner
-    ['warn_running'] = "%s kører - fjern \"ensure %s\" fra server.cfg, MULTIhelpers erstatter det.",
-    ['warn_started'] = "%s startede ved siden af MULTIhelpers - fjern \"ensure %s\" fra server.cfg.",
+    ['warn_running'] = "%s kører, MULTIhelpers overlader det til den rigtige resource. Intet at ændre.",
+    ['warn_started'] = "%s startede, MULTIhelpers giver det tilbage til den rigtige resource. Intet at ændre.",
     ['callback_error'] = "callback-fejl: %s",
     -- skill bar (syn_minigame) and QB progress bar
     ['skill_hint'] = "Tryk %s i det markerede felt",

@@ -28,8 +28,8 @@ Locales['ro'] = {
     ['err_money'] = "O sumă, de ex. 12.50",
     ['err_no_special'] = "Fără caractere speciale",
     -- console lines for the server owner
-    ['warn_running'] = "%s rulează - scoate \"ensure %s\" din server.cfg, MULTIhelpers îi ține locul.",
-    ['warn_started'] = "%s a pornit lângă MULTIhelpers - scoate \"ensure %s\" din server.cfg.",
+    ['warn_running'] = "%s rulează, MULTIhelpers îl lasă resursei reale. Nimic de schimbat.",
+    ['warn_started'] = "%s a pornit, MULTIhelpers îl predă resursei reale. Nimic de schimbat.",
     ['callback_error'] = "eroare callback: %s",
     -- skill bar (syn_minigame) and QB progress bar
     ['skill_hint'] = "Apasă %s în zona marcată",

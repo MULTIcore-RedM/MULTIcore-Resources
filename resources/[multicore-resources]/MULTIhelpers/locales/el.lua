@@ -28,8 +28,8 @@ Locales['el'] = {
     ['err_money'] = "Ένα ποσό, π.χ. 12.50",
     ['err_no_special'] = "Χωρίς ειδικούς χαρακτήρες",
     -- console lines for the server owner
-    ['warn_running'] = "Το %s τρέχει - αφαίρεσε το \"ensure %s\" από το server.cfg, το MULTIhelpers το αντικαθιστά.",
-    ['warn_started'] = "Το %s ξεκίνησε μαζί με το MULTIhelpers - αφαίρεσε το \"ensure %s\" από το server.cfg.",
+    ['warn_running'] = "Το %s τρέχει, το MULTIhelpers το αφήνει στο πραγματικό resource. Δεν χρειάζεται αλλαγή.",
+    ['warn_started'] = "Το %s ξεκίνησε, το MULTIhelpers το επιστρέφει στο πραγματικό resource. Δεν χρειάζεται αλλαγή.",
     ['callback_error'] = "σφάλμα callback: %s",
     -- skill bar (syn_minigame) and QB progress bar
     ['skill_hint'] = "Πάτα %s στη σημειωμένη ζώνη",

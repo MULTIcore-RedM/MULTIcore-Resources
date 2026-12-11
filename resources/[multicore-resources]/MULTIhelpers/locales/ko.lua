@@ -28,8 +28,8 @@ Locales['ko'] = {
     ['err_money'] = "금액 (예: 12.50)",
     ['err_no_special'] = "특수 문자 사용 불가",
     -- console lines for the server owner
-    ['warn_running'] = "%s 실행 중 - server.cfg에서 \"ensure %s\"를 지우세요. MULTIhelpers가 대신합니다.",
-    ['warn_started'] = "%s이(가) MULTIhelpers와 함께 시작됨 - server.cfg에서 \"ensure %s\"를 지우세요.",
+    ['warn_running'] = "%s 실행 중 - MULTIhelpers가 실제 리소스에 맡깁니다. 바꿀 것은 없습니다.",
+    ['warn_started'] = "%s 시작됨 - MULTIhelpers가 실제 리소스에 넘겨줍니다. 바꿀 것은 없습니다.",
     ['callback_error'] = "콜백 오류: %s",
     -- skill bar (syn_minigame) and QB progress bar
     ['skill_hint'] = "표시된 구간에서 %s 키를 눌러",

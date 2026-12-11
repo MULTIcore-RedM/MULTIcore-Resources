@@ -9,6 +9,13 @@
 Helpers = Helpers or {}
 
 local registered = {}   -- [resource] = { handler, ... } so they can be dropped again
+local told = {}         -- [resource] = true once the step-aside line was printed
+
+local function tellOnce(res, key)
+    if told[res] then return end
+    told[res] = true
+    print("[MULTIhelpers] " .. _L(key, res, res))
+end
 
 local function answerAs(resourceName, exportName, fn)
     local h = AddEventHandler(('__cfx_export_%s_%s'):format(resourceName, exportName), function(setCB)
@@ -41,7 +48,7 @@ function Helpers.Export(exportName, fn, standsInFor)
     exports(exportName, fn)
     for _, res in ipairs(standsInFor or {}) do
         if realRunning(res) then
-            print('^1[MULTIhelpers] ' .. _L('warn_running', res, res) .. '^7')
+            tellOnce(res, 'warn_running')
         else
             answerAs(res, exportName, fn)
         end
@@ -53,7 +60,7 @@ end
 function Helpers.ExportAs(exportName, fn, standsInFor)
     for _, res in ipairs(standsInFor or {}) do
         if realRunning(res) then
-            print('^1[MULTIhelpers] ' .. _L('warn_running', res, res) .. '^7')
+            tellOnce(res, 'warn_running')
         else
             answerAs(res, exportName, fn)
         end
@@ -83,7 +90,8 @@ AddEventHandler(IsDuplicityVersion() and 'onServerResourceStart' or 'onClientRes
     if not list or res == GetCurrentResourceName() then return end
     for _, h in ipairs(list) do RemoveEventHandler(h) end
     registered[res] = nil
-    print('^1[MULTIhelpers] ' .. _L('warn_started', res, res) .. '^7')
+    told[res] = nil
+    tellOnce(res, 'warn_started')
 end)
 
 function Helpers.Debug(...)

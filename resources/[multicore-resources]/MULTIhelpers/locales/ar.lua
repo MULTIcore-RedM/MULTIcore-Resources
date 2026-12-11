@@ -28,8 +28,8 @@ Locales['ar'] = {
     ['err_money'] = "مبلغ، مثل 12.50",
     ['err_no_special'] = "بلا رموز خاصة",
     -- console lines for the server owner
-    ['warn_running'] = "%s يعمل - احذف \"ensure %s\" من server.cfg، فـ MULTIhelpers يحل محله.",
-    ['warn_started'] = "%s بدأ بجانب MULTIhelpers - احذف \"ensure %s\" من server.cfg.",
+    ['warn_running'] = "%s يعمل، لذا يتركه MULTIhelpers للمورد الأصلي. لا حاجة لأي تغيير.",
+    ['warn_started'] = "%s بدأ، لذا يعيده MULTIhelpers إلى المورد الأصلي. لا حاجة لأي تغيير.",
     ['callback_error'] = "خطأ في callback: %s",
     -- skill bar (syn_minigame) and QB progress bar
     ['skill_hint'] = "اضغط %s داخل المنطقة المحددة",

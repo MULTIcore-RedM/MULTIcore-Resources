@@ -28,8 +28,8 @@ Locales['zh'] = {
     ['err_money'] = "请输入金额，如 12.50",
     ['err_no_special'] = "不能有特殊字符",
     -- console lines for the server owner
-    ['warn_running'] = "%s 正在运行 - 请从 server.cfg 中删除 \"ensure %s\"，MULTIhelpers 会代替它。",
-    ['warn_started'] = "%s 与 MULTIhelpers 一起启动了 - 请从 server.cfg 中删除 \"ensure %s\"。",
+    ['warn_running'] = "%s 正在运行，MULTIhelpers 交由真正的资源处理。无需更改。",
+    ['warn_started'] = "%s 已启动，MULTIhelpers 交还给真正的资源。无需更改。",
     ['callback_error'] = "回调错误：%s",
     -- skill bar (syn_minigame) and QB progress bar
     ['skill_hint'] = "在标记区域内按 %s",
