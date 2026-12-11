@@ -2,7 +2,23 @@
 
 *MULTIcore was founded and created by RINGO (RINGOscripting).*
 
-## 2026-12-09 (latest: bank robbery, injuries, scrap yard worker, ragdoll key, RSG v3 jobs, needs testing)
+## 2026-12-11 (latest: MULTInpcs)
+
+**Checked on our test server (starts without errors). Not tried in game yet. Please report anything that is off in the bug channel or a ticket.**
+
+### Added
+- **MULTInpcs 1.0.0: put any NPC anywhere.** Add one line per NPC to `Config.Npcs` in `MULTInpcs/config.lua`: the model name (skin) and `vector4` coordinates. Optional per NPC: outfit number, a scenario (smoking, leaning, sitting ...) or a looping animation, and whether it is frozen, can be hurt or reacts to players. NPCs appear only for players who are near (`Config.SpawnDistance`), so they cost nothing elsewhere.
+  - `/npccoords` prints a ready line with your position and heading in the F8 console, to paste into the config.
+  - `/npctest <model> [outfit]` shows a model in front of you for 30 seconds (only you see it), to try it before adding it.
+  - Other scripts can add and remove NPCs with `exports.MULTInpcs:AddNpc`, `RemoveNpc` and `GetNpc` (client side).
+  - 32 languages.
+
+### Update
+1. Copy `MULTInpcs` into `resources/[multicore-resources]`.
+2. In your `server.cfg`, add `ensure MULTInpcs` after `ensure MULTIrobberies`.
+3. Add your NPCs to `MULTInpcs/config.lua` and restart the server.
+
+## 2026-12-09 (bank robbery, injuries, scrap yard worker, ragdoll key, RSG v3 jobs, needs testing)
 
 **The injury, scrap yard, kitchen and ragdoll changes have not been tested in game yet. Please report anything that is off in the bug channel or a ticket.**
 

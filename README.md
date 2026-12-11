@@ -44,6 +44,7 @@ To add these by hand to a server you set up yourself: copy `resources/[multicore
 | MULTIhotel | Hotel rooms |
 | MULTIbathing | Bath houses |
 | MULTIvendor | Vendor NPCs who buy goods from your satchel |
+| MULTInpcs | Any NPC anywhere: a model name and coordinates in config.lua (scenarios, animations, /npccoords, /npctest) |
 | MULTIwagons | Owned wagons |
 | MULTIrobberies | Store tills and bank vaults: lockpick, pipe charge, safes |
 | MULTIbusiness | Player-owned shops: buy a storefront, stock it from your satchel, set prices and buy orders, till, staff, weekly upkeep |
