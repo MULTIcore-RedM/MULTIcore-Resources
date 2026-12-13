@@ -135,7 +135,9 @@ function PerformHorseAction(thorse, anim, obj, forward, xpAction)
     end
 
     RequestAnimDict(anim.dict)
-    while not HasAnimDictLoaded(anim.dict) do Wait(1) end
+    local dictUntil = GetGameTimer() + 3000
+    while not HasAnimDictLoaded(anim.dict) and GetGameTimer() < dictUntil do Wait(1) end
+    if not HasAnimDictLoaded(anim.dict) then objectInteract = false return end -- never leave the prompts switched off
 
     local timer = anim.duration * 1000
     TaskPlayAnim(thorse, anim.dict, anim.anim, 1.0, 1.0, timer, 1, 0, 1, 0, 0, 0, 0)

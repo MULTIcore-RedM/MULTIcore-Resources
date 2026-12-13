@@ -89,7 +89,8 @@ end
 
 local function playScene(scene)
     LoadAnimScene(scene)
-    while not Citizen.InvokeNative(0x477122B8D05E7968, scene, 1, 0) do Wait(10) end -- _IS_ANIM_SCENE_LOADED
+    local until_ = GetGameTimer() + 10000 -- never wait forever on a scene that will not load
+    while not Citizen.InvokeNative(0x477122B8D05E7968, scene, 1, 0) and GetGameTimer() < until_ do Wait(10) end -- _IS_ANIM_SCENE_LOADED
 end
 
 local function sceneDone(scene) return Citizen.InvokeNative(0xD8254CB2C586412B, scene, true) end -- _IS_ANIM_SCENE_FINISHED

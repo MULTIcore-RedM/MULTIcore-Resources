@@ -1358,9 +1358,16 @@ local function SpawnHorse()
             end
 
             if (location) then
-                while not HasModelLoaded(model) do
+                -- bounded: a horse model that is invalid or not streamed must not hang this
+                -- thread forever (each further whistle would stack another stuck thread)
+                local modelUntil = GetGameTimer() + 8000
+                while not HasModelLoaded(model) and GetGameTimer() < modelUntil do
                     RequestModel(model)
                     Wait(10)
+                end
+                if not HasModelLoaded(model) then
+                    lib.notify({ title = 'Your horse could not be brought out', type = 'error', duration = 7000 })
+                    return
                 end
 
                 local heading   = 300
@@ -1387,8 +1394,15 @@ local function SpawnHorse()
                     PlacePedOnGroundProperly(horsePed)
                 end
 
-                while not DoesEntityExist(horsePed) do
+                local pedUntil = GetGameTimer() + 5000
+                while not DoesEntityExist(horsePed) and GetGameTimer() < pedUntil do
                     Wait(10)
+                end
+                SetModelAsNoLongerNeeded(model)
+                if not DoesEntityExist(horsePed) then -- CreatePed gave 0 (entity limit)
+                    horsePed = 0
+                    lib.notify({ title = 'Your horse could not be brought out', type = 'error', duration = 7000 })
+                    return
                 end
 
                 getControlOfEntity(horsePed)

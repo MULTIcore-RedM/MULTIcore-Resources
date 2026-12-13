@@ -30,8 +30,11 @@ end
 local function SpawnVendorPed(vendor)
     local pedCfg = vendor.ped or Config.DefaultPed
     local model = GetHashKey(pedCfg.model)
+    if not IsModelValid(model) then return nil end -- bad model in config: skip, never hang
     RequestModel(model)
-    while not HasModelLoaded(model) do Wait(50) end
+    local until_ = GetGameTimer() + 8000
+    while not HasModelLoaded(model) and GetGameTimer() < until_ do Wait(50) end
+    if not HasModelLoaded(model) then return nil end
 
     local ped = CreatePed(model, vendor.coords.x, vendor.coords.y, vendor.coords.z - 1.0, vendor.heading or 0.0, false, false, true, true)
     SetEntityHeading(ped, vendor.heading or 0.0)
