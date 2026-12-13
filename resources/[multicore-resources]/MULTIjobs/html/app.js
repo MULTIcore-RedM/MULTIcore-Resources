@@ -1,4 +1,4 @@
-// MULTIjobs pages: job centre, my jobs, boss menu, gang menu.
+// MULTIjobs pages: job centre, my jobs, boss menu, gang menu, job creator (admins).
 // Shows what the server sends; every button goes back to the server, which checks everything.
 (function () {
     'use strict';
@@ -56,6 +56,7 @@
             if (res.list) nearby = res.list;
             if (res.state) state = res.state;
             if (res.ok && (action === 'hire')) nearby = null;
+            if (screen === 'creator' && res.ok) { draft = null; if (res.saved) sel = res.saved; else if (action === 'delete') sel = null; }
             render();
             if (tab === 'hire' && nearby === null) loadNearby();
         });
@@ -264,11 +265,118 @@
         $('detail').innerHTML = html;
     }
 
+    // ---------- job creator (admins) ----------
+    let draft = null;    // the job being edited, kept while typing: { ..., isNew, bossOp, dutyOp }
+    const NEW = '__new';
+    function blankJob() {
+        return {
+            name: '', label: '', type: '', defaultDuty: false, offDutyPay: false, public: false, desc: '',
+            grades: [{ name: t('cr_def_worker'), payment: 0, isboss: false }, { name: t('cr_def_boss'), payment: 0, isboss: true }],
+            boss: null, duty: null, isNew: true,
+        };
+    }
+    function draftOf(j) {
+        const d = j ? JSON.parse(JSON.stringify(j)) : blankJob();
+        d.isNew = !j;
+        d.bossOp = 'keep';
+        d.dutyOp = 'keep';
+        d.grades = (d.grades || []).map((g) => ({ name: g.name, payment: Number(g.payment) || 0, isboss: !!g.isboss }));
+        return d;
+    }
+    function where(p, op) {
+        if (op === 'here') return t('cr_pos_here');
+        if (op === 'clear' || !p) return t('cr_pos_none');
+        return `${p.x.toFixed(1)}, ${p.y.toFixed(1)}, ${p.z.toFixed(1)}`;
+    }
+    function renderCreator() {
+        const s = state;
+        setHead(t('cr_title'), t('cr_sub', s.jobs.length));
+        setTabs(null);
+        $('listHead').textContent = t('cr_jobs');
+        if (sel === null) sel = NEW;
+        const cur = sel === NEW ? null : s.jobs.find((j) => j.name === sel) || null;
+        if (sel !== NEW && !cur) sel = NEW;
+        if (!draft || draft.key !== sel) { draft = draftOf(cur); draft.key = sel; }
+        const pills = (j) => (j.custom && !j.edited ? `<span class="pill solid">${esc(t('cr_pill_new'))}</span>` : '') +
+            (j.edited ? `<span class="pill">${esc(t('cr_pill_edited'))}</span>` : '') +
+            (j.public ? `<span class="pill">${esc(t('cr_pill_public'))}</span>` : '');
+        $('list').innerHTML = row(NEW, '+ ' + esc(t('cr_new_job')), esc(t('cr_new_job_sub')), '', sel === NEW) +
+            s.jobs.map((j) => row(j.name, esc(j.label), esc(j.name), pills(j), j.name === sel)).join('');
+
+        const d = draft;
+        let html = `<h2>${esc(d.isNew ? t('cr_new_job') : d.label)}</h2>`;
+        if (cur && cur.locked) {
+            $('detail').innerHTML = html + `<p class="mc-note">${esc(t('cr_locked'))}</p>`;
+            $('footLeft').innerHTML = '';
+            return;
+        }
+        if (!d.isNew) html += `<p class="lead">${esc(cur.edited ? t('cr_lead_edited') : (cur.custom ? t('cr_lead_custom') : t('cr_lead_file')))}</p>`;
+        const types = ['', 'leo', 'medic'];
+        if (d.type && !types.includes(d.type)) types.push(d.type);
+        const typeName = (v) => (v === '' ? t('cr_type_none') : v === 'leo' ? t('cr_type_leo') : v === 'medic' ? t('cr_type_medic') : v);
+        html += '<div class="cr-form">' +
+            `<div class="mc-field"><label>${esc(t('cr_name'))}</label><input class="mc-input" data-f="name" maxlength="50" value="${esc(d.name)}"${d.isNew ? '' : ' disabled'} placeholder="${esc(t('cr_name_ph'))}"></div>` +
+            `<div class="mc-field"><label>${esc(t('cr_label'))}</label><input class="mc-input" data-f="label" maxlength="100" value="${esc(d.label)}" placeholder="${esc(t('cr_label_ph'))}"></div>` +
+            `<div class="mc-field"><label>${esc(t('cr_type'))}</label><select class="mc-select" data-f="type">${types.map((v) => `<option value="${esc(v)}"${v === d.type ? ' selected' : ''}>${esc(typeName(v))}</option>`).join('')}</select></div>` +
+            `<label class="cr-check"><input type="checkbox" data-f="defaultDuty"${d.defaultDuty ? ' checked' : ''}> ${esc(t('cr_default_duty'))}</label>` +
+            `<label class="cr-check"><input type="checkbox" data-f="offDutyPay"${d.offDutyPay ? ' checked' : ''}> ${esc(t('cr_offduty_pay'))}</label>` +
+            '</div>';
+        html += `<h3 class="mc-heading">${esc(t('ui_ranks'))}</h3><div class="cr-grades">` +
+            `<div class="cr-grade head"><span>#</span><span>${esc(t('cr_rank_name'))}</span><span>${esc(t('cr_rank_pay'))}</span><span>${esc(t('ui_boss'))}</span><span></span></div>` +
+            d.grades.map((g, i) => `<div class="cr-grade"><span class="faint">${i}</span>` +
+                `<input class="mc-input" data-g="${i}" data-gf="name" maxlength="50" value="${esc(g.name)}">` +
+                `<input class="mc-input" data-g="${i}" data-gf="payment" inputmode="decimal" maxlength="9" value="${esc(g.payment)}">` +
+                `<input type="checkbox" data-g="${i}" data-gf="isboss"${g.isboss ? ' checked' : ''}>` +
+                (d.grades.length > 1 ? btn('×', `data-do="crDelGrade" data-i="${i}"`, 'small') : '<span></span>') + '</div>').join('') +
+            '</div>' +
+            `<div class="actions">${btn(t('cr_add_rank'), 'data-do="crAddGrade"', 'small')}</div>` +
+            `<p class="mc-note">${esc(t('cr_pay_help'))}</p>`;
+        html += `<div class="block"><h3>${esc(t('cr_centre'))}</h3>` +
+            `<label class="cr-check"><input type="checkbox" data-f="public"${d.public ? ' checked' : ''}> ${esc(t('cr_public'))}</label>` +
+            `<div class="mc-field"><label>${esc(t('cr_desc'))}</label><textarea class="mc-textarea" data-f="desc" maxlength="300">${esc(d.desc)}</textarea></div></div>`;
+        html += `<div class="block"><h3>${esc(t('cr_places'))}</h3>` +
+            `<div class="facts"><span>${esc(t('cr_boss_desk'))}</span><b>${esc(where(d.boss, d.bossOp))}</b>` +
+            `<span>${esc(t('cr_duty_point'))}</span><b>${esc(where(d.duty, d.dutyOp))}</b></div>` +
+            `<div class="actions">${btn(t('cr_boss_here'), 'data-do="crPos" data-p="bossOp" data-v="here"', 'small')}${btn(t('cr_clear'), 'data-do="crPos" data-p="bossOp" data-v="clear"', 'small')}` +
+            `${btn(t('cr_duty_here'), 'data-do="crPos" data-p="dutyOp" data-v="here"', 'small')}${btn(t('cr_clear'), 'data-do="crPos" data-p="dutyOp" data-v="clear"', 'small')}</div>` +
+            `<p class="mc-note">${esc(t('cr_places_help'))}</p></div>`;
+        html += `<div class="actions">${btn(t(d.isNew ? 'cr_create' : 'ui_save'), 'data-do="crSave"', 'primary')}`;
+        if (cur && cur.custom) html += btn(t(cur.edited ? 'cr_reset' : 'cr_delete'), `data-do="crDelete" data-name="${esc(cur.name)}" data-confirm="1"`, 'danger');
+        html += '</div>';
+        if (cur && !cur.custom) html += `<p class="mc-note">${esc(t('cr_file_note'))}</p>`;
+        $('detail').innerHTML = html;
+        $('footLeft').innerHTML = '';
+    }
+    function crSave() {
+        const d = draft;
+        const grades = [];
+        for (const g of d.grades) {
+            const v = String(g.payment).trim().replace(',', '.');
+            if (!/^\d{1,7}(\.\d{1,2})?$/.test(v)) { say(t('adm_err_payment'), false); return; }
+            grades.push({ name: g.name, payment: Number(v), isboss: !!g.isboss });
+        }
+        act('save', {
+            isNew: d.isNew, public: !!d.public, desc: d.desc || '', boss: d.bossOp, duty: d.dutyOp,
+            job: { name: d.name, label: d.label, type: d.type || '', defaultDuty: !!d.defaultDuty, offDutyPay: !!d.offDutyPay, grades },
+        });
+    }
+    // typing changes only the draft (no redraw, so the cursor stays where it is)
+    function crInput(e) {
+        if (screen !== 'creator' || !draft) return;
+        const el = e.target;
+        const val = el.type === 'checkbox' ? el.checked : el.value;
+        if (el.dataset.f) draft[el.dataset.f] = val;
+        else if (el.dataset.g !== undefined) draft.grades[Number(el.dataset.g)][el.dataset.gf] = val;
+    }
+    document.addEventListener('input', crInput);
+    document.addEventListener('change', crInput);
+
     function render() {
         if (!state) return;
         armed = null;
         if (screen === 'centre') renderCentre();
         else if (screen === 'myjobs') renderMyJobs();
+        else if (screen === 'creator') renderCreator();
         else renderBoss();
     }
 
@@ -310,6 +418,11 @@
                 case 'leavegang': act('leavegang'); break;
                 case 'stash': act('stash'); break;
                 case 'refreshNearby': loadNearby(); break;
+                case 'crAddGrade': if (draft.grades.length < 25) { draft.grades.push({ name: '', payment: 0, isboss: false }); render(); } break;
+                case 'crDelGrade': draft.grades.splice(Number(d.i), 1); render(); break;
+                case 'crPos': draft[d.p] = d.v; render(); break;
+                case 'crSave': crSave(); break;
+                case 'crDelete': act('delete', { name: d.name }); break;
                 case 'hire': act('hire', { target: Number(d.target) }); break;
                 case 'fire': act('fire', { cid: d.cid }); break;
                 case 'setgrade': act('setgrade', { cid: d.cid, grade: Number($('gradeSel').value) }); break;

@@ -19,6 +19,7 @@ GPL v3, like MULTIcore.
   - storage (`boss_<job>` stash, when an inventory answers as rsg-inventory).
 - **Gang menu** (`/gangmenu`): bosses recruit, rank, throw out and use gang funds (MULTIbank account `gang_<gang>`); members see their gang.
 - **Duty**: duty points at the law offices and the Valentine doctor, `/duty`, an on-duty count export. Players who stand still on duty for `Config.Duty.AfkMinutes` are put off duty (no pay for idling).
+- **Job creator** (`/jobcreator`, admins): make new jobs and change existing ones in game. See "Job creator" below.
 
 Paychecks come from MULTIcore (`RSGConfig.Money.PayCheckTimeOut`). With `RSGConfig.Money.PayCheckSociety = true` in MULTIcore's `config.lua`, wages are taken from the job's MULTIbank account (if that account exists); without money there, nobody is paid.
 
@@ -60,7 +61,18 @@ Every option has a comment. The main ones:
 | `Duty.AfkMinutes` | 15 | idle minutes before being put off duty (0 = off) |
 | `Gang.AccountPrefix` | `'gang_'` | MULTIbank account of a gang |
 
-Texts are in `locales/*.lua` (en, de, fr, es, pt-br, it, pl, ru, nl, tr; English is the master). Job descriptions are locale keys (`desc_<job>`). Restyle the page in `html/custom.css`.
+Texts are in `locales/*.lua` (32 languages; English is the master). Job descriptions are locale keys (`desc_<job>`). Restyle the page in `html/custom.css`.
+
+## Job creator
+
+`/jobcreator` opens a menu for admins: players with the ace `multijobs.admin` or the MULTIcore `admin` permission (`Config.Creator`). The list shows every job; pick one to change it, or **New job** to make one.
+
+- **Job:** the job name (code, small letters, numbers and `_`, can't be changed later), the name players see, the type (normal, law, medic), on duty when taking the job, and paid when off duty.
+- **Ranks:** up to 25, each with a name, pay per paycheck and a **Boss** tick (boss menu access).
+- **Job centre:** offer the job at the job centres with your own description, or leave it off for a **private job**. Private jobs are given by a boss through the boss menu, or by an admin with `/setjob [id] [job] [grade]`.
+- **Places:** stand on the spot and set a boss desk or a duty point there (it shows up for everyone at once). These come on top of the desks and points in `config.lua`. Without a boss desk, the boss menu opens anywhere with `/bossmenu`.
+
+Saved jobs are kept in the database (table `multijobs_custom`) and come back on every start, so they stay through restarts and MULTIcore updates. A job from `shared/jobs.lua` that you change here keeps your version; **Reset to file** gives the file version back. Jobs made in game can be deleted; whoever holds one loses it, and anyone working it becomes a civilian. Players working a job get the new name, ranks and pay at once. Saving a job also clears pay that bosses set for it in the boss menu, since the creator sets the pay.
 
 ## Commands
 
@@ -70,6 +82,7 @@ Texts are in `locales/*.lua` (en, de, fr, es, pt-br, it, pl, ru, nl, tr; English
 | `/bossmenu` | bosses | boss menu |
 | `/gangmenu` | gang members | gang menu |
 | `/duty` | everyone with a job | clock in / out |
+| `/jobcreator` | admins | job creator |
 | `/removejob <id> <job>` | admin | take a job off a player |
 | `/removegang <id> <gang>` | admin | take a player out of a gang |
 
@@ -88,6 +101,7 @@ exports.MULTIjobs:GetDutyCount(job)           -- number on duty
 exports.MULTIjobs:GetOnDuty(job)              -- list of server ids
 exports.MULTIjobs:GetMembers('job' | 'gang', name)
 exports.MULTIjobs:AddJob(idOrCitizenid, job, grade, bypassMax) / RemoveJob(...) / GetJobs(...)
+exports.MULTIjobs:IsCustomJob(job)          -- true when the job was made or changed in the job creator
 ```
 Client: `exports.MULTIjobs:Open('centre' | 'myjobs' | 'boss' | 'gang', tab)`.
 

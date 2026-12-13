@@ -38,6 +38,7 @@ Config.CloseDistance = 6.0          -- an open menu closes when the player walks
 Config.Commands = {
     MyJobs = { 'jobs', 'myjobs' },  -- open "My jobs" (switch active job, duty, quit); first name is the key-mapping command
     BossMenu = 'bossmenu',          -- open the boss menu of your active job (see BossMenu.Anywhere)
+    Creator = 'jobcreator',         -- admins: make and edit jobs in game (see Config.Creator)
     GangMenu = 'gangmenu',          -- open the gang menu (members see their gang, bosses run it)
     Duty = 'duty',                  -- go on / off duty (see Duty.CommandAnywhere)
 }
@@ -88,6 +89,18 @@ Config.PublicJobs = {
     banker       = { desc = 'desc_banker' },
 }
 Config.TakeCooldownMs = 10000       -- wait between two job-centre hires for one player (ms)
+
+---------------------------------
+-- in-game job creator (/jobcreator)
+---------------------------------
+-- Admins make new jobs and edit existing ones in game: name, ranks, pay, boss rank, job centre
+-- listing, an extra boss desk and duty point. Saved in the database (table multijobs_custom), so
+-- they stay through restarts and MULTIcore updates. A job edited here wins over shared/jobs.lua.
+Config.Creator = {
+    Enabled = true,
+    Ace = 'multijobs.admin',         -- players with this ace may use it (add_ace group.admin multijobs.admin allow)
+    RsgPermission = 'admin',        -- ... and players with this MULTIcore permission ('' = ace only)
+}
 
 -- Town halls and government offices. Default spots from an in-game survey of each town
 -- hall; check them on your map (stand there and print your coords to adjust).

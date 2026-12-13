@@ -2,7 +2,24 @@
 
 *MULTIcore was founded and created by RINGO (RINGOscripting).*
 
-## 2026-12-11b (latest: clearer MULTIhelpers lines)
+## 2026-12-13 (latest: in-game job creator)
+
+**Checked on our test server: making, changing, resetting and deleting jobs works, and saved jobs come back after a restart. The menu itself has not been tried in game yet. Please report anything that is off in the bug channel or a ticket.**
+
+### Added
+- **MULTIjobs 0.3.0: in-game job creator (`/jobcreator`, admins).** Make new jobs and change existing ones without touching any file:
+  - the job name, the name players see, the type (normal, law, medic), on duty when taking the job, paid when off duty;
+  - up to 25 ranks, each with a name, pay and a Boss tick for the boss menu;
+  - offer the job at the job centres with your own description, or leave it off for a **private job** (given by its boss or with `/setjob`);
+  - set a boss desk or duty point where you stand; it shows up for everyone at once.
+  - Saved jobs are kept in the database, so they stay through restarts and MULTIcore updates. A job from `shared/jobs.lua` you change keeps your version, and **Reset to file** gives the file version back. Jobs made in game can be deleted.
+  - Admins are players with the `admin` permission (group.admin) or the ace `multijobs.admin`. 32 languages.
+
+### Update
+1. Copy `MULTIjobs` into `resources/[multicore-resources]`.
+2. Restart the server. No server.cfg changes. The `multijobs_custom` table is made on the first start.
+
+## 2026-12-11b (clearer MULTIhelpers lines)
 
 ### Fixed
 - **MULTIhelpers 0.2.1:** when the real `feather-menu`, `feather-progressbar`, `vorp_progressbar` or `bcc-minigames` runs (MULTIcore ships them for BCC scripts), the F8 console said to remove its `ensure` line, several times in red. Keep those lines. MULTIhelpers steps aside for the real resource, as it did before, and now prints one plain line per resource saying nothing needs changing. 32 languages.

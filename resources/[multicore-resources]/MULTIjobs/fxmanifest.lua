@@ -6,8 +6,8 @@ lua54 'yes'
 
 name 'MULTIjobs'
 author 'RINGO (RINGOscripting)'    -- founder of MULTIcore
-description 'MULTIcore jobs and gangs: job centre, multi-job, boss menu, gang menu, duty. GPL v3.'
-version '0.2.0'
+description 'MULTIcore jobs and gangs: job centre, multi-job, boss menu, gang menu, duty, in-game job creator. GPL v3.'
+version '0.3.0'
 
 -- MULTIjobs stands in for these three RSG v2 resources (see README "RSG compatibility").
 -- Do not run rsg-bossmenu, rsg-gangmenu or rsg-multijob on the same server.
@@ -33,6 +33,7 @@ client_scripts {
 server_scripts {
     '@oxmysql/lib/MySQL.lua',
     'server/main.lua',
+    'server/creator.lua',
     'server/compat.lua',
 }
 

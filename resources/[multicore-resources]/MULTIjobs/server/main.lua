@@ -628,7 +628,7 @@ function MJ.CentreState(src, idx)
         if def then
             local grades = gradeList('job', job)
             list[#list + 1] = {
-                job = job, label = def.label or job, desc = _L(opt.desc or ('desc_' .. job)),
+                job = job, label = def.label or job, desc = opt.text or _L(opt.desc or ('desc_' .. job)),
                 pay = grades[1] and grades[1].payment or 0, grades = grades,
                 held = held[job] ~= nil, active = P.PlayerData.job.name == job,
             }
@@ -1032,6 +1032,8 @@ lib.callback.register('MULTIjobs:open', function(src, screen)
         return MJ.Boss(src, 'job', 'state')
     elseif screen == 'gang' then
         return MJ.GangView(src)
+    elseif screen == 'creator' then
+        return MJ.CreatorOpen(src)
     end
     return fail('failed')
 end)
@@ -1054,6 +1056,8 @@ lib.callback.register('MULTIjobs:action', function(src, screen, action, data)
         res.state = MJ.MyJobsState(src)
     elseif screen == 'boss' or screen == 'gang' then
         return MJ.Boss(src, screen == 'boss' and 'job' or 'gang', action, data)
+    elseif screen == 'creator' then
+        return MJ.Creator(src, action, data)
     else
         return fail('failed')
     end
@@ -1095,6 +1099,8 @@ CreateThread(function()
           PRIMARY KEY (`job`, `grade`)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
     ]])
+    -- jobs made or edited in game (server/creator.lua) before the saved grade pays
+    MJ.LoadCustom()
     local rows = MySQL.query.await('SELECT `job`, `grade`, `payment` FROM `multijobs_pay`') or {}
     local touched = {}
     for _, r in ipairs(rows) do

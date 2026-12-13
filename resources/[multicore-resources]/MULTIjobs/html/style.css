@@ -61,3 +61,16 @@ html, body { margin: 0; padding: 0; width: 100%; height: 100%; background: trans
 
 /* MULTIcore brand mark sits in the panel's top-left corner (theme class mc-brand-corner) */
 .sheet { position: relative; }
+
+/* job creator (admins) */
+.cr-form { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; margin: 6px 0 10px; }
+.cr-form .mc-field { margin: 0; }
+.cr-form .mc-input:disabled { opacity: 0.6; }
+.cr-check { display: flex; align-items: center; gap: 8px; font-family: var(--mc-font-ui); cursor: pointer; margin: 4px 0; }
+.cr-check input, .cr-grade input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--mc-ink); cursor: pointer; }
+.cr-grades { display: flex; flex-direction: column; gap: 3px; }
+.cr-grade { display: grid; grid-template-columns: 22px 1fr 90px 44px 36px; gap: 8px; align-items: center; padding: 4px 10px; background: var(--mc-paper-2); font-family: var(--mc-font-ui); }
+.cr-grade.head { background: none; color: var(--mc-ink-dim); text-transform: uppercase; letter-spacing: 0.05em; font-size: var(--mc-size-small); padding-top: 0; padding-bottom: 0; }
+.cr-grade .mc-input { padding: 5px 8px; width: 100%; box-sizing: border-box; }
+.cr-grade .mc-btn { padding: 2px 8px; }
+.block .mc-field { margin-top: 8px; }

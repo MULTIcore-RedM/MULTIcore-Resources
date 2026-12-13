@@ -111,6 +111,9 @@ for _, name in ipairs(Config.Commands.MyJobs) do
 end
 RegisterCommand(Config.Commands.BossMenu, later('boss'), false)
 RegisterCommand(Config.Commands.GangMenu, later('gang'), false)
+if Config.Commands.Creator and Config.Commands.Creator ~= '' then
+    RegisterCommand(Config.Commands.Creator, later('creator'), false)   -- the server checks the admin rights
+end
 RegisterCommand(Config.Commands.Duty, function() TriggerServerEvent('MULTIjobs:server:duty') end, false)
 
 if Config.MyJobsKey and Config.MyJobsKey ~= '' then
@@ -132,6 +135,8 @@ RegisterNetEvent('MULTIjobs:client:duty', function() TriggerServerEvent('MULTIjo
 
 -- Config.Interact 'auto' / 'target' / 'prompt' (see @MULTIcore/lib/interact.lua)
 local interactMode = nil    -- 'target' or 'prompt' once MCI.Run has decided
+local customZones = {}     -- MULTItarget zones of boss desks / duty points made in the job creator
+local SyncCustomPoints     -- defined below (boss desks / duty points made in the job creator)
 
 local function addPoint(id, coords, label, event, icon, canUse)
     if interactMode == 'target' then
@@ -208,16 +213,16 @@ MCI.Run(Config.Interact, function(mode)
     end
     if mode == 'target' then
         for i, b in ipairs(Config.BossPoints) do
-            addPoint('multijobs_boss_' .. i, b.coords, _L('prompt_boss'), 'MULTIjobs:client:openBoss', Config.TargetIcons.boss, function()
+            if not b.custom then addPoint('multijobs_boss_' .. i, b.coords, _L('prompt_boss'), 'MULTIjobs:client:openBoss', Config.TargetIcons.boss, function()
                 local j = pdata().job
                 return j and j.name == b.job and j.isboss == true
-            end)
+            end) end
         end
         for i, d in ipairs(Config.DutyPoints) do
-            addPoint('multijobs_duty_' .. i, d.coords, _L('prompt_duty'), 'MULTIjobs:client:duty', Config.TargetIcons.duty, function()
+            if not d.custom then addPoint('multijobs_duty_' .. i, d.coords, _L('prompt_duty'), 'MULTIjobs:client:duty', Config.TargetIcons.duty, function()
                 local j = pdata().job
                 return j and j.name == d.job
-            end)
+            end) end
         end
         for i, g in ipairs(Config.GangPoints) do
             addPoint('multijobs_gang_' .. i, g.coords, _L('prompt_gang'), 'MULTIjobs:client:openGang', Config.TargetIcons.gang, function()
@@ -229,15 +234,62 @@ MCI.Run(Config.Interact, function(mode)
         -- the resource may start (or restart) while the player is already in the world
         refreshJobPrompts()
     end
+    if SyncCustomPoints then SyncCustomPoints() end
 end, function(mode)
     for _, id in ipairs(zones) do MCI.RemoveZone(id) end
     zones = {}
     for _, ped in pairs(clerks) do MCI.RemoveEntity(ped) end
     for _, c in ipairs(Config.JobCentres) do MCI.RemovePrompt('multijobs_centre_' .. c.id) end
+    for _, id in ipairs(customZones) do MCI.RemoveZone(id) end
+    customZones = {}
     for _, id in ipairs(jobPrompts) do MCI.RemovePrompt(id) end
     jobPrompts = {}
     interactMode = nil
 end)
+
+---------------------------------
+-- boss desks and duty points made in the job creator (GlobalState from server/creator.lua)
+---------------------------------
+SyncCustomPoints = function()
+    for _, list in ipairs({ Config.BossPoints, Config.DutyPoints }) do
+        for i = #list, 1, -1 do
+            if list[i].custom then table.remove(list, i) end
+        end
+    end
+    local p = GlobalState.MULTIjobsPoints or {}
+    for _, b in ipairs(p.boss or {}) do
+        Config.BossPoints[#Config.BossPoints + 1] = { job = b.job, coords = vector3(b.x, b.y, b.z), custom = true }
+    end
+    for _, d in ipairs(p.duty or {}) do
+        Config.DutyPoints[#Config.DutyPoints + 1] = { job = d.job, coords = vector3(d.x, d.y, d.z), custom = true }
+    end
+    for _, id in ipairs(customZones) do MCI.RemoveZone(id) end
+    customZones = {}
+    if interactMode == 'target' then
+        for i, b in ipairs(Config.BossPoints) do
+            if b.custom then
+                customZones[#customZones + 1] = MCI.AddZone({ coords = b.coords, radius = Config.TargetRadius, options = { {
+                    name = 'multijobs_cboss_' .. i, label = _L('prompt_boss'), icon = Config.TargetIcons.boss, distance = Config.TargetDistance,
+                    canInteract = function() local j = pdata().job return j and j.name == b.job and j.isboss == true end,
+                    onSelect = function() TriggerEvent('MULTIjobs:client:openBoss') end,
+                } } })
+            end
+        end
+        for i, d in ipairs(Config.DutyPoints) do
+            if d.custom then
+                customZones[#customZones + 1] = MCI.AddZone({ coords = d.coords, radius = Config.TargetRadius, options = { {
+                    name = 'multijobs_cduty_' .. i, label = _L('prompt_duty'), icon = Config.TargetIcons.duty, distance = Config.TargetDistance,
+                    canInteract = function() local j = pdata().job return j and j.name == d.job end,
+                    onSelect = function() TriggerEvent('MULTIjobs:client:duty') end,
+                } } })
+            end
+        end
+    elseif interactMode == 'prompt' then
+        refreshJobPrompts()
+    end
+end
+AddStateBagChangeHandler('MULTIjobsPoints', 'global', function() SetTimeout(0, SyncCustomPoints) end)
+CreateThread(SyncCustomPoints)
 
 RegisterNetEvent('RSGCore:Client:OnPlayerLoaded', function() SetTimeout(1000, refreshJobPrompts) end)
 RegisterNetEvent('RSGCore:Client:OnPlayerUnload', function() SetTimeout(0, refreshJobPrompts) end)

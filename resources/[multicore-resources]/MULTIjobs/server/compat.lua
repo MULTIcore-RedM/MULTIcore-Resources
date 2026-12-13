@@ -508,6 +508,9 @@ local function deleteJobDefinition(name)
     return true, nil, holders
 end
 
+MJ.CleanJob = cleanJob                      -- server/creator.lua
+MJ.DeleteJobDefinition = deleteJobDefinition
+
 local v3 = {
     AddPlayerJob = addPlayerJob,
     RemovePlayerJob = removePlayerJob,
