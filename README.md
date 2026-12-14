@@ -20,7 +20,7 @@ To add these by hand to a server you set up yourself: copy `resources/[multicore
 
 | Script | What it does |
 |---|---|
-| MULTIimages | The item picture folder: 1,033 pictures for MULTIinventory, MULTIstores and the inventory stand-ins. Add your own `.png` files in `MULTIimages/images/` |
+| MULTIimages | The item picture folder: 1,034 pictures for MULTIinventory, MULTIstores and the inventory stand-ins. Add your own `.png` files in `MULTIimages/images/` |
 | MULTIhelpers | Stands in for the small menu, input, progress bar and notification resources (vorp_menu, vorp_inputs, rsg-input, rsg-menu, progressbar and more) |
 | MULTIstores | General stores, gunsmiths, butchers, trappers, doctors and saloons |
 | MULTItailor | Clothing as items, with a tailor job (answers as rsg-wardrobe) |
@@ -50,6 +50,10 @@ To add these by hand to a server you set up yourself: copy `resources/[multicore
 | MULTIbusiness | Player-owned shops: buy a storefront, stock it from your satchel, set prices and buy orders, till, staff, weekly upkeep |
 | MULTIpoker | Texas Hold'em at saloon tables, 2 to 6 players, played for cash |
 | MULTItravel | Stagecoach rides between towns, and the ferry Blackwater - Rhodes - Saint Denis with a 5-minute stop at Rhodes |
+| MULTIlottery | Lottery sellers in five towns: tickets, timed draws, a jackpot that grows, winnings to claim |
+| MULTIchurchbells | Church bells players can ring and stop; everyone nearby hears them |
+| MULTIadvent | Advent calendar item: one gift a day from 1 to 25 December |
+| MULTIxmastrees | Christmas trees in the towns: one gift per player per day in the season |
 
 ## resources/[multicore-addons]
 
@@ -68,10 +72,14 @@ GPL-3.0 (see `LICENSE`). If you share a changed copy, keep the credits and licen
 
 These scripts were written for MULTIcore by RINGO, with these exceptions:
 - **MULTIcoroner** is based on **phils-coroner by Phil**.
+- **MULTIadvent** is based on **phils-advent by Phil**.
+- **MULTIchurchbells** is based on **phils-churchbells by Phil**.
+- **MULTIlottery** is based on **phils-lottery by Phil**, his RSG conversion of **Markus Mueller's** VORP lottery.
+- **MULTIxmastrees** is based on **phils-xmastrees by Phil**.
 - **MULTIhorses** is based on **rsg-horses by Phil**.
 - **MULTIwagons** is based on **rsg-wagons by Phil**, with wagon work by **Mack**.
 - **MULTIvendor** is by **Mack**.
 
-All four are renamed and fitted to MULTIcore with permission. Each script's `CREDITS.md` names any RSG v2 code it builds on.
+All of these are renamed and fitted to MULTIcore with permission. Each script's `CREDITS.md` names any RSG v2 code it builds on.
 
 The **item pictures** in MULTIimages are by **Tankie** (The Icon Library Project, https://github.com/TankieTwitch/FREE-RedM-Image-Library). They are free to use, and Tankie keeps the rights to them.

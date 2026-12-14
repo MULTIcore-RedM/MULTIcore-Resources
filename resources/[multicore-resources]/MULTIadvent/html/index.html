@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>MULTIadvent</title>
+    <link rel="stylesheet" href="nui://MULTIcore/html/theme/multi.css">
+    <script src="nui://MULTIcore/html/theme/preset.js"></script>
+    <link rel="stylesheet" href="advent.css">
+    <link rel="stylesheet" href="custom.css">
+</head>
+<body>
+    <!-- the calendar board -->
+    <div class="mc-root calendar-menu" id="calendarMenu">
+        <div class="menu-snow" id="menuSnow"></div>
+
+        <div class="mc-panel menu-board">
+            <div class="menu-head">
+                <div class="menu-head-text">
+                    <div class="mc-subtitle menu-kicker" data-t="month"></div>
+                    <h1 class="mc-title menu-title" data-t="title"></h1>
+                </div>
+                <div class="menu-progress">
+                    <div class="menu-progress-line">
+                        <span class="menu-progress-count" id="menuProgressCount">0</span>
+                        <span class="menu-progress-total" data-t="opened_of"></span>
+                    </div>
+                    <div class="menu-bar"><div class="menu-bar-fill" id="menuBarFill"></div></div>
+                </div>
+            </div>
+
+            <div class="menu-lights" id="menuBulbs"></div>
+
+            <div class="menu-days" id="menuDays"></div>
+
+            <hr class="mc-rule">
+            <div class="menu-foot">
+                <span class="menu-hint" id="menuHint"></span>
+                <div class="menu-foot-right">
+                    <span class="mc-note" data-t="hint_esc"></span>
+                    <button class="mc-btn small" id="menuClose" type="button" data-t="btn_close"></button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- the reveal -->
+    <div class="mc-root advent-app" id="adventApp">
+        <div class="snow" id="snow"></div>
+        <div class="bokeh" id="bokeh"></div>
+
+        <div class="scene">
+            <div class="halo"></div>
+
+            <div class="header">
+                <div class="header-kicker" data-t="title"></div>
+                <div class="header-day" id="headerDay"></div>
+            </div>
+
+            <div class="calendar">
+                <div class="frame-star">&#9733;</div>
+                <div class="bulbs" id="bulbs"></div>
+
+                <div class="frame">
+                    <div class="cavity">
+                        <div class="light-rays"></div>
+                        <div class="cavity-glow"></div>
+
+                        <div class="gift">
+                            <div class="gift-lid">
+                                <div class="gift-bow">
+                                    <span class="bow-loop bow-left"></span>
+                                    <span class="bow-loop bow-right"></span>
+                                    <span class="bow-knot"></span>
+                                </div>
+                            </div>
+                            <div class="gift-box">
+                                <div class="gift-ribbon"></div>
+                                <div class="gift-shine"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="door" id="door">
+                        <div class="door-face">
+                            <div class="door-month" data-t="month"></div>
+                            <div class="door-day" id="doorDay"></div>
+                            <div class="door-script" data-t="door_script"></div>
+                            <div class="door-panel door-panel-top"></div>
+                            <div class="door-panel door-panel-bottom"></div>
+                            <div class="door-knob"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="spark-field" id="sparkField"></div>
+            </div>
+
+            <div class="caption" id="caption">
+                <div class="caption-kicker" id="captionKicker"></div>
+                <div class="caption-amount" id="captionAmount"></div>
+                <div class="caption-label" id="captionLabel"></div>
+                <div class="caption-sub" id="captionSub"></div>
+            </div>
+
+            <div class="banner" data-t="banner"></div>
+        </div>
+    </div>
+
+    <script src="advent.js"></script>
+</body>
+</html>

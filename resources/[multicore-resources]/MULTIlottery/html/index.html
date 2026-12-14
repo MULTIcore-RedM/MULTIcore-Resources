@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>MULTIlottery</title>
+    <link rel="stylesheet" href="nui://MULTIcore/html/theme/multi.css">
+    <script src="nui://MULTIcore/html/theme/preset.js"></script>
+    <link rel="stylesheet" href="lottery.css">
+    <link rel="stylesheet" href="custom.css">
+</head>
+<body>
+    <div id="ui" class="mc-root mc-hidden">
+
+        <!-- the lottery menu -->
+        <div class="mc-panel lt-panel mc-fade" id="lottery-panel">
+            <img class="mc-brand mc-brand-above" src="nui://MULTIcore/html/theme/img/mc-mark.png" alt="">
+            <h1 class="mc-title" data-t="title"></h1>
+            <div class="mc-subtitle" data-t="subtitle"></div>
+            <hr class="mc-rule">
+
+            <div class="lt-body mc-scroll">
+                <div class="lt-jackpot">
+                    <div class="lt-label" data-t="jackpot"></div>
+                    <div class="lt-jackpot-amount mc-money" id="jackpot">$0</div>
+                    <div class="mc-note" id="time-left"></div>
+                </div>
+
+                <div class="lt-winnings mc-hidden" id="winnings-banner"></div>
+
+                <div class="lt-share">
+                    <div class="lt-share-top">
+                        <span class="lt-label" data-t="share"></span>
+                        <span class="lt-share-pct" id="share-pct">0%</span>
+                    </div>
+                    <div class="lt-track"><div class="lt-fill" id="share-fill"></div></div>
+                </div>
+
+                <div class="lt-stats">
+                    <div class="lt-stat">
+                        <div class="lt-label" data-t="stat_players"></div>
+                        <div class="lt-stat-value" id="stat-players">0</div>
+                    </div>
+                    <div class="lt-stat">
+                        <div class="lt-label" data-t="stat_sold"></div>
+                        <div class="lt-stat-value" id="stat-sold">0</div>
+                    </div>
+                    <div class="lt-stat lt-stat-own">
+                        <div class="lt-label" data-t="stat_yours"></div>
+                        <div class="lt-stat-value" id="stat-yours">0</div>
+                    </div>
+                </div>
+
+                <div class="lt-actions">
+                    <button class="mc-btn primary lt-buy" id="btn-buy" type="button">
+                        <span data-t="btn_buy"></span>
+                        <span class="lt-price" id="buy-price"></span>
+                    </button>
+                    <button class="mc-btn" id="btn-claim" type="button" data-t="btn_claim"></button>
+                </div>
+                <div class="mc-note lt-limit" id="limit-note"></div>
+
+                <div class="mc-heading" data-t="winners_title"></div>
+                <div class="mc-list" id="winners"></div>
+
+                <div class="mc-note lt-footer-note" data-t="footer"></div>
+            </div>
+
+            <hr class="mc-rule">
+            <div class="lt-footer">
+                <span class="mc-note" data-t="hint_esc"></span>
+                <button class="mc-btn" id="btn-close" type="button" data-t="btn_close"></button>
+            </div>
+        </div>
+
+        <!-- buy confirmation -->
+        <div class="lt-modal-wrap mc-hidden" id="confirm">
+            <div class="mc-panel lt-modal mc-fade">
+                <div class="mc-heading lt-modal-title" data-t="confirm_title"></div>
+                <hr class="mc-rule">
+                <p class="lt-modal-text" data-t="confirm_text"></p>
+                <div class="lt-modal-cost mc-money" id="confirm-cost"></div>
+                <div class="mc-btn-row lt-modal-actions">
+                    <button class="mc-btn" id="confirm-no" type="button" data-t="btn_cancel"></button>
+                    <button class="mc-btn primary" id="confirm-yes" type="button" data-t="btn_confirm"></button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ticket purchase animation -->
+    <div class="mc-root lt-overlay ticket-overlay" id="ticket-overlay">
+        <div class="ticket-stage">
+            <div class="ticket-glow"></div>
+            <div class="ticket-paper">
+                <div class="ticket-main">
+                    <div class="ticket-top">
+                        <span class="ticket-brand" data-t="title"></span>
+                        <span class="ticket-price" id="ticket-price">$0</span>
+                    </div>
+                    <div class="ticket-divider"></div>
+                    <div class="ticket-serial" id="ticket-serial"></div>
+                    <div class="ticket-title" data-t="ticket_admit"></div>
+                    <div class="ticket-sub" data-t="ticket_keep"></div>
+                </div>
+                <div class="ticket-stub">
+                    <span class="ticket-stub-text" data-t="ticket_draw"></span>
+                    <span class="ticket-stub-number" id="ticket-stub">--</span>
+                </div>
+                <div class="ticket-shine"></div>
+                <div class="ticket-stamp" data-t="ticket_stamp"></div>
+            </div>
+            <div class="ticket-caption">
+                <div class="ticket-caption-title" data-t="ticket_done"></div>
+                <div class="ticket-caption-sub" id="ticket-caption"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- winnings payout animation -->
+    <div class="mc-root lt-overlay payout-overlay" id="payout-overlay">
+        <div class="payout-dust" id="payout-dust"></div>
+        <div class="payout-flash"></div>
+        <div class="payout-stage">
+            <div class="payout-glow"></div>
+            <div class="payout-kicker" data-t="title"></div>
+            <div class="money-bag">
+                <div class="bag-neck"></div>
+                <div class="bag-body">
+                    <span class="bag-symbol">$</span>
+                    <span class="bag-shine"></span>
+                </div>
+                <div class="bag-tie"></div>
+                <div class="payout-burst"></div>
+                <div class="coin-field" id="coin-field"></div>
+            </div>
+            <div class="payout-caption">
+                <div class="payout-label" data-t="payout_label"></div>
+                <div class="payout-amount" id="payout-amount">$0</div>
+                <div class="payout-sub" data-t="payout_sub"></div>
+            </div>
+            <div class="payout-stamp" data-t="payout_stamp"></div>
+        </div>
+    </div>
+
+    <script src="lottery.js"></script>
+</body>
+</html>

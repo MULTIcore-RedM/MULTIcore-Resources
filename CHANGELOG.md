@@ -2,7 +2,29 @@
 
 *MULTIcore was founded and created by RINGO (RINGOscripting).*
 
-## 2026-12-13 (latest: in-game job creator)
+## 2026-12-13b (latest: four Christmas and town scripts by Phil)
+
+**Checked on our test server: all four start without errors, make their tables, and the lottery and bell exports work. The menus were checked in a browser. Nothing has been tried in game yet. Please report anything that is off in the bug channel or a ticket.**
+
+### Added
+Four of Phil's scripts, renamed and fitted to MULTIcore with his permission. Thank you, Phil. Each one has MULTIcore's black and white look, 32 languages, and needs nothing extra.
+- **MULTIadvent 1.0.0** (from phils-advent): an **Advent Calendar** item (`adventcalendar`), which the script adds itself on start. Use it to open the board and open today's door, one gift a day from 1 to 25 December. Gifts are set per day in the config. Opened doors are saved in the database per year, so the calendar starts fresh every December. Only someone holding a calendar can open a door, and a gift that doesn't fit in the satchel can be opened again after making room.
+- **MULTIchurchbells 1.0.0** (from phils-churchbells): stand at a church bell and hold the prompt to ring it or stop it, or use `/ringbell`. Everyone nearby hears it, louder the closer they are. It plays through the script itself: **xsound and interact-sound are not needed**. Admins: `/ringbelladmin <number or name>`. Valentine's church is set up; add more in `Config.Bells`.
+- **MULTIlottery 1.0.0** (from phils-lottery, Phil's RSG version of Markus Mueller's VORP lottery): ticket sellers in Blackwater, Valentine, Rhodes, Saint Denis and Strawberry. Buy a ticket for the next draw (every 60 minutes by default). The jackpot grows with every ticket and rolls over when nobody wins. Winnings wait at any seller, even when the winner was offline. Everything is saved in the database. Admins: `/lottery draw | add <amount> | reset | status`. The Discord webhook is set in server.cfg (`set multilottery_webhook "..."`), never in a file.
+- **MULTIxmastrees 1.0.0** (from phils-xmastrees): Christmas trees in Valentine, Saint Denis, Rhodes, Blackwater, Strawberry and Armadillo. Hold **Left Alt** at a tree to claim one gift a day. The trees stand from 1 December to 6 January (`Config.Season`).
+
+### Update
+1. Copy `MULTIadvent`, `MULTIchurchbells`, `MULTIlottery`, `MULTIxmastrees` and `MULTIimages` into `resources/[multicore-resources]`.
+2. In `server.cfg`, below `ensure MULTItravel`, add:
+   ```
+   ensure MULTIlottery
+   ensure MULTIchurchbells
+   ensure MULTIadvent
+   ensure MULTIxmastrees
+   ```
+3. Restart the server. The tables are made on the first start, and MULTIadvent adds its `adventcalendar` item itself (no change to MULTIcore). To hand out calendars, give the item, e.g. `/giveitem <id> adventcalendar 1`.
+
+## 2026-12-13 (in-game job creator)
 
 **Checked on our test server: making, changing, resetting and deleting jobs works, and saved jobs come back after a restart. The menu itself has not been tried in game yet. Please report anything that is off in the bug channel or a ticket.**
 

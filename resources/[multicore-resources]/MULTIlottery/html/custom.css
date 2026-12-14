@@ -1,0 +1,6 @@
+/* Your own changes to MULTIlottery's look go here. This file is loaded last.
+   Example: the menu on the left instead of the right
+   .lt-panel { right: auto; left: 4vw; }
+   Example: a gold jackpot
+   .lt-jackpot-amount { color: var(--mc-gold); }
+*/
