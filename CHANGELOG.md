@@ -2,7 +2,31 @@
 
 *MULTIcore was founded and created by RINGO (RINGOscripting).*
 
-## 2026-12-13b (latest: four Christmas and town scripts by Phil)
+## 2026-12-14 (latest: medic tools, Saint Denis doctor doors, inquest admin switch)
+
+**Checked on our test server: everything starts without errors. Nothing has been tried in game yet. Please report anything that is off in the bug channel or a ticket.**
+
+### Changed
+- **MULTImedic 0.3.0: medics have their own tools.**
+  - A job counts as medic by its name (`Config.MedicJobs`) or, like rsg-medic, by its job type (`Config.MedicJobTypes`, default `medic`).
+  - **First aid kits are for medics only** (`medicOnly = true` in `Config.SelfCare.Items`). Bandages, field bandages and salves stay open to everyone, as in rsg-medic.
+  - **`/medsupplies`** opens the doctors' free supply cupboard (bandages, field bandages, first aid kits) for medics on duty.
+  - Medic tools only work on duty: use `/duty`, or the new Medic page in the F6 menu.
+- **MULTIradial 0.1.1: Medic page** in the F6 menu, only for medics: on/off duty, revive, treat wounds, medical supplies. In all 32 languages.
+- **MULTIcoroner 1.0.2:** `Config.AdminBypass`. Admins may always perform inquests; set it to `false` to test as a normal player.
+
+### Fixed
+- **MULTIdoors 0.1.2: a door at the Saint Denis doctor could not be opened by anyone.** The five doors inside (upstairs) had no rule, so the game kept them locked. They now start open and medics can lock them with the Saint Denis doctor key.
+
+### Good to know
+- **Admins open every door:** with `Config.AdminsUseAll = true` (the default), an admin can lock and unlock every managed door, job or not. Set it to `false` to test as a normal player.
+- **Item pictures:** guns, canteens, backpacks, some orchids and herbs, and a few animals have no picture yet. Add your own to `MULTIimages/images` (see its README).
+
+### Update
+1. Copy `MULTImedic`, `MULTIradial`, `MULTIdoors` and `MULTIcoroner` into `resources/[multicore-resources]`.
+2. Restart the server. No server.cfg changes. If you changed `config/locks.lua` in MULTIdoors, copy the five `sd_doctor_room` lines into yours.
+
+## 2026-12-13b (four Christmas and town scripts by Phil)
 
 **Checked on our test server: all four start without errors, make their tables, and the lottery and bell exports work. The menus were checked in a browser. Nothing has been tried in game yet. Please report anything that is off in the bug channel or a ticket.**
 

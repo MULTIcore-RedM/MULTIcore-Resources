@@ -7,7 +7,7 @@ lua54 'yes'
 name 'MULTIcoroner'
 author 'Phil (original phils-coroner); MULTIcore by RINGO (RINGOscripting)'
 description 'Coroner inquests for MULTIcore: examine bodies, file reports, carry copies.'
-version '1.0.1'
+version '1.0.2'
 license 'GPL-3.0-or-later'
 
 shared_scripts {

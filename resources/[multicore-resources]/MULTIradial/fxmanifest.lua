@@ -7,7 +7,7 @@ lua54 'yes'
 name 'MULTIradial'
 author 'RINGO (RINGOscripting)'    -- founder of MULTIcore
 description 'MULTIcore quick menu (F6): clothing, emotes, walk styles, satchel, horse and wagon, telegram, crafting, HUD settings. Stands in for rsg-radialmenu.'
-version '0.1.0'
+version '0.1.1'
 license 'GPL-3.0-or-later'
 
 -- RSG scripts add their own buttons through exports['rsg-radialmenu']:AddOption(...); MULTIradial answers.

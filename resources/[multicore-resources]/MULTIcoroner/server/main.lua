@@ -29,7 +29,7 @@ end
 local function CanUse(src)
     local Player = RSGCore.Functions.GetPlayer(src)
     if not Player then return false end
-    if IsAdmin(src) then return true end
+    if Config.AdminBypass ~= false and IsAdmin(src) then return true end
 
     local job = Player.PlayerData and Player.PlayerData.job or {}
     local allowed = (Config.Jobs or {})[job.name] or (job.type and (Config.JobTypes or {})[job.type])

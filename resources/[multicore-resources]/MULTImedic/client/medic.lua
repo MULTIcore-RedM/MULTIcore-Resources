@@ -29,7 +29,10 @@ local function notify(text, kind) exports.MULTIcore:Notify({ text = text, type =
 local function amMedic()
     local d = RSGCore.Functions.GetPlayerData()
     local job = d and d.job
-    if not job or not Config.MedicJobs[job.name] then return false end
+    if not job then return false end
+    local jobType = job.type
+    if jobType == nil and RSGCore.Shared.Jobs and RSGCore.Shared.Jobs[job.name] then jobType = RSGCore.Shared.Jobs[job.name].type end
+    if not Config.MedicJobs[job.name] and not (jobType and (Config.MedicJobTypes or {})[jobType]) then return false end
     return (not Config.RequireOnDuty) or job.onduty == true
 end
 
@@ -115,6 +118,13 @@ if Config.Revive.Command and Config.Revive.Command ~= '' then
 end
 if Config.Treat.Command and Config.Treat.Command ~= '' then
     RegisterCommand(Config.Treat.Command, function() MedicC.TreatNearest() end, false)
+end
+-- the doctors' free supply cupboard (MULTIstores' 'medic' list; MULTIstores checks the job type again)
+if Config.SuppliesCommand and Config.SuppliesCommand ~= '' then
+    RegisterCommand(Config.SuppliesCommand, function()
+        if not amMedic() then return notify(_L('not_medic'), 'error') end
+        TriggerServerEvent('rsg-shops:server:openstore', 'medic', 'medic-supply', 'Medical Supplies')
+    end, false)
 end
 
 -- MULTItarget on every player (only shown to medics). Waits for MULTItarget and

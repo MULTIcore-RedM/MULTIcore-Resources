@@ -122,4 +122,11 @@ Config.Locks = {
     { id = 'val_doctor_back', label = 'Valentine doctor - back room', door = 4067537969, locked = false, jobs = { medic = 0 }, items = { 'key_valentine_doctor' }, lockpickable = true }, -- p_door62x
     { id = 'sd_doctor_front1', label = 'Saint Denis doctor - doors 1', door = { 79213682, 3723126486 }, locked = false, jobs = { medic = 0 }, items = { 'key_saintdenis_doctor' }, lockpickable = true, distance = 2.5 }, -- p_door_nbx_doc01x_r + p_door_nbx_doc01x_l
     { id = 'sd_doctor_front2', label = 'Saint Denis doctor - doors 2', door = { 994323006, 82263429 }, locked = false, jobs = { medic = 0 }, items = { 'key_saintdenis_doctor' }, lockpickable = true, distance = 2.5 }, -- p_door_nbx_doc01x_l + p_door_nbx_doc01x_r
+    -- Saint Denis doctor, the rooms inside (upstairs). The game keeps some of these locked by itself,
+    -- so without a rule nobody could open them. They start open; medics can lock them.
+    { id = 'sd_doctor_room1', label = 'Saint Denis doctor - room 1', door = 586229709, locked = false, jobs = { medic = 0 }, items = { 'key_saintdenis_doctor' }, lockpickable = true }, -- p_door58x
+    { id = 'sd_doctor_room2', label = 'Saint Denis doctor - room 2', door = 1104407261, locked = false, jobs = { medic = 0 }, items = { 'key_saintdenis_doctor' }, lockpickable = true }, -- p_door58x
+    { id = 'sd_doctor_room3', label = 'Saint Denis doctor - room 3', door = 1276527334, locked = false, jobs = { medic = 0 }, items = { 'key_saintdenis_doctor' }, lockpickable = true }, -- p_door58x
+    { id = 'sd_doctor_room4', label = 'Saint Denis doctor - room 4', door = 1289094734, locked = false, jobs = { medic = 0 }, items = { 'key_saintdenis_doctor' }, lockpickable = true }, -- p_door58x
+    { id = 'sd_doctor_room5', label = 'Saint Denis doctor - room 5', door = 1422081068, locked = false, jobs = { medic = 0 }, items = { 'key_saintdenis_doctor' }, lockpickable = true }, -- p_door58x
 }

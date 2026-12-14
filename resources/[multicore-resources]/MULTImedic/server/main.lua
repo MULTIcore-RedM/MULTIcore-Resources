@@ -48,10 +48,17 @@ function Medic.IsAdmin(src)
     return RSGCore.Functions.HasPermission(src, Config.AdminPermissions)
 end
 
+--- A medic job: listed by name in Config.MedicJobs, or its job type is in Config.MedicJobTypes.
+function Medic.IsMedicJob(name, jobType)
+    if name and Config.MedicJobs[name] then return true end
+    if jobType == nil and name and RSGCore.Shared.Jobs[name] then jobType = RSGCore.Shared.Jobs[name].type end
+    return jobType ~= nil and (Config.MedicJobTypes or {})[jobType] == true
+end
+
 function Medic.IsMedic(P)
     if not P then return false end
     local job = P.PlayerData.job or {}
-    if not Config.MedicJobs[job.name] then return false end
+    if not Medic.IsMedicJob(job.name, job.type) then return false end
     return (not Config.RequireOnDuty) or job.onduty == true
 end
 
@@ -443,11 +450,18 @@ function Medic.OnDutyMedics(exceptSrc)
     if GetResourceState('MULTIjobs') == 'started' then
         local n = 0
         local ok = pcall(function()
-            for job, on in pairs(Config.MedicJobs) do
-                if on then
-                    for _, s in ipairs(exports.MULTIjobs:GetOnDuty(job) or {}) do
-                        s = tonumber(s)
-                        if s and s ~= exceptSrc and not Medic.IsDead(s) then n = n + 1 end
+            local jobs = {}
+            for job, on in pairs(Config.MedicJobs) do if on then jobs[job] = true end end
+            for job, def in pairs(RSGCore.Shared.Jobs or {}) do
+                if type(def) == 'table' and (Config.MedicJobTypes or {})[def.type] then jobs[job] = true end
+            end
+            local counted = {}
+            for job in pairs(jobs) do
+                for _, s in ipairs(exports.MULTIjobs:GetOnDuty(job) or {}) do
+                    s = tonumber(s)
+                    if s and s ~= exceptSrc and not counted[s] and not Medic.IsDead(s) then
+                        counted[s] = true
+                        n = n + 1
                     end
                 end
             end
@@ -457,7 +471,7 @@ function Medic.OnDutyMedics(exceptSrc)
     local n = 0
     for s, P in pairs(RSGCore.Functions.GetRSGPlayers()) do
         local job = P.PlayerData.job or {}
-        if tonumber(s) ~= exceptSrc and Config.MedicJobs[job.name] and job.onduty == true
+        if tonumber(s) ~= exceptSrc and Medic.IsMedicJob(job.name, job.type) and job.onduty == true
             and P.PlayerData.metadata.isdead ~= true then
             n = n + 1
         end

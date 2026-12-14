@@ -19,6 +19,7 @@ Config.JobTypes = {                 -- every job of these types counts too ('leo
 }
 Config.RequireOnDuty = true         -- true = only players on duty (admins always may)
 Config.AdminAce = 'multicoroner.admin' -- this ace (or the 'admin' ace) may always use it: add_ace group.admin multicoroner.admin allow
+Config.AdminBypass = true           -- true = admins may always perform inquests; false = admins need the job too (to test as a normal player)
 
 ---------------------------------
 -- targeting (MULTItarget, hold Left Alt)

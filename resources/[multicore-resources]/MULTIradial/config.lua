@@ -55,6 +55,12 @@ Config.Menu = {
     } },
     { label = 'm_telegram', icon = 'envelope',       resource = 'MULTItelegram', command = 'telegram' },
     { label = 'm_crafting', icon = 'screwdriver-wrench', resource = 'MULTIcrafting', command = 'craft' },
+    { label = 'm_medic',    icon = 'kit-medical',    resource = 'MULTImedic', job = { 'medic' }, items = {
+        { label = 'md_duty',     icon = 'clipboard-check', resource = 'MULTIjobs', command = 'duty' },
+        { label = 'md_revive',   icon = 'heart-pulse',     command = 'medrevive' },
+        { label = 'md_treat',    icon = 'bandage',         command = 'medtreat' },
+        { label = 'md_supplies', icon = 'box-open',        resource = 'MULTIstores', command = 'medsupplies' },
+    } },
     { label = 'm_settings', icon = 'gear',           items = {
         { label = 's_hud',       icon = 'eye',            resource = 'MULTIhud', command = 'hud' },
         { label = 's_hudedit',   icon = 'up-down-left-right', resource = 'MULTIhud', command = 'hudedit' },

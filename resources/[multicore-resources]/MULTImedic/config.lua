@@ -14,6 +14,10 @@ Config.Debug = false                -- prints deaths, revives, respawns and igno
 Config.MedicJobs = {                -- job names (MULTIcore shared/jobs.lua) that may revive and treat, and get doctor calls
     medic = true,
 }
+Config.MedicJobTypes = {            -- job types (MULTIcore shared/jobs.lua 'type') that count as medics too, like rsg-medic
+    medic = true,
+}
+Config.SuppliesCommand = 'medsupplies' -- medic command: open the doctors' free supply cupboard (MULTIstores 'medic' list; '' = off)
 Config.RequireOnDuty = true         -- true = only medics on duty can revive / treat and get doctor calls
 Config.AdminPermissions = { 'admin', 'god' } -- RSGCore permission groups that count as admin (commands, trusted rsg-medic events)
 
@@ -148,6 +152,7 @@ Config.NpcDoctor = {
 -- medical items a player uses on themselves (from the satchel)
 -- health = % of max health added, improve = how many injury steps get better (worst wound first),
 -- time = how long the bandaging takes (ms). The item is only taken when the bandaging finishes.
+-- medicOnly = true: only a medic (on duty, if Config.RequireOnDuty) may use it.
 -- Another script that makes one of these items usable takes it over.
 ---------------------------------
 Config.SelfCare = {
@@ -155,7 +160,7 @@ Config.SelfCare = {
     Items = {
         bandage      = { health = 15, improve = 1, time = 6000 },   -- rsg-medic: 15 %
         fieldbandage = { health = 25, improve = 2, time = 8000 },
-        firstaid     = { health = 50, improve = 3, time = 10000 },
+        firstaid     = { health = 50, improve = 3, time = 10000, medicOnly = true }, -- medicOnly: only a medic on duty may use it
         -- salves and balms (MULTIcore items with pictures by Tankie, The Icon Library Project)
         balm_honey_juniper          = { health = 20, improve = 1, time = 5000 },
         medical_cream               = { health = 20, improve = 1, time = 5000 },

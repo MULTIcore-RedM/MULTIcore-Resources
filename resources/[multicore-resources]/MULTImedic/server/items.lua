@@ -61,7 +61,8 @@ local function onUse(src, stack)
     if Medic.IsDead(src) then return end
     local P = Medic.getP(src)
     if not P or P.PlayerData.metadata.ishandcuffed then return notify(src, _L('cannot_now'), 'error') end
-    using[src] = { name = stack.name, slot = stack.slot, t = GetGameTimer() }
+    if def.medicOnly and not Medic.IsMedic(P) then return notify(src, _L('not_medic'), 'error') end
+    using[src] ={ name = stack.name, slot = stack.slot, t = GetGameTimer() }
     TriggerClientEvent('MULTImedic:client:selfCare', src, stack.name, def.time)
 end
 
