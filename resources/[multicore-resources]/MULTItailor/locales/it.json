@@ -246,6 +246,8 @@
     "ui_trying": "In prova",
     "ui_turn_left": "Gira a sinistra",
     "ui_turn_right": "Gira a destra",
+    "ui_zoom_in": "Avvicina",
+    "ui_zoom_out": "Allontana",
     "ui_undyed": "Al naturale (senza tinta)",
     "ui_what": "Cosa",
     "ui_when": "Quando",

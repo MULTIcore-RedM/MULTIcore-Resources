@@ -246,6 +246,8 @@
     "ui_trying": "Anprobe",
     "ui_turn_left": "Nach links drehen",
     "ui_turn_right": "Nach rechts drehen",
+    "ui_zoom_in": "Heranzoomen",
+    "ui_zoom_out": "Herauszoomen",
     "ui_undyed": "Naturbelassen (ungefärbt)",
     "ui_what": "Was",
     "ui_when": "Wann",

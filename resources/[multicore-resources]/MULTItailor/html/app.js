@@ -147,12 +147,17 @@
     ];
     const VIEWS = [['full', 'ui_view_full', 'Full'], ['head', 'ui_view_head', 'Head'], ['torso', 'ui_view_torso', 'Torso'], ['legs', 'ui_view_legs', 'Legs']];
 
-    function viewBar(state) {
+    function viewBar(state, opts) {
+        const zoom = opts && opts.zoom;
+        /* zoom buttons for the store try-on (by Bula / RR Studio) */
+        const zoomBtns = zoom ? `
+            <button type="button" class="ib-btn ib-btn--sm ib-btn--ghost" data-act="zoom" data-dir="-1" title="${esc(t('ui_zoom_in', 'Zoom in'))}">+</button>
+            <button type="button" class="ib-btn ib-btn--sm ib-btn--ghost" data-act="zoom" data-dir="1" title="${esc(t('ui_zoom_out', 'Zoom out'))}">&#x2212;</button>` : '';
         return `
           <div class="ib-row ib-row--nowrap tl-viewbar">
             <button type="button" class="ib-btn ib-btn--sm ib-btn--ghost" data-act="rotate" data-dir="-1" title="${esc(t('ui_turn_left', 'Turn left'))}">&#x21BA;</button>
             ${VIEWS.map(([k, key, l]) => `<button type="button" class="ib-btn ib-btn--sm${state.view === k ? ' ib-btn--primary' : ' ib-btn--ghost'}" data-act="view" data-view="${k}">${esc(t(key, l))}</button>`).join('')}
-            <button type="button" class="ib-btn ib-btn--sm ib-btn--ghost" data-act="rotate" data-dir="1" title="${esc(t('ui_turn_right', 'Turn right'))}">&#x21BB;</button>
+            <button type="button" class="ib-btn ib-btn--sm ib-btn--ghost" data-act="rotate" data-dir="1" title="${esc(t('ui_turn_right', 'Turn right'))}">&#x21BB;</button>${zoomBtns}
           </div>`;
     }
 
@@ -1018,7 +1023,7 @@
                 ${head(d.town || '', d.label || 'Clothes Store', t('ui_full_catalogue', 'Every style the store carries'))}
                 <div class="tl-bar">
                   <div class="ib-chips">${['male', 'female'].map((s) => `<button type="button" class="ib-chip${S.sex === s ? ' is-active' : ''}" data-act="sex" data-sex="${s}">${esc(sexLabels[s] || s)}</button>`).join('')}</div>
-                  ${viewBar(S)}
+                  ${viewBar(S, { zoom: true })}
                 </div>
                 <div class="ib-chips tl-groups">
                   ${GROUPS.map(([g, key, l]) => {
@@ -1123,6 +1128,7 @@
             if (a === 'group') { S.group = btn.dataset.group; return render(); }
             if (a === 'view') { S.view = btn.dataset.view; act('view', { view: S.view }); return render(); }
             if (a === 'rotate') return act('rotate', { dir: Number(btn.dataset.dir) || 1 });
+            if (a === 'zoom') return act('zoom', { delta: Number(btn.dataset.dir) || 1 });
             if (a === 'undress') { S.worn = {}; render(); return act('unpreview', {}); }
             if (a === 'buyall') return Shop.buy(Shop.picked());
             if (!id) return;
@@ -1176,7 +1182,7 @@
                 ${head(d.town || '', d.label || 'Clothes Store', t('ui_ready_made', 'Ready-made clothing'))}
                 <div class="tl-bar">
                   <div class="ib-chips">${['male', 'female'].map((s) => `<button type="button" class="ib-chip${S.sex === s ? ' is-active' : ''}" data-act="sex" data-sex="${s}">${esc(sexLabels[s] || s)}</button>`).join('')}</div>
-                  ${viewBar(S)}
+                  ${viewBar(S, { zoom: true })}
                 </div>
                 <div class="ib-chips tl-groups">${Store.cats().map((c) => `<button type="button" class="ib-chip${S.cat === c ? ' is-active' : ''}" data-act="cat" data-cat="${esc(c)}">${esc(Store.catLabel(c))}</button>`).join('')}</div>
                 ${canTry ? '' : `<div class="ib-hint tl-pad">${esc(t('ui_no_try', 'You can buy these as a gift, but not try them on.'))}</div>`}
@@ -1220,6 +1226,7 @@
             if (a === 'cat') { S.cat = btn.dataset.cat; return render(); }
             if (a === 'view') { S.view = btn.dataset.view; act('view', { view: S.view }); return render(); }
             if (a === 'rotate') return act('rotate', { dir: Number(btn.dataset.dir) || 1 });
+            if (a === 'zoom') return act('zoom', { delta: Number(btn.dataset.dir) || 1 });
             if (a === 'undress') { S.worn = {}; render(); return act('unpreview', {}); }
             const row = btn.closest('[data-line]');
             const id = row && row.dataset.line;

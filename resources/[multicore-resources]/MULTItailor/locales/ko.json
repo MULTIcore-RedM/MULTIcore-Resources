@@ -246,6 +246,8 @@
     "ui_trying": "입어 보는 중",
     "ui_turn_left": "왼쪽으로 돌기",
     "ui_turn_right": "오른쪽으로 돌기",
+    "ui_zoom_in": "확대",
+    "ui_zoom_out": "축소",
     "ui_undyed": "원단 그대로 (염색 안 함)",
     "ui_what": "무엇",
     "ui_when": "언제",

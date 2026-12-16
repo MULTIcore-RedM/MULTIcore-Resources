@@ -246,6 +246,8 @@
     "ui_trying": "Probando",
     "ui_turn_left": "Girar a la izquierda",
     "ui_turn_right": "Girar a la derecha",
+    "ui_zoom_in": "Acercar",
+    "ui_zoom_out": "Alejar",
     "ui_undyed": "Tal como se tejió (sin teñir)",
     "ui_what": "Qué",
     "ui_when": "Cuándo",

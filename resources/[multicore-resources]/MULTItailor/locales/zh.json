@@ -246,6 +246,8 @@
     "ui_trying": "试穿中",
     "ui_turn_left": "向左转",
     "ui_turn_right": "向右转",
+    "ui_zoom_in": "放大",
+    "ui_zoom_out": "缩小",
     "ui_undyed": "原色（未染）",
     "ui_what": "内容",
     "ui_when": "时间",

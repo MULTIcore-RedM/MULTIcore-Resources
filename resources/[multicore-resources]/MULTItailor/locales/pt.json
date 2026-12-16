@@ -246,6 +246,8 @@
     "ui_trying": "A provar",
     "ui_turn_left": "Rodar à esquerda",
     "ui_turn_right": "Rodar à direita",
+    "ui_zoom_in": "Aproximar",
+    "ui_zoom_out": "Afastar",
     "ui_undyed": "Cor natural (sem tinta)",
     "ui_what": "O quê",
     "ui_when": "Quando",

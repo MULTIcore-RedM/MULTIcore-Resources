@@ -118,8 +118,21 @@ RegisterNetEvent('MULTItailor:requestStores', function()
 end)
 
 -- ---------------------------------------------------------------- shopping
+-- the store's fitting spot from config/stores.lua (nil for stores without one)
+local function fittingOf(id)
+    for _, row in ipairs(Config.Stores.list or {}) do
+        if row.id == id then return row.fitting end
+    end
+end
+
+-- near the clerk, or in the store's fitting room (by Bula / RR Studio)
 local function near(src, s)
-    return TA.dist(src, s.clerk) <= (Config.Stores.serverDistance or 6.0)
+    local dist = Config.Stores.serverDistance or 6.0
+    if TA.dist(src, s.clerk) <= dist then return true end
+    local room = Config.Stores.fittingRoom or {}
+    if room.enabled == false then return false end
+    local fit = fittingOf(s.id)
+    return fit ~= nil and TA.dist(src, fit) <= dist + (TU.finite(room.bucketPadding) or 5.0)
 end
 
 local function stockKey(s, l, n) return ('%s|%s|%d'):format(s.id, l.id, n) end
@@ -350,4 +363,42 @@ lib.callback.register('multitailor:admin:store', function(src, data)
     return { ok = true, id = id, stores = adminList() }
 end)
 
-AddEventHandler('playerDropped', function() busy[source] = nil asked[source] = nil end)
+-- ---------------------------------------------------------------- fitting room bucket (by Bula / RR Studio)
+-- A player trying clothes on in a fitting room gets a routing bucket of their own, so nobody walks into the
+-- shot. Like MULTIcharacter's private scene, it remembers the bucket they were in and only ever puts a player
+-- back from a bucket this script gave them, so it can't be used to leave another script's instance.
+local fittingBucket = {}   -- [src] = bucket they were in before
+
+local function leaveFitting(src)
+    local before = fittingBucket[src]
+    if before == nil then return end
+    fittingBucket[src] = nil
+    SetPlayerRoutingBucket(src, before)
+end
+
+RegisterNetEvent('multitailor:store:fittingBucket', function(enter, storeId)
+    local src = source
+    if enter ~= true then return leaveFitting(src) end
+    if not TA.rate(src, 'default') then return end
+    local room = Config.Stores.fittingRoom or {}
+    if room.enabled == false or room.useBucket == false then return end
+    if fittingBucket[src] ~= nil then return end
+    local s = type(storeId) == 'string' and stores[storeId]
+    if not s or not s.enabled or not fittingOf(s.id) or not near(src, s) then return end
+    local before = GetPlayerRoutingBucket(src)
+    if before ~= 0 then return end   -- already in another script's instance: leave them there
+    fittingBucket[src] = before
+    SetPlayerRoutingBucket(src, (tonumber(room.bucketBase) or 61000) + src)
+end)
+
+AddEventHandler('onResourceStop', function(res)
+    if res ~= GetCurrentResourceName() then return end
+    for src in pairs(fittingBucket) do leaveFitting(src) end
+end)
+
+AddEventHandler('playerDropped', function()
+    local src = source
+    busy[src] = nil
+    asked[src] = nil
+    fittingBucket[src] = nil
+end)

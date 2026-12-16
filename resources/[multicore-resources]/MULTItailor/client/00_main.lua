@@ -47,8 +47,13 @@ end
 
 RegisterNUICallback('action', function(data, cb)
     data = type(data) == 'table' and data or {}
-    if data.view ~= TC.view then return cb({ ok = false }) end
-    local fn = TC.handlers[data.view] and TC.handlers[data.view][data.act]
+    -- The page sends { act = 'view', view = 'head'|'torso'|... } for the camera buttons, so "view" is not
+    -- always the open panel. Route by the open panel (TC.view) and let the "view" action through.
+    -- (Fix by Bula / RR Studio.)
+    local panel = TC.view
+    if not panel then return cb({ ok = false }) end
+    if data.view ~= panel and data.act ~= 'view' then return cb({ ok = false }) end
+    local fn = TC.handlers[panel] and TC.handlers[panel][data.act]
     if not fn then return cb({ ok = false }) end
     local ok, res = pcall(fn, data)
     if not ok then

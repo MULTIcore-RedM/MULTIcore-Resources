@@ -246,6 +246,8 @@
     "ui_trying": "กำลังลอง",
     "ui_turn_left": "หันซ้าย",
     "ui_turn_right": "หันขวา",
+    "ui_zoom_in": "ซูมเข้า",
+    "ui_zoom_out": "ซูมออก",
     "ui_undyed": "สีเดิม (ไม่ย้อม)",
     "ui_what": "อะไร",
     "ui_when": "เมื่อไร",

@@ -33,40 +33,77 @@ Config.Stores = {
     restockAmount = 2,
     maxPerPurchase = 1,
 
-    -- Try-on camera (on the player)
+    -- Try-on camera (stays put while the player turns; framing by Bula / RR Studio)
     camera = {
-        distance = 2.3,
+        distance = 2.4,
+        height = 0.35,              -- camera Z offset from ped feet (times aimScale)
+        aimBase = 0.55,             -- height the camera looks at (times aimScale)
+        aimScale = 0.4,             -- lowers height and aimBase (0.4 = 60% lower)
         fov = 40.0,
         views = {
-            full = { z = 0.0, fov = 45.0 },
-            head = { z = 0.62, fov = 16.0 },
-            torso = { z = 0.3, fov = 26.0 },
-            legs = { z = -0.5, fov = 30.0 },
+            -- distance / panelShift per view: keeps the player framed beside the store panel on the right
+            full  = { z = 0.0,   fov = 45.0, distance = 2.40, panelShift = 0.40 },
+            head  = { z = 0.62,  fov = 16.0, distance = 1.22, distanceOffset = 0.07, panelShift = 0.16, viewLift = 1.5 },
+            torso = { z = 0.30,  fov = 26.0, distance = 1.72, panelShift = 0.26 },
+            legs  = { z = -0.92, fov = 30.0, distance = 2.35, panelShift = 0.36, zExtra = -0.20, legsDown = 0.48, viewLift = 0.42, camLift = 0.38 },
         },
         rotateStep = 30.0,
         panelShift = 0.45,
+        zoomStep = 0.07,                   -- camera distance per click on + / -
+        zoomDelta = { min = -1.05, max = 0.95 }, -- how far zoom can move from each view's distance (negative = closer)
+    },
+
+    -- Fitting room (by Bula / RR Studio): fade, move the player to the store's `fitting` spot, and give them a
+    -- private routing bucket so nobody walks into the shot. On closing they come back out at `exit`.
+    -- Stores without a `fitting` spot (e.g. added from the admin menu) try on at the counter as before.
+    fittingRoom = {
+        enabled = true,
+        useBucket = true,
+        fadeOut = 450,
+        fadeIn = 700,
+        bucketPadding = 5.0,       -- metres of extra room the server allows around the fitting spot when buying
+        bucketBase = 61000,        -- private bucket = bucketBase + player id (MULTIcharacter uses 50000+)
     },
     outfitsAtClerk = true,         -- the clerk also opens the saved outfit list
 
     list = {
+        -- fitting = where the player stands to try clothes on, exit = where they come back out (spots by Bula / RR Studio)
         { id = 'valentine',  label = 'Valentine Clothier',             town = 'Valentine',
-          clerk = vector4(-325.95, 806.58, 117.89, 61.0) },     -- store point; heading: check in game
+          clerk = vector4(-325.95, 806.58, 117.89, 61.0),
+          fitting = vector4(-327.765, 807.769, 117.894, 254.593),
+          exit    = vector4(-326.033, 805.976, 117.882, 241.450) },
         { id = 'saintdenis', label = 'Saint Denis Ready-to-Wear',      town = 'Saint Denis', priceMultiplier = 1.10,
-          clerk = vector4(2552.89, -1163.73, 53.73, 143.93) },
+          clerk = vector4(2552.89, -1163.73, 53.73, 143.93),
+          fitting = vector4(2555.500, -1161.000, 53.730, 310.371),
+          exit    = vector4(2553.285, -1161.101, 53.684, 96.703) },
         { id = 'blackwater', label = 'Blackwater Clothier',            town = 'Blackwater',
-          clerk = vector4(-761.31, -1293.64, 43.84, 6.33) },
+          clerk = vector4(-761.31, -1293.64, 43.84, 6.33),
+          fitting = vector4(-767.951, -1294.627, 43.835, 250.153),
+          exit    = vector4(-766.549, -1293.269, 43.836, 348.399) },
         { id = 'rhodes',     label = 'Rhodes Dry Goods & Clothing',    town = 'Rhodes',
-          clerk = vector4(1323.02, -1292.14, 77.08, 239.01) },
+          clerk = vector4(1323.02, -1292.14, 77.08, 239.01),
+          fitting = vector4(1324.265, -1287.926, 77.018, 150.606),
+          exit    = vector4(1322.828, -1291.433, 77.028, 167.880) },
         { id = 'strawberry', label = 'Strawberry Outfitters',          town = 'Strawberry',
-          clerk = vector4(-1791.07, -392.71, 160.29, 326.21) },
+          clerk = vector4(-1791.07, -392.71, 160.29, 326.21),
+          fitting = vector4(-1794.604, -395.540, 160.336, 317.471),
+          exit    = vector4(-1791.907, -391.948, 160.266, 160.266) },
         { id = 'tumbleweed', label = 'Tumbleweed Outfitter',           town = 'Tumbleweed',
-          clerk = vector4(-5484.07, -2932.47, -0.35, 188.13) },
+          clerk = vector4(-5484.07, -2932.47, -0.35, 188.13),
+          fitting = vector4(-5479.786, -2932.66, -0.283, 166.096),
+          exit    = vector4(-5481.510, -2935.005, -0.396, 85.180) },
         { id = 'armadillo',  label = 'Armadillo Clothing',             town = 'Armadillo',
-          clerk = vector4(-3686.39, -2628.62, -13.38, 319.32) },
+          clerk = vector4(-3686.39, -2628.62, -13.38, 319.32),
+          fitting = vector4(-3688.229, -2624.204, -10.218, 359.769),
+          exit    = vector4(-3687.822, -2630.876, -13.395, 73.005) },
         { id = 'annesburg',  label = 'Annesburg Work Clothes',         town = 'Annesburg',
-          clerk = vector4(2933.60, 1364.80, 44.20, 90.0) },     -- general store - default position, check in game
+          clerk = vector4(2945.2610, 1337.3867, 44.1170, 70.0418),
+          fitting = vector4(2945.5276, 1331.2683, 44.4579, 214.4888),
+          exit    = vector4(2944.8352, 1339.3761, 44.1258, 184.0338) },
         { id = 'vanhorn',    label = 'Van Horn Slops & Clothing',      town = 'Van Horn',
-          clerk = vector4(3025.40, 562.60, 43.72, 250.0) },     -- trading post - default position, check in game
+          clerk = vector4(3028.5093, 564.6340, 44.7201, 78.4792),
+          fitting = vector4(3023.4204, 562.9139, 44.7200, 355.5538),
+          exit    = vector4(3026.8699, 565.6082, 44.7173, 249.6806) },
     },
 
     -- Price per category ($, 1910, about $20/h; clothing $5-150). Below the player tailors' price for the same garment

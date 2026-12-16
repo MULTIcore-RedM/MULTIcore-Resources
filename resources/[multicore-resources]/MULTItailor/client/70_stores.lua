@@ -15,7 +15,8 @@ TStoreC = TStoreC or {}
 local stores = {}        -- [id] = store
 local clerks = {}        -- [id] = ped
 local blips = {}
-local S = { open = false, store = nil, payload = nil, cam = nil, view = 'full', fitting = {}, touched = false }
+local S = { open = false, store = nil, payload = nil, cam = nil, view = 'full', fitting = {}, touched = false,
+    camHeading = nil, orbitHeading = nil, returnCoords = nil, inFittingRoom = false, zoomDelta = 0 }
 
 local SPAWN_DIST, DESPAWN_DIST = 40.0, 55.0
 
@@ -186,19 +187,129 @@ local function restoreLook()
     end
 end
 
+-- Try-on camera, zoom and fitting room (by Bula / RR Studio)
+local function storeRow(id)
+    for _, row in ipairs(C().list or {}) do
+        if row.id == id then return row end
+    end
+    return nil
+end
+
+local function pinInteriorAt(x, y, z)
+    local interior = GetInteriorAtCoords(x, y, z)
+    if interior == 0 or not IsValidInterior(interior) then return end
+    PinInteriorInMemory(interior)
+    local t = GetGameTimer() + 8000
+    while not IsInteriorReady(interior) and GetGameTimer() < t do Wait(50) end
+end
+
+local function placePedAt(coords4)
+    local ped = PlayerPedId()
+    RequestCollisionAtCoord(coords4.x, coords4.y, coords4.z)
+    pinInteriorAt(coords4.x, coords4.y, coords4.z)
+    SetEntityCoordsNoOffset(ped, coords4.x, coords4.y, coords4.z, false, false, false)
+    SetEntityHeading(ped, coords4.w or GetEntityHeading(ped))
+    S.camHeading = coords4.w or GetEntityHeading(ped)
+end
+
+local function enterFittingRoom(storeId)
+    local room = C().fittingRoom or {}
+    if room.enabled == false then return end
+    local row = storeRow(storeId)
+    if not row or not row.fitting then return end
+    local ped = PlayerPedId()
+    S.returnCoords = vector4(GetEntityCoords(ped).x, GetEntityCoords(ped).y, GetEntityCoords(ped).z, GetEntityHeading(ped))
+    local fo = tonumber(room.fadeOut) or 450
+    DoScreenFadeOut(fo)
+    Wait(fo + 50)
+    placePedAt(row.fitting)
+    if room.useBucket ~= false then
+        TriggerServerEvent('multitailor:store:fittingBucket', true, storeId)
+    end
+    S.inFittingRoom = true
+    Wait(150)
+    DoScreenFadeIn(tonumber(room.fadeIn) or 700)
+end
+
+local function leaveFittingRoom(storeId)
+    if not S.inFittingRoom then return end
+    local room = C().fittingRoom or {}
+    local fo = tonumber(room.fadeOut) or 450
+    DoScreenFadeOut(fo)
+    Wait(fo + 50)
+    if room.useBucket ~= false and storeId then
+        TriggerServerEvent('multitailor:store:fittingBucket', false, storeId)
+    end
+    local back = S.returnCoords
+    local row = storeId and storeRow(storeId)
+    if row and row.exit then back = row.exit end
+    if back then placePedAt(back) end
+    S.returnCoords, S.inFittingRoom = nil, false
+    Wait(150)
+    DoScreenFadeIn(tonumber(room.fadeIn) or 700)
+end
+
+local function aimScale()
+    local s = TU.finite((C().camera or {}).aimScale)
+    return (s and s > 0.05 and s < 2.0) and s or 1.0
+end
+
+local function viewCamCfg()
+    local cam = C().camera or {}
+    return (cam.views or {})[S.view] or { z = 0.0, fov = 45.0 }
+end
+
+local function camDistance()
+    local v = viewCamCfg()
+    local base = TU.finite(v.distance) or TU.finite((C().camera or {}).distance) or 2.4
+    local off = TU.finite(v.distanceOffset) or 0
+    return math.max(0.75, base + off + (S.zoomDelta or 0))
+end
+
+local function viewLiftMul(v, key)
+    local m = TU.finite(v and v[key or 'viewLift'])
+    return (m and m > 0.05 and m < 3.0) and m or 1.0
+end
+
+local function camHeightAt()
+    local cam = C().camera or {}
+    local v = viewCamCfg()
+    local scale = aimScale()
+    local lift = viewLiftMul(v, 'camLift')
+    if lift == 1.0 then lift = viewLiftMul(v, 'viewLift') end
+    return (cam.height or 0.35) * scale * lift
+end
+
+local function cameraBehind(root, dist)
+    local heading = S.orbitHeading or S.camHeading or GetEntityHeading(PlayerPedId())
+    local h = math.rad(heading)
+    return vector3(root.x - math.sin(h) * dist, root.y + math.cos(h) * dist, root.z + camHeightAt())
+end
+
 local function aim()
     if not S.cam then return end
     local cam = C().camera or {}
-    local v = (cam.views or {})[S.view] or { z = 0.0, fov = 45.0 }
+    local v = viewCamCfg()
     local ped = PlayerPedId()
     local root = GetEntityCoords(ped)
     local camPos = GetCamCoord(S.cam)
     local f = vector3(root.x - camPos.x, root.y - camPos.y, 0.0)
     local dist = #f
-    local target = vector3(root.x, root.y, root.z + (v.z or 0.0))
+    local scale = aimScale()
+    local aimZ = ((cam.aimBase or 0.55) + (v.z or 0.0)) * scale * viewLiftMul(v, 'viewLift')
+    local zExtra = TU.finite(v.zExtra)
+    if zExtra then aimZ = aimZ + zExtra * scale end
+    local legsMul = TU.finite(v.legsDown)
+    if S.view == 'legs' and legsMul and legsMul > 0.05 and legsMul < 1.5 then
+        aimZ = aimZ * legsMul
+    end
+    local target = vector3(root.x, root.y, root.z + aimZ)
     if dist > 0.01 then
         f = f / dist
-        target = target + vector3(f.y, -f.x, 0.0) * ((cam.panelShift or 0.45) * dist / 2.2)
+        local shift = TU.finite(v.panelShift) or cam.panelShift or 0.45
+        local fov = v.fov or 45.0
+        shift = shift * math.max(0.35, math.min(1.0, fov / 45.0))
+        target = target + vector3(f.y, -f.x, 0.0) * (shift * dist / 2.2)
     end
     PointCamAtCoord(S.cam, target.x, target.y, target.z)
     SetCamFov(S.cam, v.fov or 45.0)
@@ -207,13 +318,38 @@ end
 local function makeCam()
     local cam = C().camera or {}
     local ped = PlayerPedId()
-    local pos = GetEntityCoords(ped)
-    local fwd = GetEntityForwardVector(ped)
-    local c = pos + fwd * (cam.distance or 2.3) + vector3(0.0, 0.0, 0.25)
+    local root = GetEntityCoords(ped)
+    S.orbitHeading = S.camHeading or GetEntityHeading(ped)
+    local c = cameraBehind(root, camDistance())
     S.cam = CreateCamWithParams('DEFAULT_SCRIPTED_CAMERA', c.x, c.y, c.z, 0.0, 0.0, 0.0, cam.fov or 40.0, false, 0)
     SetCamActive(S.cam, true)
     RenderScriptCams(true, true, 500, true, true, 0)
     aim()
+end
+
+local function ensureCam()
+    if S.cam and DoesCamExist(S.cam) then return end
+    makeCam()
+end
+
+local function repositionCam()
+    ensureCam()
+    if not S.cam then return end
+    local cam = C().camera or {}
+    local root = GetEntityCoords(PlayerPedId())
+    local c = cameraBehind(root, camDistance())
+    SetCamCoord(S.cam, c.x, c.y, c.z)
+    aim()
+end
+
+local function applyZoom(delta)
+    if not S.open or delta == 0 then return end
+    local cam = C().camera or {}
+    local step = TU.finite(cam.zoomStep) or 0.07
+    local lim = cam.zoomDelta or {}
+    local lo, hi = TU.finite(lim.min) or -1.05, TU.finite(lim.max) or 0.95
+    S.zoomDelta = TU.clamp((S.zoomDelta or 0) + step * delta, lo, hi) or 0
+    repositionCam()
 end
 
 local function destroyCam()
@@ -229,8 +365,10 @@ local function cleanup()
     S.open = false
     destroyCam()
     restoreLook()
+    leaveFittingRoom(S.store)
     FreezeEntityPosition(PlayerPedId(), false)
     S.fitting, S.payload, S.store = {}, nil, nil
+    S.camHeading, S.orbitHeading, S.returnCoords, S.inFittingRoom, S.zoomDelta = nil, nil, nil, false, 0
 end
 
 TC.onClose('store', function() if S.open then cleanup() end end)
@@ -263,7 +401,9 @@ function TStoreC.open(id)
     local ped = PlayerPedId()
     ClearPedTasks(ped)
     FreezeEntityPosition(ped, true)
+    enterFittingRoom(id)
     makeCam()
+    S.zoomDelta = 0
     TC.open('store', payload)
     CreateThread(function()
         while S.open do
@@ -311,15 +451,24 @@ TC.on('store', 'unpreview', function(data)
 end)
 
 TC.on('store', 'view', function(data)
-    if ((C().camera or {}).views or {})[data.view] then S.view = data.view end
-    aim()
+    local slot = data.camView or data.view
+    if ((C().camera or {}).views or {})[slot] then S.view = slot end
+    S.zoomDelta = 0
+    repositionCam()
     return { ok = true, view = S.view }
 end)
 
+TC.on('store', 'zoom', function(data)
+    applyZoom(tonumber(data.delta) or 0)
+    return { ok = true }
+end)
+
 TC.on('store', 'rotate', function(data)
+    ensureCam()
     local ped = PlayerPedId()
     local step = (C().camera or {}).rotateStep or 30.0
-    SetEntityHeading(ped, (GetEntityHeading(ped) + step * ((tonumber(data.dir) or 1) >= 0 and 1 or -1)) % 360.0)
+    local heading = (GetEntityHeading(ped) + step * ((tonumber(data.dir) or 1) >= 0 and 1 or -1)) % 360.0
+    SetEntityHeading(ped, heading)
     aim()
     return { ok = true }
 end)
@@ -331,7 +480,12 @@ end)
 
 AddEventHandler('onResourceStop', function(res)
     if res ~= GetCurrentResourceName() then return end
-    if S.open then destroyCam() restoreLook() FreezeEntityPosition(PlayerPedId(), false) end
+    if S.open then
+        destroyCam()
+        restoreLook()
+        if S.inFittingRoom then TriggerServerEvent('multitailor:store:fittingBucket', false, S.store) end
+        FreezeEntityPosition(PlayerPedId(), false)
+    end
     for id in pairs(clerks) do removeClerk(id) end
     for id in pairs(blips) do removeBlip(id) end
 end)

@@ -246,6 +246,8 @@
     "ui_trying": "Przymierzane",
     "ui_turn_left": "Obróć w lewo",
     "ui_turn_right": "Obróć w prawo",
+    "ui_zoom_in": "Przybliż",
+    "ui_zoom_out": "Oddal",
     "ui_undyed": "Jak utkane (bez barwienia)",
     "ui_what": "Co",
     "ui_when": "Kiedy",

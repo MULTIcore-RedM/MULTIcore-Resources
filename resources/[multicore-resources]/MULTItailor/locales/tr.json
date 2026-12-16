@@ -246,6 +246,8 @@
     "ui_trying": "Deneniyor",
     "ui_turn_left": "Sola dön",
     "ui_turn_right": "Sağa dön",
+    "ui_zoom_in": "Yakınlaştır",
+    "ui_zoom_out": "Uzaklaştır",
     "ui_undyed": "Doğal renk (boyasız)",
     "ui_what": "Ne",
     "ui_when": "Ne zaman",

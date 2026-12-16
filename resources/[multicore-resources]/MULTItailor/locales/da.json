@@ -246,6 +246,8 @@
     "ui_trying": "Prøver",
     "ui_turn_left": "Drej til venstre",
     "ui_turn_right": "Drej til højre",
+    "ui_zoom_in": "Zoom ind",
+    "ui_zoom_out": "Zoom ud",
     "ui_undyed": "Som vævet (ufarvet)",
     "ui_what": "Hvad",
     "ui_when": "Hvornår",
