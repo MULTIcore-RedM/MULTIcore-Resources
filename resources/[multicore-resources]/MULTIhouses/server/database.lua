@@ -81,6 +81,18 @@ local function count(tbl)
     return tonumber(MySQL.scalar.await(('SELECT COUNT(*) FROM `%s`'):format(tbl))) or 0
 end
 
+-- many rows in one INSERT (200 a query), so a slow database is asked a few times instead of once per row
+local function insertMany(head, one, rows)
+    for i = 1, #rows, 200 do
+        local parts, args = {}, {}
+        for j = i, math.min(i + 199, #rows) do
+            parts[#parts + 1] = one
+            for _, v in ipairs(rows[j]) do args[#args + 1] = v end
+        end
+        MySQL.query.await(head .. table.concat(parts, ', '), args)
+    end
+end
+
 CreateThread(function()
     while GetResourceState('oxmysql') ~= 'started' do Wait(100) end
 
@@ -89,26 +101,25 @@ CreateThread(function()
     MySQL.query.await(CREATE_DOORS)
 
     if count('multi_houses') == 0 then
-        for _, h in ipairs(SEED_HOUSES) do
-            MySQL.insert.await('INSERT INTO `multi_houses` (`houseid`, `price`) VALUES (?, ?)', { h[1], h[2] })
-        end
+        local rows = {}
+        for _, h in ipairs(SEED_HOUSES) do rows[#rows + 1] = { h[1], h[2] } end
+        insertMany('INSERT IGNORE INTO `multi_houses` (`houseid`, `price`) VALUES ', '(?, ?)', rows)
         print(('[MULTIhouses] %d houses added to multi_houses'):format(#SEED_HOUSES))
     end
 
     if count('multi_housedoors') == 0 then
-        for _, id in ipairs(SEED_DOORS) do
-            MySQL.insert.await('INSERT INTO `multi_housedoors` (`doorid`, `doorstate`) VALUES (?, 1)', { id })
-        end
+        local rows = {}
+        for _, id in ipairs(SEED_DOORS) do rows[#rows + 1] = { id } end
+        insertMany('INSERT IGNORE INTO `multi_housedoors` (`doorid`, `doorstate`) VALUES ', '(?, 1)', rows)
         print(('[MULTIhouses] %d doors added to multi_housedoors'):format(#SEED_DOORS))
     end
 
-    -- a house or door added to config.lua later gets its row
-    for _, h in ipairs(Config.Houses) do
-        MySQL.insert.await('INSERT IGNORE INTO `multi_houses` (`houseid`, `price`) VALUES (?, 0)', { h.houseid })
-    end
-    for _, d in ipairs(Config.HouseDoors) do
-        MySQL.insert.await('INSERT IGNORE INTO `multi_housedoors` (`doorid`, `doorstate`) VALUES (?, 1)', { tostring(d.doorid) })
-    end
+    -- a house or door added to config.lua later gets its row (one query each, not one per row)
+    local houses, doors = {}, {}
+    for _, h in ipairs(Config.Houses) do houses[#houses + 1] = { h.houseid, 0 } end
+    for _, d in ipairs(Config.HouseDoors) do doors[#doors + 1] = { tostring(d.doorid) } end
+    insertMany('INSERT IGNORE INTO `multi_houses` (`houseid`, `price`) VALUES ', '(?, ?)', houses)
+    insertMany('INSERT IGNORE INTO `multi_housedoors` (`doorid`, `doorstate`) VALUES ', '(?, 1)', doors)
 
     DB.ready = true
     TriggerEvent('MULTIhouses:ready')
