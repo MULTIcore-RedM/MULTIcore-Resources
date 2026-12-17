@@ -47,6 +47,7 @@ Locales['id'] = {
     ['revived_by'] = '%s menyadarkanmu.',
     ['you_treated'] = "Kamu merawat luka %s.",
     ['treated_by'] = '%s merawat lukamu.',
+    ['treat_healed'] = 'Disembuhkan: %s',
 
     -- injuries
     ['injury_worse'] = '%s kamu %s.',

@@ -43,6 +43,7 @@ Locales['de'] = {
     ["revived_by"] = "%s hat dich zurückgeholt.",
     ["you_treated"] = "Du hast die Wunden von %s versorgt.",
     ["treated_by"] = "%s hat deine Wunden versorgt.",
+    ["treat_healed"] = "Geheilt: %s",
 
     ["injury_worse"] = "Dein Körperteil %s ist %s.",
     ["injury_better"] = "Eine deiner Wunden ist besser.",

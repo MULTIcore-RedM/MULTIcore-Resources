@@ -120,6 +120,9 @@ Config.Treat = {
     Item = 'bandage',               -- item a medic uses up per treatment
     RequireItem = true,             -- true = the medic must carry Item; one is used up per treatment
     Command = 'medtreat',           -- medic command: treat the nearest player ('' = off)
+    HealAllInjuries = true,         -- true = a medic's treatment heals every injury (broken bones, bleeding, limp);
+                                    -- false = only the worst injury gets one step better (as a bandage does).
+                                    -- Injuries only happen with Config.Injuries.Enabled = true (further down).
 }
 ---------------------------------
 -- town doctor (an NPC) when no medic is on duty
@@ -210,8 +213,11 @@ Config.Compat = {
 ---------------------------------
 -- simple injuries (optional)
 ---------------------------------
+-- Off by default. Switch it on for broken bones, limping, shaky aim and bleeding:
+-- a bandage makes the worst injury one step better, a medic's treatment heals them all
+-- (Config.Treat.HealAllInjuries), and a revive or respawn clears them.
 Config.Injuries = {
-    Enabled = false,                -- true = body hits can cause limping and bleeding
+    Enabled = false,                -- true = body hits can cause broken bones, limping and bleeding
     DamageThreshold = 20,           -- health lost at once before a hit counts (rsg-medic default 20)
     HitCooldown = 5,                -- seconds between two counted hits (checked on the server)
     Chance = {                      -- chance a counted hit makes a part worse
@@ -222,7 +228,7 @@ Config.Injuries = {
     DeathInjuries = true,           -- give random injuries on death (cleared by respawn or a medic revive)
     LimpOnLegs = true,              -- an injured / broken leg makes the player limp and walk only
     LimpMaxMoveBlend = 1.0,         -- top move speed while limping (1 = walk, 2 = run, 3 = sprint)
-    LimpWalkStyle = 'injured_general', -- walk style while limping (game loco name, also MULTIemotes' "injured" style;
+    LimpWalkStyle = 'injured_general', -- limping walk (game walk motion type, put on the 'default' walk base;
                                     -- other players see it too); '' = no limp animation, only the speed cap
     LimpReapplyMs = 3000,           -- put the walk style on again this often (a ragdoll, respawn or look reload resets it)
     ArmAimShake = 0.4,              -- shaky aim (HAND_SHAKE camera shake) while aiming with a broken or bleeding arm; 0 = off

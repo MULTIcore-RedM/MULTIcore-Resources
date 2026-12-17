@@ -47,6 +47,7 @@ Locales['uk'] = {
     ['revived_by'] = '%s привів вас до тями.',
     ['you_treated'] = "Ви обробили рани: %s.",
     ['treated_by'] = '%s обробив ваші рани.',
+    ['treat_healed'] = 'Вилікувано: %s',
 
     -- injuries
     ['injury_worse'] = 'Стан: %s — %s.',

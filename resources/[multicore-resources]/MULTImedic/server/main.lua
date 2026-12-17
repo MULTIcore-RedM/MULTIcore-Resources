@@ -672,8 +672,9 @@ function Medic.MedicTreat(src, target)
     end
     target = tonumber(target)
     TriggerClientEvent('MULTImedic:client:treated', target, Config.Treat.HealthPercent)
-    Medic.ImproveWorst(target)
+    local healed = Medic.TreatInjuries(target)
     notify(src, _L('you_treated', fullName(T)), 'success')
+    if healed then notify(src, _L('treat_healed', healed), 'info') end
     notify(target, _L('treated_by', fullName(P)), 'medic')
     dbg('medic', src, 'treated', target)
     return true
@@ -774,6 +775,34 @@ function Medic.ImproveWorst(src)
     inj[worst] = NEXT_BETTER[inj[worst]] or 'healthy'
     Medic.SetInjuries(src, inj)
     return true
+end
+
+--- A medic's treatment: heals every injury (Config.Treat.HealAllInjuries) or makes the worst one a step better.
+--- Returns the healed parts as text for the medic, e.g. "left leg (broken), right arm (injured)", or nil.
+function Medic.TreatInjuries(src)
+    if not Config.Injuries.Enabled then return nil end
+    local inj = Medic.GetInjuries(src)
+    if not inj then return nil end
+    local function label(part, st) return _L('part_' .. part) .. ' (' .. _L('state_' .. st) .. ')' end
+    if Config.Treat.HealAllInjuries == false then
+        local worst, worstLvl = nil, 0
+        for _, part in ipairs(Config.Injuries.Parts) do
+            local lvl = ORDER[inj[part] or 'healthy'] or 0
+            if lvl > worstLvl then worst, worstLvl = part, lvl end
+        end
+        if not worst then return nil end
+        local was = inj[worst]
+        Medic.ImproveWorst(src)
+        return label(worst, was)
+    end
+    local list = {}
+    for _, part in ipairs(Config.Injuries.Parts) do
+        local st = inj[part] or 'healthy'
+        if (ORDER[st] or 0) > 0 then list[#list + 1] = label(part, st) end
+    end
+    if #list == 0 then return nil end
+    Medic.SetInjuries(src, healthyTable())
+    return table.concat(list, ', ')
 end
 
 RegisterNetEvent('MULTImedic:server:bodyHit', function(part)

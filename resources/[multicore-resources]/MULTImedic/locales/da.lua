@@ -47,6 +47,7 @@ Locales['da'] = {
     ['revived_by'] = '%s bragte dig tilbage.',
     ['you_treated'] = "Du behandlede %ss sår.",
     ['treated_by'] = '%s behandlede dine sår.',
+    ['treat_healed'] = 'Behandlet: %s',
 
     -- injuries
     ['injury_worse'] = '%s: %s.',

@@ -47,6 +47,7 @@ Locales['vi'] = {
     ['revived_by'] = '%s đã cứu bạn tỉnh lại.',
     ['you_treated'] = "Bạn đã chữa vết thương cho %s.",
     ['treated_by'] = '%s đã chữa vết thương cho bạn.',
+    ['treat_healed'] = 'Đã chữa: %s',
 
     -- injuries
     ['injury_worse'] = 'Phần %s của bạn bị %s.',

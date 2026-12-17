@@ -43,6 +43,7 @@ Locales['tr'] = {
     ["revived_by"] = "%s seni hayata döndürdü.",
     ["you_treated"] = "%s adlı kişinin yaralarını tedavi ettin.",
     ["treated_by"] = "%s yaralarını tedavi etti.",
+    ["treat_healed"] = "İyileştirildi: %s",
 
     ["injury_worse"] = "Vücut bölgesi (%s): %s.",
     ["injury_better"] = "Yaralarından biri iyileşti.",

@@ -47,6 +47,7 @@ Locales['ja'] = {
     ['revived_by'] = '%s に助けられた。',
     ['you_treated'] = "%s の傷を手当てした。",
     ['treated_by'] = '%s に傷を手当てしてもらった。',
+    ['treat_healed'] = '治療済み: %s',
 
     -- injuries
     ['injury_worse'] = '%sが%sの状態だ。',

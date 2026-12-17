@@ -47,6 +47,7 @@ Locales['fi'] = {
     ['revived_by'] = '%s toi sinut takaisin.',
     ['you_treated'] = "Hoidit haavat: %s.",
     ['treated_by'] = '%s hoiti haavasi.',
+    ['treat_healed'] = 'Hoidettu: %s',
 
     -- injuries
     ['injury_worse'] = 'Vamma: %s (%s).',

@@ -47,6 +47,7 @@ Locales['zh'] = {
     ['revived_by'] = '%s 把你救了回来。',
     ['you_treated'] = "你处理了 %s 的伤口。",
     ['treated_by'] = '%s 处理了你的伤口。',
+    ['treat_healed'] = '已治疗：%s',
 
     -- injuries
     ['injury_worse'] = '你的%s%s了。',

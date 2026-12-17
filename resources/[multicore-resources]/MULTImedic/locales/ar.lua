@@ -47,6 +47,7 @@ Locales['ar'] = {
     ['revived_by'] = '%s أعادك إلى الوعي.',
     ['you_treated'] = "عالجت جروح %s.",
     ['treated_by'] = '%s عالج جروحك.',
+    ['treat_healed'] = 'عولج: %s',
 
     -- injuries
     ['injury_worse'] = 'حالة %s لديك: %s.',

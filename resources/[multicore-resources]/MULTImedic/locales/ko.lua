@@ -47,6 +47,7 @@ Locales['ko'] = {
     ['revived_by'] = '%s이(가) 당신을 살려냈습니다.',
     ['you_treated'] = "%s의 상처를 치료했습니다.",
     ['treated_by'] = '%s이(가) 당신의 상처를 치료했습니다.',
+    ['treat_healed'] = '치료됨: %s',
 
     -- injuries
     ['injury_worse'] = '%s 상태: %s.',

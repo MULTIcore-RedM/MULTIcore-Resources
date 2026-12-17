@@ -43,6 +43,7 @@ Locales['nl'] = {
     ["revived_by"] = "%s heeft je teruggehaald.",
     ["you_treated"] = "Je hebt de wonden van %s verzorgd.",
     ["treated_by"] = "%s heeft je wonden verzorgd.",
+    ["treat_healed"] = "Genezen: %s",
 
     ["injury_worse"] = "Je %s is %s.",
     ["injury_better"] = "Een van je wonden is beter.",

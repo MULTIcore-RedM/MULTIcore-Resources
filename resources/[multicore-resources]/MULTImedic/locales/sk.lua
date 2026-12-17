@@ -47,6 +47,7 @@ Locales['sk'] = {
     ['revived_by'] = '%s ťa priviedol späť.',
     ['you_treated'] = "Ošetril si rany: %s.",
     ['treated_by'] = '%s ti ošetril rany.',
+    ['treat_healed'] = 'Ošetrené: %s',
 
     -- injuries
     ['injury_worse'] = 'Zranenie (%s): %s.',

@@ -15,6 +15,9 @@ local N = {   -- natives (femga / alloc8or natives.json)
     SET_PED_MAX_MOVE_BLEND_RATIO = 0x433083750C5E064A, -- (ped, value); per frame
     SET_LOCO      = 0x923583741DC87BCE, -- _SET_PED_DESIRED_LOCO_FOR_MODEL (ped, archetype); walk style, as MULTIemotes / rsg-radialmenu
     CLEAR_LOCO    = 0x4FD80C3DD84B817B, -- _CLEAR_PED_DESIRED_LOCO_FOR_MODEL (ped)
+    -- 'injured_general' is a walk motion type, not a walk base: given to SET_LOCO it showed no limp
+    SET_MOTION    = 0x89F5E7ADECCCB49C, -- _SET_PED_DESIRED_LOCO_MOTION_TYPE (ped, type), as MULTIemotes
+    CLEAR_MOTION  = 0x58F7DB5BD8FA2288, -- _CLEAR_PED_DESIRED_LOCO_MOTION_TYPE (ped)
     RESTART_SHAKE = 0xC3E9E5D4F413B773, -- _RESTART_GAMEPLAY_CAM_SHAKE_WITH_NAME (name, intensity), as MULTIconsumables
     STOP_SHAKE    = 0x4285804FD65D8066, -- _STOP_GAMEPLAY_CAM_SHAKING_WITH_NAME (name, p1)
     -- _FAKE_SET_PED_LOCO_INJURED (ped, enabled): the name is only a guess in natives.json ("_FAKE_").
@@ -127,13 +130,17 @@ CreateThread(function()
             if style then
                 if ped ~= 0 and DoesEntityExist(ped) and not IsEntityDead(ped)
                     and (not a or a.ped ~= ped or a.style ~= style or now - a.at >= every) then
-                    Citizen.InvokeNative(N.SET_LOCO, ped, style)
+                    Citizen.InvokeNative(N.SET_LOCO, ped, 'default')
+                    Citizen.InvokeNative(N.SET_MOTION, ped, style)
                     applied[sid] = { ped = ped, style = style, at = now }
                 end
             elseif a then
                 -- healed: back to the normal walk; MULTIemotes puts the player's own walk style back on
                 -- (only for the own ped; another player's chosen style shows again when their ped is re-synced)
-                if DoesEntityExist(a.ped) then Citizen.InvokeNative(N.CLEAR_LOCO, a.ped) end
+                if DoesEntityExist(a.ped) then
+                    Citizen.InvokeNative(N.CLEAR_LOCO, a.ped)
+                    Citizen.InvokeNative(N.CLEAR_MOTION, a.ped)
+                end
                 applied[sid] = nil
                 if ply == myPly then TriggerEvent('MULTIemotes:client:reapplyWalk') end
             end
@@ -182,6 +189,7 @@ AddEventHandler('onResourceStop', function(res)
     if LocalPlayer.state[LIMP_BAG] then
         LocalPlayer.state:set(LIMP_BAG, false, true)
         Citizen.InvokeNative(N.CLEAR_LOCO, PlayerPedId())
+        Citizen.InvokeNative(N.CLEAR_MOTION, PlayerPedId())
         TriggerEvent('MULTIemotes:client:reapplyWalk')
     end
 end)

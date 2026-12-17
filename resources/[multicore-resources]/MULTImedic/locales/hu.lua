@@ -47,6 +47,7 @@ Locales['hu'] = {
     ['revived_by'] = '%s visszahozott.',
     ['you_treated'] = "Ellátod %s sebeit.",
     ['treated_by'] = '%s ellátta a sebeidet.',
+    ['treat_healed'] = 'Gyógyítva: %s',
 
     -- injuries
     ['injury_worse'] = 'Sérülés (%s): %s.',

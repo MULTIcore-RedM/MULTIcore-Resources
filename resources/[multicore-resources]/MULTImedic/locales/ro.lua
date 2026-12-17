@@ -47,6 +47,7 @@ Locales['ro'] = {
     ['revived_by'] = '%s te-a readus la viață.',
     ['you_treated'] = "I-ai tratat rănile lui %s.",
     ['treated_by'] = '%s ți-a tratat rănile.',
+    ['treat_healed'] = 'Vindecat: %s',
 
     -- injuries
     ['injury_worse'] = '%s: %s.',

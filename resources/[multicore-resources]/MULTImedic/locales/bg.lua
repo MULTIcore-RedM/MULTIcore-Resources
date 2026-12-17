@@ -47,6 +47,7 @@ Locales['bg'] = {
     ['revived_by'] = '%s ви свести.',
     ['you_treated'] = "Излекувахте раните на %s.",
     ['treated_by'] = '%s излекува раните ви.',
+    ['treat_healed'] = 'Излекувано: %s',
 
     -- injuries
     ['injury_worse'] = 'Състояние: %s — %s.',

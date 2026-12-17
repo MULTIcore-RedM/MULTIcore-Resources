@@ -47,6 +47,7 @@ Locales['sl'] = {
     ['revived_by'] = '%s te je spravil k sebi.',
     ['you_treated'] = "Oskrbel si rane: %s.",
     ['treated_by'] = '%s ti je oskrbel rane.',
+    ['treat_healed'] = 'Ozdravljeno: %s',
 
     -- injuries
     ['injury_worse'] = 'Poškodba – %s: %s.',
