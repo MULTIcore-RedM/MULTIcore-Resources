@@ -32,5 +32,5 @@ Config.Walkstyles = {
     { id = 'guard_lantern',   loco = 'guard_lantern',        motion = 'normal' }, -- game
     { id = 'waiter',          loco = 'waiter',               motion = 'normal' }, -- game
     { id = 'lone_prisoner',   loco = 'lone_prisoner',        motion = 'normal' }, -- game
-    { id = 'injured',         loco = 'injured_general',      motion = 'normal' }, -- game
+    { id = 'injured',         loco = 'default',              motion = 'injured_general' }, -- game: injured_general is a motion type (as RINGOdoctorsystem)
 }

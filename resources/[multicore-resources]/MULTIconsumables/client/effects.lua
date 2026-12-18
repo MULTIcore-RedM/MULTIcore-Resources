@@ -237,8 +237,10 @@ local FXN = {
     MAX_MOVE_BLEND = 0x433083750C5E064A,     -- SET_PED_MAX_MOVE_BLEND_RATIO(ped, value) (natives.json)
     SET_LOCO = 0x923583741DC87BCE,           -- _SET_PED_DESIRED_LOCO_FOR_MODEL(ped, archetype) (natives.json)
     CLEAR_LOCO = 0x4FD80C3DD84B817B,         -- _CLEAR_PED_DESIRED_LOCO_FOR_MODEL(ped) (natives.json)
+    SET_MOTION = 0x89F5E7ADECCCB49C,         -- _SET_PED_DESIRED_LOCO_MOTION_TYPE(ped, type), as MULTIemotes ("injured_general" is one)
+    CLEAR_MOTION = 0x58F7DB5BD8FA2288,       -- _CLEAR_PED_DESIRED_LOCO_MOTION_TYPE(ped)
 }
-local smokeFx = nil      -- { postfx, camShake, slowWalk, loco, endsAt }
+local smokeFx = nil      -- { postfx, camShake, slowWalk, loco, motion, endsAt }
 MCFx = {}
 
 local function fxInUseByDrunk(name)
@@ -255,6 +257,8 @@ function MCFx.Stop()
         Citizen.InvokeNative(FXN.SET_STRENGTH, cur.postfx, 1.0)
     end
     if cur.loco then Citizen.InvokeNative(FXN.CLEAR_LOCO, ped) end
+    if cur.motion then Citizen.InvokeNative(FXN.CLEAR_MOTION, ped) end
+    if cur.loco or cur.motion then TriggerEvent('MULTIemotes:client:reapplyWalk') end -- the player's own walk style back
     if (cur.camShake or 0) > 0 then
         Citizen.InvokeNative(N.STOP_SHAKE, Config.Drunk.CamShakeName, false)
         applyDrunk(true)                              -- the drunk sway comes back if there is one
@@ -266,7 +270,7 @@ function MCFx.Play(p)
     if type(p) ~= 'table' or not Config.SmokeFx or not Config.SmokeFx.Enabled or blackingOut then return end
     local ped = PlayerPedId()
     local cur = smokeFx
-    if cur and (cur.postfx ~= p.postfx or cur.loco ~= p.loco) then MCFx.Stop() cur = nil end
+    if cur and (cur.postfx ~= p.postfx or cur.loco ~= p.loco or cur.motion ~= p.motion) then MCFx.Stop() cur = nil end
     if p.postfx then
         if not AnimpostfxIsRunning(p.postfx) then AnimpostfxPlay(p.postfx) end
         Citizen.InvokeNative(FXN.SET_STRENGTH, p.postfx, math.max(0.0, math.min(1.0, tonumber(p.strength) or 1.0)) + 0.0)
@@ -277,9 +281,10 @@ function MCFx.Play(p)
         Citizen.InvokeNative(N.RESTART_SHAKE, Config.Drunk.CamShakeName, math.max(cam, drunkCam) + 0.0)
     end
     if p.loco then Citizen.InvokeNative(FXN.SET_LOCO, ped, p.loco) end
+    if p.motion then Citizen.InvokeNative(FXN.SET_MOTION, ped, p.motion) end
     local first = smokeFx == nil
     smokeFx = {
-        postfx = p.postfx or false, camShake = cam, slowWalk = p.slowWalk == true, loco = p.loco or false,
+        postfx = p.postfx or false, camShake = cam, slowWalk = p.slowWalk == true, loco = p.loco or false, motion = p.motion or false,
         endsAt = GetGameTimer() + math.floor((tonumber(p.seconds) or 10) * 1000),
     }
     if not first then return end

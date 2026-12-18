@@ -176,8 +176,10 @@ Config.Overeat = {
 --   seconds      how long it lasts (a puff while it runs starts the time again)
 --   camShake     camera sway intensity (Config.Drunk.CamShakeName = DRUNK_SHAKE; 0 = none)
 --   slowWalk     true = no running or sprinting while it lasts (SET_PED_MAX_MOVE_BLEND_RATIO 1.0 = walk)
---   loco         walk style while it lasts (_SET_PED_DESIRED_LOCO_FOR_MODEL; names from its natives.json
---                comment, e.g. 'injured_general', 'lost_man', 'war_veteran'; false = keep the normal walk)
+--   loco         walk base while it lasts (_SET_PED_DESIRED_LOCO_FOR_MODEL; names from its natives.json
+--                comment, e.g. 'lost_man', 'war_veteran'; false = keep the normal walk)
+--   motion       walk motion type on top of it (_SET_PED_DESIRED_LOCO_MOTION_TYPE), e.g. 'injured_general'
+--                for a limp (with loco = 'default'); false = none
 -- Effect names and where they were seen working:
 --   PlayerDrunk01         rsg-consume and MULTIconsumables' own drunk levels
 --   PlayerDrunkAberdeen   RINGOspiritblends (a working script on the owner's server)
@@ -195,7 +197,7 @@ Config.SmokeFx = {
         -- tobacco: a light, short head rush (set postfx = false to turn it off)
         tobacco = { postfx = 'PlayerDrunkAberdeen',   strength = 0.25, seconds = 8,   camShake = 0.0,  slowWalk = false, loco = false },
         -- example drug presets (used by the example drug items, config/consumables_library.lua)
-        opium   = { postfx = 'PlayerDrugsPoisonWell', strength = 0.8,  seconds = 90,  camShake = 0.25, slowWalk = true,  loco = 'injured_general' },
+        opium   = { postfx = 'PlayerDrugsPoisonWell', strength = 0.8,  seconds = 90,  camShake = 0.25, slowWalk = true,  loco = 'default', motion = 'injured_general' },
         hemp    = { postfx = 'PlayerDrunk01',         strength = 0.5,  seconds = 60,  camShake = 0.1,  slowWalk = false, loco = false },
         peyote  = { postfx = 'PlayerDrugsPoisonWell', strength = 1.0,  seconds = 120, camShake = 0.4,  slowWalk = true,  loco = 'lost_man' },
     },

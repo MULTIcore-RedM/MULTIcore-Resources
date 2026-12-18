@@ -92,12 +92,13 @@ still happens.
 | Preset | Screen effect | Strength | Time | Camera sway | Walk |
 |---|---|---|---|---|---|
 | tobacco | `PlayerDrunkAberdeen` | 0.25 | 8 s | none | normal |
-| opium | `PlayerDrugsPoisonWell` | 0.8 | 90 s | 0.25 | walk only, `injured_general` |
+| opium | `PlayerDrugsPoisonWell` | 0.8 | 90 s | 0.25 | walk only, limping (`injured_general` motion) |
 | hemp | `PlayerDrunk01` | 0.5 | 60 s | 0.1 | normal |
 | peyote | `PlayerDrugsPoisonWell` | 1.0 | 120 s | 0.4 | walk only, `lost_man` |
 
 An item picks a preset with `smokeFx = 'name'` (false = none); without it, smoke animations use
 `Config.SmokeFx.ByAnim` (tobacco). Mouth smoking plays it when lit and again on every puff.
+`loco` sets the walk base (e.g. `lost_man`); `motion` sets a walk motion type on top of it (e.g. `injured_general` with `loco = 'default'` for a limp).
 
 Text is in `locales/` (32 languages, English is the master). Notifications use MULTIcore's own (game look).
 There is no NUI page.
